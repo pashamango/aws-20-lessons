@@ -1,0 +1,206 @@
+# Занятие 10. Step Functions: оркестрация
+
+Дата: 05.12.2026 (~23:29–23:34 PT). Аккаунт: Hack Temple, 719388800987,
+регион us-east-2, CLI-профиль `hack-temple`.
+
+## Что изучали
+
+State-машины, ветвления, повторы, параллельные шаги.
+Многошаговые процессы без кода-координатора: порядок шагов,
+условия перехода и ретраи описываются декларативно (Amazon
+States Language), а выполнение, checkpoint'ы и история —
+на стороне Step Functions.
+
+## Что сделано
+
+1. **Три функции** (Python 3.12, 128 МБ, timeout 30 с),
+   каждая со своей least-privilege ролью (только
+   `logs:CreateLogGroup/CreateLogStream/PutLogEvents`
+   на свою лог-группу — проверено `get-role-policy`
+   дословно, см. `report-full.md` §2):
+   - `lesson10-triage` — `arn:aws:lambda:us-east-2:719388800987:function:lesson10-triage`.
+     Принимает заявку `{"lead": {...}, "priority": "high"|"low"}` и
+     возвращает `{"lead": ..., "priority": ..., "score": 80|30,
+     "branch": "A"|"B", "stage": "triage"}`. Правило: `high` →
+     score 80, branch `A` (нужен скоринг); иначе → score 30,
+     branch `B` (сразу к ответу).
+   - `lesson10-score` — ветка A:
+     `arn:aws:lambda:us-east-2:719388800987:function:lesson10-score`.
+     Принимает выход триажа, добавляет `scored: true`,
+     `score_band: high|low`, `verdict: qualified|review`
+     (score ≥ 50 → qualified).
+   - `lesson10-respond` — общий финал:
+     `arn:aws:lambda:us-east-2:719388800987:function:lesson10-respond`.
+     Возвращает `{"statusCode": 200, "decision": ...,
+     "via": "scored"|"direct", "message": ..., "lead": ...,
+     "score": ..., "stage": "respond"}`.
+   Код — в `lesson10-triage.py`, `lesson10-score.py`,
+   `lesson10-respond.py` рядом. Нюанс: в zip каждая функция
+   лежит как `lambda_function.py` (копия с переименованием —
+   дефис в имени файла не импортируется как Python-модуль,
+   handler `lambda_function.lambda_handler`).
+2. **IAM-роль state machine `lesson10-pipeline-role`**
+   (trust — только `states.amazonaws.com`) + политика
+   `lesson10-pipeline-policy`: только `lambda:InvokeFunction`
+   на эти три функции. `states:StartExecution` в роли НЕТ —
+   зафиксировано: запуски выполняются от имени вызывающего
+   (CLI, root), а не от роли исполнения; добавлять это право
+   в роль было бы избыточным. CloudWatch-логирование
+   state machine НЕ включалось (история выполнений Standard
+   хранится 90 дней и так; см. «Сравнение со скиллом»).
+3. **State machine `lesson10-pipeline`** (тип STANDARD,
+   статус ACTIVE, создана 2026-12-05T23:32:01-08:00),
+   ARN: `arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline`.
+   Определение — в `state-machine.json` рядом (оно же
+   дословно в `report-full.md` §3); сверено с хранимым
+   в AWS: `DEFINITION_MATCH` (семантическое сравнение JSON).
+   Схема: `Triage` → `RouteByBranch` (Choice по `$.branch`:
+   `A` → `Score`, `Default` → `Respond`) → `Score` →
+   `Respond` (финал). У каждого Task — `TimeoutSeconds: 35`
+   (больше таймаута Lambda 30 с) и Retry по рецепту скилла
+   (`Lambda.ServiceException`/`Lambda.SdkClientException`,
+   затем `States.ALL` последним). `OutputPath: "$.Payload"`
+   снимает обёртку `lambda:invoke`, дальше идёт чистый
+   выход функции.
+
+## Проверка hello-world
+
+Два запуска — по одному на каждую ветку, оба `SUCCEEDED`:
+
+**Ветка A** (`exec-a-1796542322`, вход `priority: "high"`):
+
+```
+Triage → RouteByBranch → Score → Respond
+{"statusCode":200,"decision":"qualified","via":"scored",
+ "message":"Lead Anna High: qualified — contact within one business day.",
+ "lead":{"name":"Anna High","email":"anna@example.com","company":"Acme Corp"},
+ "score":80,"stage":"respond"}
+```
+
+История выполнения (19 событий): `ExecutionStarted`,
+`TaskStateEntered Triage` … `ChoiceStateEntered RouteByBranch`,
+`TaskStateEntered Score` … `TaskStateEntered Respond` …,
+`ExecutionSucceeded`.
+
+**Ветка B** (`exec-b-1796542323`, вход `priority: "low"`):
+
+```
+Triage → RouteByBranch → Respond
+{"statusCode":200,"decision":"direct","via":"direct",
+ "message":"Lead Bob Low accepted (low priority) — answered in queue order.",
+ "lead":{"name":"Bob Low","email":"bob@example.com","company":"Beta LLC"},
+ "score":30,"stage":"respond"}
+```
+
+История выполнения (14 событий): `ExecutionStarted`,
+`TaskStateEntered Triage` … `ChoiceStateEntered RouteByBranch`,
+`TaskStateEntered Respond` …, `ExecutionSucceeded` — шаг `Score`
+в этом запуске не входил ни разу.
+
+Полные истории дословно — в `report-full.md` §5. Прямая
+проверка триажа до state machine: `lambda invoke` → 200,
+`{"score": 80, "branch": "A"}`.
+
+**Заминка (честно):** `aws lambda invoke --payload '{...}'`
+падает с `Invalid base64` — CLI v2 трактует `--payload`
+как blob и ждёт base64; та же ошибка и у `--payload
+file://...` (файл читается, но содержимое всё равно
+пытается декодироваться как base64). Рабочая форма —
+`--payload fileb://...`. Зафиксировано для следующих
+занятий.
+
+## Цена
+
+Траты занятия: **$0.00** (бюджет `zero-spend-alarm` $0.01,
+ActualSpend 0.0 — проверено после всех тестов). Математика:
+Step Functions Standard — 4000 переходов/мес бесплатно,
+наших — 7 (4 в запуске A + 3 в запуске B); Lambda — 1 млн
+вызовов/мес бесплатно, наших — 7 (triage ×4: 2 прямых +
+2 в запусках, score ×1, respond ×2); CloudWatch Logs —
+единицы КБ. Итог по факту: ActualSpend 0.0.
+
+## Живой hello-world
+
+State machine `lesson10-pipeline` и три функции
+**ОСТАВЛЕНЫ задеплоенными** (как очереди и функция занятия 9,
+таблица и функция занятия 8, API занятия 7 и функция
+занятия 6). Retention логов трёх функций — 7 дней
+(выставлен `put-retention-policy`, проверено: `7`).
+
+## Сравнение со скиллом Agent Toolkit
+
+Отдельного сервисного скилла `aws-step-functions` в каталоге
+НЕТ (проверено списком `skills-src/`: 28 скиллов; в
+`repo/skills/` — те же 28 файлов). Маршрутизатор
+`aws-serverless` (215 строк) ссылается на него и на
+`aws-lambda-durable-functions` как на скиллы реализации
+(«For implementation guidance use the aws-lambda-durable-functions
+or aws-step-functions skill») — но обоих в каталоге нет.
+Тот же паттерн, что в занятиях 8 (ссылка на несуществующий
+`amazon-dynamodb`) и 9 (нет `amazon-sqs`/`amazon-eventbridge`).
+
+Поэтому сравнение — с маршрутизатором `aws-serverless`
+(SKILL.md, Step 3) и его reference `orchestration.md`
+(157 строк) + таблица ошибок Step Functions в
+`troubleshooting.md`.
+
+Совпало: выбор Standard (долгоживущие, exactly-once,
+история 90 дней; Express — до 5 минут, at-least-once —
+нам не подходит); Choice всегда с `Default` (у нас
+`Default` → `Respond`); `TimeoutSeconds` на каждом Task
+(35 > 30 у Lambda); Retry `Lambda.ServiceException` /
+`Lambda.SdkClientException` + `States.ALL` последним
+(ровно так и выставлено); `States.ALL` НЕ ловит
+`States.DataLimitExceeded` и `States.Runtime` — мы на
+это не полагаемся; `ExecutionAlreadyExists` — имена
+уникальны 90 дней (имена запусков `exec-a-<epoch>` /
+`exec-b-<epoch>`); `States.Permissions` — роль исполнения
+имеет ровно `lambda:InvokeFunction` на три функции;
+лимит payload 256 KiB между состояниями — наши payload'ы
+~200 байт; сигнал выбора по SKILL.md Step 3 — явный
+запрос ASL/state-машины → Step Functions (а не Durable
+Functions, которые — code-first). Расхождение: скилл
+советует включать execution logging, аларм на падения
+и слушать `aws.states` через EventBridge — мы этого не
+делали (hello-world, история выполнений доступна и так);
+зафиксировано как долг. Также скилл предпочитает прямые
+SDK-интеграции и JSONata вместо Lambda-посредников — к
+нашему hello-world неприменимо: шаги по условию задачи
+именно Lambda, а `OutputPath: "$.Payload"` вместо JSONata —
+осознанный минимум.
+
+## Долги
+
+- CloudWatch-логирование state machine не включено;
+  нет аларма на `FAILED` и слушателя EventBridge
+  (`source: aws.states`, `Step Functions Execution Status Change`).
+- У Task'ов есть только `Retry`, нет `Catch` в состояние-обработчик
+  ошибок (при исчерпании ретраев выполнение просто FAILED).
+- Отрицательный контроль прав роли исполнения не делался
+  (позитивная проверка есть — оба запуска прошли, роль
+  вызывает только три функции).
+- Параллельные шаги (`Parallel`) и повторы (`Map`) в
+  hello-world не упражнялись — только `Choice`; это тема
+  для расширения конвейера.
+- Тестовые лиды — `example.com`, реальных PII в состояниях нет
+  (по правилу скилла: секреты и PII через workflow state
+  не гонять).
+
+## Идея продукта (в бэклог)
+
+**«Конвейер обработки заявки: триаж → скоринг → ответ»** —
+заявка с лендинга → триаж (приоритет) → скоринг для
+горячих → ответ; холодные — сразу в очередь ответов.
+Без кода-координатора: порядок, ветвление и ретраи —
+в state-машине, каждый шаг — маленькая Lambda. Ядро уже
+живое: обе ветки проверены, история выполнений показывает
+пройденный путь. Дальше — `Parallel` (скоринг + проверка
+компании одновременно), `Map` (пакетная обработка),
+уведомление через SES (занятие 15) и капстоун 20.
+
+## Исполнитель
+
+Прямой CLI. **Отклонение от плана:** по плану исполнитель —
+Codex, но он закрыт решением Павла 05.12.2026 ~21:10
+(никакого `codex exec` от нас). Бинарь `codex` не запускался
+вообще.

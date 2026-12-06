@@ -23,7 +23,7 @@
 | 07 | API Gateway + Lambda: свой API | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — REST API lesson7-api (pwjyhl76p0), stage prod, GET /hello → 200 {"message": "hello from lesson 7", "lesson": 7}, /goodbye → 403; троттлинг по факту 10000 RPS / 5000 burst; retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world); траты $0.00 |
 | 08 | DynamoDB: NoSQL-база | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — таблица lesson8-leads (on-demand, partition key lead_id) + GSI email-index (выбор email, а не status: высокая кардинальность; status — hot-partition антипаттерн), функция lesson8-leads (Python 3.12, 128 МБ, 30 с) + роль lesson8-lambda-role (только логи + PutItem/GetItem/Query/Scan на таблицу и её GSI), маршруты POST /leads, GET /leads/{id}, GET /leads/search?email= в API lesson7-api (pwjyhl76p0, stage prod, deployment pcuuhy); проверки: POST → 200, GET → тот же лид, поиск по GSI → count 1, несуществующий id → 404, дубль lead_id → 409, /hello → 200; заминка: сразу после деплоя новые маршруты ~2 мин отвечали 403 (распространение деплоя), повтор — 200; сервисный скилл amazon-dynamodb в каталоге отсутствует (только маршрутизатор aws-database + карта dynamodb.md); retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world); траты $0.00 |
 | 09 | SQS + EventBridge: очереди и события | прямой CLI (отклонение: agy занят queue-5 ночной смены, Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — очереди lesson9-queue (standard, VisibilityTimeout 60 с, RedrivePolicy maxReceiveCount 3) + lesson9-queue-dlq, функция lesson9-processor (Python 3.12, 128 МБ, 30 с) + роль lesson9-lambda-role (только логи + 3 SQS-операции на две очереди), event source mapping (batch 1, Enabled); проверки: обычное сообщение → START/END, 1.74 мс, очередь пуста; poison → 3 попытки ([ERROR] RuntimeError ×3) и в DLQ на t+180с (ReceiveCount 4 = 3 попытки + чтение), основная очередь пуста; правило lesson9-test-rule (source lesson9.test, detail-type lesson9-test) → цель lesson9-queue, политика очереди с SourceArn + SourceAccount; заминка: первый put-events упал (FailedInvocations 1.0) — политики очереди не было, set-queue-attributes с JSON работает только через --cli-input-json, повторный put-events → доставлен и обработан Lambda; retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world, в DLQ лежит poison-сообщение); траты $0.00 |
-| 10 | Step Functions: оркестрация | Codex | $0 | не начато |
+| 10 | Step Functions: оркестрация | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — state machine lesson10-pipeline (STANDARD, ACTIVE) + функции lesson10-triage/score/respond (Python 3.12, 128 МБ, 30 с) + роль lesson10-pipeline-role (только lambda:InvokeFunction на три функции; states:StartExecution в роли нет — запуски от CLI; логирование state machine не включено); два запуска SUCCEEDED: ветка A (high → Triage → RouteByBranch → Score → Respond, decision qualified) и ветка B (low → Triage → RouteByBranch → Respond, decision direct); definition сверена с хранимой (DEFINITION_MATCH); заминка: lambda invoke --payload только fileb:// (inline и file:// падают Invalid base64); сервисный скилл aws-step-functions в каталоге отсутствует (маршрутизатор aws-serverless ссылается на него и на aws-lambda-durable-functions, обоих нет); retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world); траты $0.00 |
 | 11 | Athena + Glue: SQL по файлам | Codex | $0 | не начато |
 | 12 | Bedrock: большие модели | Codex | ~центы | не начато (только со слова Павла) |
 | 13 | Polly + Transcribe: голос | agy | $0 | не начато |
@@ -71,6 +71,16 @@
   не теряется, а лежит в DLQ с алертом. Ядро уже живое:
   очередь принимает, функция обрабатывает, poison ловится
   в DLQ, события EventBridge доходят до очереди.
+- **«Конвейер обработки заявки: триаж → скоринг → ответ»**
+  (занятие 10): заявка с лендинга → триаж (приоритет) →
+  скоринг для горячих → ответ; холодные — сразу в очередь
+  ответов. Без кода-координатора: порядок, ветвление и
+  ретраи — в state-машине, каждый шаг — маленькая Lambda.
+  Ядро уже живое: обе ветки проверены, история выполнений
+  показывает пройденный путь. Дальше — `Parallel` (скоринг
+  + проверка компании одновременно), `Map` (пакетная
+  обработка), уведомление через SES (занятие 15) и
+  капстоун 20.
 
 ## Блокеры и решения, нужные от Павла (из занятия 01, 05.12.2026)
 

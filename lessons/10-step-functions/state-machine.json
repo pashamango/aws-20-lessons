@@ -1,0 +1,107 @@
+{
+  "Comment": "Lesson 10: lead pipeline — triage -> Choice(branch) -> score | respond -> respond",
+  "StartAt": "Triage",
+  "States": {
+    "Respond": {
+      "End": true,
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-respond",
+        "Payload.$": "$"
+      },
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Retry": [
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        },
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        }
+      ],
+      "TimeoutSeconds": 35,
+      "Type": "Task"
+    },
+    "RouteByBranch": {
+      "Choices": [
+        {
+          "Next": "Score",
+          "StringEquals": "A",
+          "Variable": "$.branch"
+        }
+      ],
+      "Default": "Respond",
+      "Type": "Choice"
+    },
+    "Score": {
+      "Next": "Respond",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-score",
+        "Payload.$": "$"
+      },
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Retry": [
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        },
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        }
+      ],
+      "TimeoutSeconds": 35,
+      "Type": "Task"
+    },
+    "Triage": {
+      "Next": "RouteByBranch",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-triage",
+        "Payload.$": "$"
+      },
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Retry": [
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        },
+        {
+          "BackoffRate": 2.0,
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 2
+        }
+      ],
+      "TimeoutSeconds": 35,
+      "Type": "Task"
+    }
+  }
+}
