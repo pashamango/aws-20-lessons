@@ -1,6 +1,6 @@
 # Занятие 7. API Gateway + Lambda: свой API
 
-Дата: 05.12.2026 (~23:00–23:10 PT). Аккаунт: Hack Temple, 719388800987,
+Дата: 05.12.2026 (~23:00–23:10 PT). Аккаунт: 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
 ## Предусловия
@@ -13,7 +13,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 06 (Lambda: функция, роль, least privilege),
   04 (бюджет) и 05 (CLI/профиль). Код функции — `lambda_function.py`
   рядом.
@@ -46,19 +46,25 @@ REST API, маршруты, авторизация, троттлинг. Любо
 
 ## Ключевые команды
 
-Дословно из [report-full.md](report-full.md) того же занятия. В отчёте
-команды даны в сокращённой форме (без `--rest-api-id` /
-`--resource-id`); полная форма с ID — в занятии 08,
-report-full.md §4. ID API (`pwjyhl76p0`) — из нашего прогона;
-у читателя будет свой.
+Дословно из [report-full.md](report-full.md) того же занятия.
+Ниже — полные команды с ID нашего прогона: API `pwjyhl76p0`,
+корневой ресурс `iaic8njz70` (из отчёта занятия 08, §4 — тот же API),
+ресурс `/hello` — `zsuksa` (прочитан из живого API 06.12.2026,
+`get-resources`; в отчёте занятия 7 этот ID не зафиксирован).
+В отчёте команды даны в сокращённой форме (без `--rest-api-id` /
+`--resource-id`); здесь они дополнены до рабочей формы. Флаги
+`--function-name` и `--action` в `add-permission` — из записи:
+функция `lesson7-hello`, действие `lambda:InvokeFunction`
+(подтверждено resource policy функции в report-full.md §3).
+У читателя будут свои ID.
 
 ```bash
 aws apigateway create-rest-api --name lesson7-api
-aws apigateway create-resource --parent-id <root> --path-part hello
-aws apigateway put-method --http-method GET --authorization-type NONE
-aws apigateway put-integration --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations
-aws lambda add-permission --statement-id lesson7-apigw-invoke --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-2:719388800987:pwjyhl76p0/*/GET/hello
-aws apigateway create-deployment --stage-name prod
+aws apigateway create-resource --rest-api-id pwjyhl76p0 --parent-id iaic8njz70 --path-part hello
+aws apigateway put-method --rest-api-id pwjyhl76p0 --resource-id zsuksa --http-method GET --authorization-type NONE
+aws apigateway put-integration --rest-api-id pwjyhl76p0 --resource-id zsuksa --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations
+aws lambda add-permission --function-name lesson7-hello --statement-id lesson7-apigw-invoke --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-2:719388800987:pwjyhl76p0/*/GET/hello
+aws apigateway create-deployment --rest-api-id pwjyhl76p0 --stage-name prod
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
@@ -90,7 +96,7 @@ HTTP_CODE:403
 То же на корне `/` — 403 `Missing Authentication Token`. В логах
 функции (`/aws/lambda/lesson7-hello`) — `START`/`END` вызова через
 API Gateway: интеграция работает end-to-end, а не только curl.
-Проверка «из браузера» — за сопровождающим курса (прямой переход по
+Проверка «из браузера» — за читателем (прямой переход по
 URL работает; см. долг про CORS ниже).
 
 ## Троттлинг (по факту, не по умолчанию из головы)

@@ -1,7 +1,7 @@
 # Занятие 16. CloudFront: CDN
 
 Дата: 06.12.2026 06:39–06:43 PT (06.12.2026 14:39–14:43 UTC).
-Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
+Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
 Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
@@ -14,7 +14,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` и лендинг
   `index.html` — origin для distribution), 04 (бюджет) и 05 (CLI/профиль).
 
@@ -68,7 +68,12 @@
 
 Дословно из [report-full.md](report-full.md) того же занятия.
 Полная конфигурация distribution (origin, TTL, PriceClass и др.) —
-в report-full.md §3 (файл `/tmp/cf-dist.json` на машине исполнителя).
+файл `cf-dist.json` рядом с этим README: живой конфиг distribution
+`ECTGZWAXOFSA8`, прочитанный из AWS 06.12.2026
+(`get-distribution-config`, сессия жива, профиль `hack-temple`).
+В файле — сам `DistributionConfig` (обёртка `ETag` из вывода чтения
+снята, чтобы файл можно было подать напрямую в `create-distribution
+--distribution-config file://cf-dist.json`).
 
 ```bash
 aws cloudfront list-distributions --profile hack-temple
@@ -170,7 +175,7 @@ WAF rate-based правила и Shield Advanced (он велит
 
 ## Идея продукта (в бэклог)
 
-**«Быстрый лендинг для любого проекта флота»** — S3 +
+**«Быстрый лендинг для любого вашего проекта»** — S3 +
 CloudFront как стандартный шаблон: лендинг проекта за
 минуты, HTTPS из коробки, кэш ×3 быстрее origin,
 цена $0 в пределах Always Free. Дальше — шаблон

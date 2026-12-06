@@ -1,0 +1,12 @@
+{
+  "Statement": [
+    {
+      "Action": "sts:AssumeRole",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::719388800987:user/lesson1-iam-tester"
+      }
+    }
+  ],
+  "Version": "2012-10-17"
+}

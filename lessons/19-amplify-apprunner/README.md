@@ -1,6 +1,6 @@
 # Занятие 19. Amplify / App Runner: деплой приложений
 
-Дата: 06.12.2026 (~07:00–07:10 PT). Аккаунт: Hack Temple, 719388800987,
+Дата: 06.12.2026 (~07:00–07:10 PT). Аккаунт: 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
 ## Предусловия
@@ -13,7 +13,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 02 (лендинг `index.html` из бакета занятия 2 —
   артефакт деплоя), 04 (бюджет) и 05 (CLI/профиль).
 - Git-репо не нужен: деплой ручной, из zip. Git-деплой Amplify
@@ -57,11 +57,29 @@ aws s3 cp s3://hack-temple-lesson2-s3-20261205/index.html /tmp/lesson19-index.ht
 aws amplify list-apps --region us-east-2
 aws amplify create-app --name lesson19-amplify --region us-east-2
 aws amplify create-branch --app-id d1f1f9tftdbhda --branch-name main --region us-east-2
+# zip-архив для ручного деплоя: в записи зафиксирован только результат —
+# /tmp/lesson19-site.zip (только index.html, 327 байт в архиве 405 байт,
+# sha256 05f5867882d78a92ad1f84e0938be41c449e403962d71b707e5b62190ac4b62f);
+# дословная строка команды zip в отчёте не зафиксирована —
+# «невоспроизводимо дословно». Стандартный шаг — собрать zip
+# с одним index.html внутри (команда выполняется из каталога
+# с index.html):
+zip /tmp/lesson19-site.zip index.html
 aws amplify create-deployment --app-id d1f1f9tftdbhda --branch-name main --region us-east-2
 curl -X PUT -H "Content-Type: application/zip" --data-binary @/tmp/lesson19-site.zip "<zipUploadUrl>"
 aws amplify start-deployment --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2
 aws amplify get-job --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2
 ```
+
+**`<zipUploadUrl>` — куда загружается архив.** Это presigned URL из
+вывода `create-deployment` (поле `zipUploadUrl`, jobId `1`): в нашем
+прогоне — `https://aws-amplify-prod-us-east-2-artifacts.s3.us-east-2.amazonaws.com/d1f1f9tftdbhda/main/0000000001/DEPLOY/artifacts.zip?X-Amz-Security-Token=<presigned, не печатается>`
+(параметры подписи в выводе не печатаются). Архив загружается на
+этот URL командой `curl -X PUT` выше (ответ — HTTP 200); после
+загрузки деплой стартует командой `start-deployment --job-id 1`.
+URL одноразовый: он привязан к конкретному jobId и действует
+ограниченное время — для нового деплоя нужен новый
+`create-deployment` и новый URL.
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
@@ -98,8 +116,8 @@ $0. Amplify Hosting Free Tier: 1000 build-минут, 5 ГБ хранения,
 (лимит $0.01, us-east-1): ActualSpend **$0.0**.
 
 Оговорка: с 15.07.2025 новые аккаунты получают до $200 кредитов
-вместо классического тира; Hack Temple — на Free plan до 02.05.2027
-по плану программы. Наш расход ~0 в любом прочтении, $0 — честно.
+вместо классического тира; аккаунт курса — на Free plan до 02.05.2027
+по плану программы. Расход ~0 в любом прочтении, $0 — честно.
 
 Приложение **ОСТАВЛЕНО жить** (живой hello-world урока, $0):
 `lesson19-amplify`, ветка `main`.
@@ -115,7 +133,7 @@ state machine `lesson10-pipeline`. Следов стека урока 18 нет
 
 Сервисный скилл **Amplify ЕСТЬ**: `aws-amplify` v3 (125 строк
 SKILL.md + 98 reference-файлов) — и в локальном каталоге
-(`~/.agents/skills/`, 29 записей), и в репо (`skills/`).
+(каталог скиллов агента, 29 записей), и в репо (`skills/`).
 Совпало: проверка credentials через `app list` (Gen 3: «No apps
 found»), «URL брать из вывода CLI» (домен — из `create-app`).
 Разошлось: скилл ведёт в Gen 3, деплой сделан классическим
@@ -128,8 +146,8 @@ Amplify Hosting — причина выше (статика без фреймв�
 
 ## Идея продукта
 
-**«Хостинг демо и витрин продуктов флота»** — лендинг или демо
-любого проекта флота за минуты: zip или git-push → живая HTTPS-
+**«Хостинг демо и витрин ваших продуктов»** — лендинг или демо
+любого вашего проекта за минуты: zip или git-push → живая HTTPS-
 ссылка, превью-ветки под каждую фичу, $0 в пределах тира.
 Дальше — git-деплои из GitHub-зеркала, кастомный домен через ACM,
 инвалидация кэша при обновлении, связка с CloudFront (урок 16)
@@ -138,8 +156,7 @@ Amplify Hosting — причина выше (статика без фреймв�
 
 ## Заминки (честно)
 
-1. JMESPath-фильтр с кавычками дважды упал на экранировании через
-   `ssh "..."` (`\x27` доходит буквально) — appId взят напрямую
+1. JMESPath-фильтр с кавычками дважды упал на экранировании кавычек (`\x27` доходит буквально) — appId взят напрямую
    из вывода `create-app`, потерь нет (приложение уже было создано).
 2. Первый запуск `aws amplifygen3` печатает notice о телеметрии
    (один раз); для урока использована классика, Gen 3 не трогали

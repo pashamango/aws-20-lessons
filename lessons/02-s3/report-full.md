@@ -1,7 +1,7 @@
 # Занятие 02 — S3: полный отчёт исполнителя
 
 - **Дата:** 05.12.2026, ~21:12–21:16 PT (время UTC 2026-12-06T05:12Z)
-- **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
+- **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** напрямую AWS CLI (исполнители Codex/agy недоступны —
   модельные вызовы отклоняются). Отклонение от плана зафиксировано честно.
 - **Цена:** $0.00 (ActualSpend 0.0 USD, бюджет `zero-spend-alarm` $0.01)
@@ -31,7 +31,7 @@ aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profi
 
 ## 3. Лендинг, хостинг, публичная политика
 
-index.html v1 (Hack Temple, одна страница, без PII):
+index.html v1 (одна страница, без PII):
 
 ```html
 <!DOCTYPE html>
@@ -91,7 +91,7 @@ aws s3api get-bucket-policy  → та же политика дословно (с
 curl -s -o /tmp/lesson2-curl-body.html -w "HTTP %{http_code}, %{size_download} bytes" \
   "http://hack-temple-lesson2-s3-20261205.s3-website.us-east-2.amazonaws.com/"
 → HTTP 200, 303 bytes
-→ тело: лендинг Hack Temple v1 (заголовок, "Version 1.", имя бакета)
+→ тело: лендинг v1 (заголовок, "Version 1.", имя бакета)
 ```
 
 ## 4. Lifecycle: Glacier через 30 дней

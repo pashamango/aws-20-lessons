@@ -1,7 +1,7 @@
 # Занятие 17. Cognito: вход пользователей
 
 Дата: 06.12.2026 06:46–06:52 PT (06.12.2026 14:46–14:52 UTC).
-Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
+Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
 Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
@@ -14,11 +14,17 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Предыдущих занятий по ресурсам не требуется; пройдены занятия 04
   (бюджет) и 05 (CLI/профиль).
-- Пароль тестового пользователя читатель генерирует сам (значение
-  нигде не записывается; см. команды ниже).
+- Пароль тестового пользователя — примерный, детерминированный:
+  `Cognito-Read-2026!` (18 символов, верхний + нижний регистр,
+  цифры, символы — удовлетворяет политике пула: мин. 8 символов,
+  все четыре класса). Читатель использует его дословно в своём
+  собственном аккаунте или берёт свой. Это тестовый пароль,
+  публикуется намеренно; паролем живого тестового пользователя
+  из исходного прогона он НЕ является (тот — только в локальном
+  защищённом хранилище исполнителя, вне репо, см. «Безопасность»).
 
 ## Что изучали
 
@@ -65,7 +71,7 @@ User pools, регистрация, вход, токены, соцсети. Ка
 6. **Сравнение со скиллом Agent Toolkit — письменно.**
    В отличие от занятий 8–11, 13, 15, 16, где подходящего скилла
    не было, здесь скилл ЕСТЬ: `aws-auth` в каталоге Agent Toolkit
-   (`~/.agents/skills/aws-auth/`, на локальной машине): `SKILL.md` —
+   (каталог скиллов агента, `aws-auth/`): `SKILL.md` —
    «AWS Auth (Amazon Cognito)», плюс references: `user-pools.md`,
    `tokens-and-sessions.md`, `managed-login-oauth.md`,
    `identity-pools.md`, `lambda-triggers.md`, `passkeys.md`,
@@ -82,21 +88,21 @@ User pools, регистрация, вход, токены, соцсети. Ка
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия.
-`$PW` — переменная с паролем тестового пользователя: значение
-нигде не печатается и не записывается (у нас — только в локальном защищённом хранилище (вне репозитория)
-вне репо). Пароль генерируется читателем сам, например
-`openssl rand -base64 18` + символы по политике пула (мин. 8,
-верхний + нижний регистр, цифры, символы). ID пула
-(`us-east-2_uN9MTfh2C`) и client id — из нашего прогона; у читателя
-будут свои.
+Пароль тестового пользователя — примерный, литеральный:
+`Cognito-Read-2026!` (18 символов, верхний + нижний регистр,
+цифры, символы — по политике пула). Пример, используйте его
+дословно или свой. Внимание: это пример для аккаунта читателя,
+а не пароль из исходного прогона (тот не раскрывается).
+ID пула (`us-east-2_uN9MTfh2C`) и client id — из нашего прогона;
+у читателя будут свои.
 
 ```bash
 aws cognito-idp create-user-pool --pool-name lesson17-users --profile hack-temple --region us-east-2
 aws cognito-idp create-user-pool-client --user-pool-id us-east-2_uN9MTfh2C --client-name lesson17-client --explicit-auth-flows ADMIN_NO_SRP_AUTH --profile hack-temple --region us-east-2
 aws cognito-idp admin-create-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --user-attributes Name=email,Value=test-user@example.com --message-action SUPPRESS --profile hack-temple --region us-east-2
-aws cognito-idp admin-set-user-password --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --password "$PW" --permanent --profile hack-temple --region us-east-2
+aws cognito-idp admin-set-user-password --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --password 'Cognito-Read-2026!' --permanent --profile hack-temple --region us-east-2
 aws cognito-idp admin-get-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com
-aws cognito-idp admin-initiate-auth --user-pool-id us-east-2_uN9MTfh2C --client-id 5uu3sd4nvmlaso7nsldibd8o6h --auth-flow ADMIN_NO_SRP_AUTH --auth-parameters USERNAME=test-user@example.com,PASSWORD="$PW"
+aws cognito-idp admin-initiate-auth --user-pool-id us-east-2_uN9MTfh2C --client-id 5uu3sd4nvmlaso7nsldibd8o6h --auth-flow ADMIN_NO_SRP_AUTH --auth-parameters USERNAME=test-user@example.com,PASSWORD='Cognito-Read-2026!'
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
@@ -150,25 +156,27 @@ ActualSpend **$0.00** — бюджет `zero-spend-alarm` (лимит $0.01/ме
   по требованию), перепроверять нечего.
 - Занятие 14: постоянных ресурсов нет (Rekognition/Textract — вызовы
   по требованию), перепроверять нечего.
-- Занятие 15: SES-identity адреса владельца аккаунта, SNS-топик
+- Занятие 15: SES-identity верифицированного адреса, SNS-топик
   `lesson15-alerts`.
 - Занятие 16: distribution `ECTGZWAXOFSA8` (`Deployed`),
   `dmi05oyu9ntuc.cloudfront.net` — HTTP 200.
 
 ## Идея продукта
 
-Личные кабинеты для сервисов hackt.com: регистрация и вход через
+Личные кабинеты для ваших сервисов: регистрация и вход через
 Cognito user pool вместо своей системы паролей; дальше — hosted UI,
 вход через Google, MFA, и связка с API Gateway (JWT-авторизатор,
 занятие 7) и DynamoDB (профиль пользователя, занятие 8).
-В бэклог идей: «личные кабинеты для сервисов hackt.com».
+В бэклог идей: «личные кабинеты для ваших сервисов».
 
 ## Безопасность
 
-- Значение постоянного пароля тестового пользователя — ТОЛЬКО в
-  локальном защищённом хранилище вне репозитория
+- Значение постоянного пароля тестового пользователя исходного
+  прогона — ТОЛЬКО в локальном защищённом хранилище вне репозитория
   (пометка «никогда не коммитить», chmod 600). Ни в git, ни в этом
-  отчёте пароля нет.
+  отчёте его нет. Пароль `Cognito-Read-2026!`, приведённый в
+  «Ключевых командах» выше, — примерный, для аккаунта читателя;
+  паролем живого пользователя из исходного прогона он не является.
 - Временные файлы с паролем и токенами на локальной машине (`/tmp/cognito17.pw`,
   `/tmp/cognito17.tokens.json`) удалены после использования.
 - PII нет: пользователь синтетический, адрес выдуман.

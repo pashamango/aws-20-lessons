@@ -1,6 +1,6 @@
 # Занятие 11. Athena + Glue: SQL по файлам
 
-Дата: 05.12.2026 (~23:44–23:45 PT). Аккаунт: Hack Temple, 719388800987,
+Дата: 05.12.2026 (~23:44–23:45 PT). Аккаунт: 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
 ## Предусловия
@@ -13,7 +13,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
   данные кладутся в префикс `athena/`, результаты — в `athena-results/`),
   04 (бюджет) и 05 (CLI/профиль). Данные — `lesson-calls.csv` рядом.
@@ -51,7 +51,8 @@ Presto/Trino-диалект).
    location результатов передавался в каждом запросе:
    `s3://hack-temple-lesson2-s3-20261205/athena-results/`.
 4. **Три SQL-запроса** — все `SUCCEEDED` (квитанции дословно
-   в `report-full.md` §4):
+   в `report-full.md` §4; тексты запросов — ниже, в «Ключевых
+   командах»):
    - COUNT: всего строк 20, занятий 10, сервисов 10.
    - GROUP BY service: по 2 вызова на каждый из 10 сервисов;
      среднее время: ec2 3150 мс, stepfunctions 500,
@@ -62,6 +63,7 @@ Presto/Trino-диалект).
      380 (cloudwatch), 320, 275 (lambda).
    Каждый запрос отсканировал ровно 517 байт — весь файл;
    CSV не режется по колонкам, это цена формата (см. «Долги»).
+   **Всего выполнений в занятии — 4: DDL (§3 выше) + 3 SQL-запроса.**
 
 ## Ключевые команды
 
@@ -91,8 +93,42 @@ LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/'
 TBLPROPERTIES ('skip.header.line.count'='1')
 ```
 
-Полный протокол команд и выводов (включая тексты трёх SQL-запросов
-и их QID) — в [report-full.md](report-full.md).
+### Три SQL-запроса (Q2–Q4): тексты и команды запуска
+
+Дословной команды `aws athena start-query-execution` в
+report-full.md нет (там только QID и опрос статуса), поэтому
+команды ниже собраны из зафиксированных параметров: workgroup
+`primary` (по умолчанию), результаты —
+`s3://hack-temple-lesson2-s3-20261205/athena-results/`
+(зафиксировано в report-full.md §3). А вот тексты самих запросов —
+**дословно, сверены чтением из Athena** 06.12.2026
+(`get-query-execution` по QID из отчёта): Q2 —
+`b5799d15-2981-4410-95a9-fc82b2431b78`, Q3 —
+`70a350c0-e316-45b1-a44e-f8f666f1892f`, Q4 —
+`670daa51-5235-4aa3-9232-287b05093fa4`. Всего выполнений в занятии —
+4: DDL выше + 3 SQL-запроса.
+
+```bash
+aws athena start-query-execution --query-string "SELECT COUNT(*) AS total, COUNT(DISTINCT lesson) AS lessons, COUNT(DISTINCT service) AS services FROM lesson11.lesson_calls" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
+aws athena start-query-execution --query-string "SELECT service, COUNT(*) AS calls, AVG(duration_ms) AS avg_ms, MAX(duration_ms) AS max_ms FROM lesson11.lesson_calls GROUP BY service ORDER BY calls DESC" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
+aws athena start-query-execution --query-string "SELECT date, lesson, service, duration_ms FROM lesson11.lesson_calls ORDER BY duration_ms DESC LIMIT 10" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
+```
+
+Тот же текст запросов — построчно (как хранится в Athena):
+
+```sql
+-- Q2 — COUNT (QID b5799d15-2981-4410-95a9-fc82b2431b78)
+SELECT COUNT(*) AS total, COUNT(DISTINCT lesson) AS lessons, COUNT(DISTINCT service) AS services FROM lesson11.lesson_calls
+
+-- Q3 — GROUP BY service (QID 70a350c0-e316-45b1-a44e-f8f666f1892f)
+SELECT service, COUNT(*) AS calls, AVG(duration_ms) AS avg_ms, MAX(duration_ms) AS max_ms FROM lesson11.lesson_calls GROUP BY service ORDER BY calls DESC
+
+-- Q4 — топ-10 по длительности (QID 670daa51-5235-4aa3-9232-287b05093fa4)
+SELECT date, lesson, service, duration_ms FROM lesson11.lesson_calls ORDER BY duration_ms DESC LIMIT 10
+```
+
+Полный протокол команд и выводов (включая QID и результаты
+трёх SQL-запросов) — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 
@@ -113,9 +149,9 @@ ActualSpend 0.0 — проверено после всех запросов).
 нет бесплатного тира для SQL-запросов — это проверено по
 странице Athena Pricing: $5 за ТБ сканирования, минимум
 10 МБ на запрос, DDL бесплатно. Наш счёт: DDL — $0;
-3 запроса × 517 байт сканирования, но с округлением до
+3 SQL-запроса × 517 байт сканирования, но с округлением до
 минимума 10 МБ — 3 × 10 МБ × $5/ТБ ≈ $0.00015, то есть
-$0.00 до цента. Glue Data Catalog — первый миллион
+$0.00 до цента. Всего выполнений — 4 (1 DDL + 3 SQL). Glue Data Catalog — первый миллион
 объектов/запросов в месяц бесплатно, наших — единица.
 S3 — 517 байт данных + ~1.5 КБ результатов внутри
 5 ГБ Free Tier. Итог по факту: ActualSpend 0.0.

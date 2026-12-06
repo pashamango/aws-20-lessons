@@ -15,7 +15,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 06 (Lambda), 07–08 (API Gateway + DynamoDB),
   15 (верифицированная SES-идентичность отправителя — дайджест
   уходит с неё; у читателя — своя), 18 (CloudFormation: стеки,
@@ -66,18 +66,47 @@ Endpoint: **https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads**
 Дословно из [report-full.md](report-full.md) того же занятия.
 Деплой в отчёте дан как `create-stack --capabilities
 CAPABILITY_NAMED_IAM` (шаблон — `template.yaml` рядом,
-стек `lesson20-stack`, валидация `validate-template` — OK).
+стек `lesson20-stack`, валидация `validate-template` — OK);
+полная строка ниже восстановлена из этих зафиксированных
+параметров (имя стека, шаблон, capability, регион `us-east-2`,
+профиль `hack-temple`) — дословная строка в отчёте не
+зафиксирована, поэтому **«невоспроизводимо дословно»**.
+Параметр `DigestEmail` у шаблона имеет значение по умолчанию
+(см. `template.yaml`), поэтому `--parameters` не нужен.
 
 ```bash
-aws lambda invoke --function-name lesson20-collector
+aws cloudformation create-stack --stack-name lesson20-stack --template-body file://template.yaml --capabilities CAPABILITY_NAMED_IAM --region us-east-2 --profile hack-temple
+aws lambda invoke --function-name lesson20-collector --payload '{}' out.json
 aws dynamodb scan --table-name lesson20-leads
 curl https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads
-aws lambda invoke --function-name lesson20-digest
+aws lambda invoke --function-name lesson20-digest --payload '{}' out.json
 aws events describe-rule --name lesson20-collector-hourly
-aws cloudformation delete-stack --stack-name lesson20-stack
 ```
 
+Помета к `invoke`: в записи занятия вызовы даны без `--payload`
+и без файла вывода (`aws lambda invoke --function-name
+lesson20-collector` / `lesson20-digest`). `--payload '{}'` —
+минимальный пустой JSON: обе функции вход не читают (код inline
+в `template.yaml`: сборщик и дайджест берут всё из окружения и
+таблицы). Файл вывода `out.json` добавлен для читателя, чтобы
+тело ответа сохранялось, а не уходило в stdout. Дословная строка
+вызова с `--payload` в отчёте не зафиксирована — **«невоспроизводимо
+дословно»**.
+
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Очистка (не часть прохождения)
+
+⚠️ **Удаление стека — не шаг занятия.** Стек `lesson20-stack`
+ОСТАВЛЕН жить: это первый боевой сервис курса (сборщик каждый час
+пишет лидов, API отвечает, дайджест отправляет письма). Команда
+ниже удаляет все 14 ресурсов стека, включая таблицу `lesson20-leads`
+со всеми лидами, — выполнять только сознательно, когда сервис
+больше не нужен:
+
+```bash
+aws cloudformation delete-stack --stack-name lesson20-stack --region us-east-2 --profile hack-temple
+```
 
 ## Проверки (квитанции)
 
@@ -125,7 +154,8 @@ aws cloudformation delete-stack --stack-name lesson20-stack
    MessageId `010f01a24be757de-4ae6d32e-5646-420f-9b24-f30ff618c138-000000`
    (лежит в папке «Спам» — помета о доверии SES, не о недоставке).
 3. Показать стек: один `template.yaml` → 14 ресурсов, деплой одной командой,
-   удаление — одной командой (`delete-stack`), цена $0.00.
+   цена $0.00. Удаление стека — только как очистка, см. раздел «Очистка»
+   выше (не часть прохождения и не часть демо).
 4. Что дальше: первый боевой сервис курса — дальше AWS Activate, гранты,
    маркетплейс (разбор после программы).
 

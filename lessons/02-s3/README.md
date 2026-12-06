@@ -1,7 +1,7 @@
 # Занятие 02 — S3: объектное хранилище
 
 - **Дата:** 05.12.2026, ~21:12–21:16 PT
-- **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
+- **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** Codex — недоступен; все шаги выполнены напрямую AWS CLI (отклонение, см. ниже)
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
 - **Статус занятия: ЗАВЕРШЕНО** — бакет, версионирование, статический лендинг
@@ -21,7 +21,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдено занятие 01 (IAM: роли, политики, least privilege).
 
 ## Что изучали
@@ -52,7 +52,7 @@ S3 по нашему индексу (`skills/aws-storage.md` в этом реп�
 |-----|--------|-----------|
 | 1. Бакет `hack-temple-lesson2-s3-20261205` | ✅ создан | `create-bucket` (LocationConstraint us-east-2): `Location: http://hack-temple-lesson2-s3-20261205.s3.amazonaws.com/`, ARN `arn:aws:s3:::hack-temple-lesson2-s3-20261205`. `get-bucket-location` → `LocationConstraint: us-east-2`. |
 | 2. Версионирование | ✅ включено и проверено | `put-bucket-versioning Status=Enabled`; `get-bucket-versioning` → `{"Status": "Enabled"}`. |
-| 3. Лендинг index.html + статический хостинг | ✅ HTTP 200 | v1 загружена (`VersionId: PcfkAcFQ8AaxGgBvbSG_WeUYBqeYhLX3`, ETag `"01d1343da1c44250287b1f63eb69eaba"`, SSE AES256). `put-bucket-website` (IndexDocument `index.html`); проверено чтением конфигурации. Публичный доступ — только через bucket policy: `BlockPublicAcls=true, IgnorePublicAcls=true, BlockPublicPolicy=false, RestrictPublicBuckets=false`; политика `PublicReadGetObject` — `Allow`, `Principal: *`, только `s3:GetObject` на `arn:aws:s3:::hack-temple-lesson2-s3-20261205/*` (проверено `get-bucket-policy`). `curl` сайта: **HTTP 200, 303 байта**, содержимое — лендинг Hack Temple v1. |
+| 3. Лендинг index.html + статический хостинг | ✅ HTTP 200 | v1 загружена (`VersionId: PcfkAcFQ8AaxGgBvbSG_WeUYBqeYhLX3`, ETag `"01d1343da1c44250287b1f63eb69eaba"`, SSE AES256). `put-bucket-website` (IndexDocument `index.html`); проверено чтением конфигурации. Публичный доступ — только через bucket policy: `BlockPublicAcls=true, IgnorePublicAcls=true, BlockPublicPolicy=false, RestrictPublicBuckets=false`; политика `PublicReadGetObject` — `Allow`, `Principal: *`, только `s3:GetObject` на `arn:aws:s3:::hack-temple-lesson2-s3-20261205/*` (проверено `get-bucket-policy`). `curl` сайта: **HTTP 200, 303 байта**, содержимое — лендинг v1. |
 | 4. Lifecycle: в Glacier через 30 дней | ✅ включено и проверено | Правило `to-glacier-after-30-days`, `Enabled`, `Filter: {}`, `Transitions: [{Days: 30, StorageClass: GLACIER}]`; проверено `get-bucket-lifecycle-configuration`. |
 | 5. Версионирование на деле | ✅ две версии | v2 загружена (`VersionId: rfBS4m9qzPvpHKl6K.XiMGPdT4CnJA5R`, ETag `"421cec20cf94f6b8b039ada506a7807f"`). `list-object-versions`: v2 `IsLatest: True` (2026-12-06T05:12:49Z), v1 `IsLatest: False` (2026-12-06T05:12:31Z). Сайт после обновления отдаёт v2 («Version 2 — updated in lesson 2.»). Первая версия не удалялась — возврат возможен. |
 | 6. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, CalculatedSpend.ActualSpend **0.0 USD**. |
@@ -72,8 +72,26 @@ aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profi
 ```
 
 Имя бакета должно быть глобально уникальным — читатель придумывает
-своё (у нас — `hack-temple-lesson2-s3-20261205`). Файлы `index.html`
-(v1/v2) и JSON lifecycle-правила — см. report-full.md §3–4.
+своё (у нас — `hack-temple-lesson2-s3-20261205`). Артефакты занятия —
+рядом с этим README, восстановлены чтением из живого бакета
+06.12.2026 (сессия AWS жива, профиль `hack-temple`):
+
+- `index-v1.html` — версия v1 лендинга (VersionId
+  `PcfkAcFQ8AaxGgBvbSG_WeUYBqeYhLX3`, 303 байта, ETag
+  `"01d1343da1c44250287b1f63eb69eaba"`), скачана из бакета по
+  version-id; содержимое дословно совпадает с текстом в
+  report-full.md §3.
+- `index-v2.html` — версия v2 (VersionId
+  `rfBS4m9qzPvpHKl6K.XiMGPdT4CnJA5R`, 327 байт, sha256
+  `b2a9868a051187fabd098a02f6e2964f56062bf2c121f573fe31e16ca16c3653` —
+  тот же хэш, что в отчётах занятий 2 и 16).
+- `lifecycle.json` — живой lifecycle-конфиг бакета
+  (`get-bucket-lifecycle-configuration`): правило
+  `to-glacier-after-30-days`, переход в GLACIER через 30 дней.
+  В выводе чтения есть служебное поле
+  `TransitionDefaultMinimumObjectSize` (`all_storage_classes_128K`) —
+  его добавил сам S3 при чтении; в исходном файле, которым правило
+  ставилось (report-full.md §4), этого поля не было.
 
 ## Живой результат
 

@@ -1,7 +1,7 @@
 # Занятие 11. Athena + Glue — полный отчёт
 
 Дата: 05.12.2026 ~23:44–23:45 PT (06.12.2026 07:44–07:45 UTC).
-Аккаунт: Hack Temple, 719388800987, регион us-east-2,
+Аккаунт: 719388800987, регион us-east-2,
 CLI-профиль `hack-temple`, исполнитель — прямой CLI
 (исполнители Codex/agy недоступны).
 
@@ -155,6 +155,10 @@ IsRegisteredWithLakeFormation: false
 
 Все три — `SUCCEEDED`, workgroup `primary`, engine v3.
 `ResultReuseInformation.ReusedPreviousResult: false` везде.
+Всего выполнений в занятии — **4: DDL (§3) + 3 SQL-запроса (§4)**.
+Тексты запросов — дословно, сверены чтением из Athena
+(`get-query-execution` по QID, 06.12.2026); они же — в README
+занятия, раздел «Ключевые команды».
 
 ### Q2 — COUNT
 
@@ -271,6 +275,8 @@ $ aws s3 cp s3://.../athena-results/670daa51-5235-4aa3-9232-287b05093fa4.csv -
 | **Итого Athena** | **1551** | | **~$0.00015 → $0.00** |
 | Glue Catalog (1 БД, 1 таблица, ~8 запросов) | — | 1M free | $0 |
 | S3 (517 Б данных + ~1.5 КБ результатов) | — | 5 ГБ Free Tier | $0 |
+
+Всего выполнений в занятии — **4: 1 DDL (бесплатно) + 3 SQL-запроса**.
 
 Итог по факту: `zero-spend-alarm` ActualSpend **0.0**.
 

@@ -1,7 +1,7 @@
 # Занятие 01 — IAM: кто ты в AWS
 
 - **Дата:** 05.12.2026, ~20:44–20:52 PT
-- **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
+- **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** Codex — не запустился; все шаги выполнены напрямую AWS CLI (отклонение, см. ниже)
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
 - **Статус занятия: ЗАВЕРШЕНО ПОЛНОСТЬЮ (добор 2 — Put/Get, 05.12.2026 ~21:14 PT)** —
@@ -25,7 +25,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04;
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01;
   в нашем проходе он уже существовал до занятия 01.
 - Предыдущих занятий не требуется — это первое занятие курса.
 
@@ -50,8 +50,8 @@ ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","mes
 `aws-mcp` в `codex mcp list` показан как `enabled`, но проверить его не удалось.
 Перезапуск не пробовался: причина — недоступность модели для ChatGPT-аккаунта,
 а не зависший MCP. **Отклонение: все 7 шагов выполнены напрямую AWS CLI,
-профиль `hack-temple`, регион us-east-2.** Это та же ошибка модели, что убила
-cloud-лейн Codex ранее; лечится доступом владельца аккаунта к ChatGPT / API-ключом (денежное
+профиль `hack-temple`, регион us-east-2.** Это та же ошибка модели, из-за которой Codex не запускался
+и раньше; исправляется доступом к ChatGPT / API-ключом (платное
 решение) — см. «Требующие решения».
 
 ## Шаги и квитанции
@@ -81,6 +81,49 @@ aws s3 ls --profile hack-temple
 aws budgets describe-budget --profile hack-temple --account-id 719388800987 --budget-name zero-spend-alarm --region us-east-1
 ```
 
+### Артефакты: trust.json и policy.json (реконструкция по описанию)
+
+Файлы `trust.json` и `policy.json` рядом с этим README восстановлены
+по описаниям политик в `report-full.md` (добор: trust — только
+`sts:AssumeRole` для временного пользователя `lesson1-iam-tester`;
+политика — только `s3:GetObject`/`s3:PutObject` на
+`arn:aws:s3:::hack-temple-lesson1-iam-20261205-a1/*` и `s3:ListBucket`
+на сам бакет). **Дословный текст JSON в отчёте не зафиксирован —
+«невоспроизводимо дословно»**: имена, действия и ресурсы — из записи,
+а порядок ключей и форматирование — реконструкция.
+
+### Создание роли, политики и assume-role (реконструкция по описанию)
+
+Имена роли (`lesson1-iam-agent-role`), политики
+(`lesson1-iam-agent-policy`) и пользователя (`lesson1-iam-tester`) —
+из `report-full.md`; порядок «сначала пользователь, потом роль» —
+из добора (роль, созданная до пользователя, отклоняется с
+`MalformedPolicyDocument`). Дословные строки команд в отчёте не
+зафиксированы (выполнялись эфемерным скриптом) — **«невоспроизводимо
+дословно»**:
+
+```bash
+aws iam create-user --user-name lesson1-iam-tester --profile hack-temple
+aws iam put-user-policy --user-name lesson1-iam-tester --policy-name lesson1-iam-assume --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"sts:AssumeRole","Resource":"arn:aws:iam::719388800987:role/lesson1-iam-agent-role"}]}' --profile hack-temple
+aws iam create-access-key --user-name lesson1-iam-tester --profile hack-temple
+aws iam create-role --role-name lesson1-iam-agent-role --assume-role-policy-document file://trust.json --profile hack-temple
+aws iam create-policy --policy-name lesson1-iam-agent-policy --policy-document file://policy.json --profile hack-temple
+aws iam attach-role-policy --role-name lesson1-iam-agent-role --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple
+aws sts assume-role --role-arn arn:aws:iam::719388800987:role/lesson1-iam-agent-role --role-session-name lesson1-test --profile hack-temple
+```
+
+Помета к inline-политике пользователя (`lesson1-iam-assume`): в
+отчёте зафиксировано только её содержание — «только `sts:AssumeRole`
+на роль»; дословный JSON не записан, поэтому документ выше —
+реконструкция (**«невоспроизводимо дословно»**). Помета к
+`assume-role`: команда выполняется от имени пользователя
+`lesson1-iam-tester` (его программный ключ, созданный предыдущей
+командой), а не от root-профиля `hack-temple` — root принимать роли
+не может (`Roles may not be assumed by root accounts`, см. шаг 3).
+Вариант добора 2 (пользователь `lesson1-iam-tester-2`, scope — бакет
+занятия 2 `hack-temple-lesson2-s3-20261205`) — тот же набор команд
+с другими именами; см. `report-full.md`, «Добор 2».
+
 Проверки удаления (дословно из отчёта):
 
 ```bash
@@ -91,7 +134,7 @@ aws iam get-policy --profile hack-temple --policy-arn arn:aws:iam::719388800987:
 
 ## Добор: assume-role от IAM-пользователя (05.12.2026 ~20:55–20:58 PT)
 
-Решение владельца аккаунта «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
+Решение «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
 профиль `hack-temple` (Codex/MCP по-прежнему недоступен — вопрос №4).
 
 **Ход добора — честно, с одной ошибкой исполнителя.** Первая попытка провалилась
@@ -220,8 +263,8 @@ S3 заработал (регистрация завершена 05.12.2026 ~21:
    ограничение Free plan (часть сервисов недоступна) — требует проверки/активации.
    Это же открытие касается занятий 2 (S3), 11 (Athena по S3) и всех, где нужен S3.
 3. **Root без MFA — главный риск.** Единственная учётная запись аккаунта,
-   `AccountMFAEnabled: 0`, MFA-устройств 0. Включать MFA — только по решению владельца аккаунта.
-4. **Codex-лейн мёртв на уровне аккаунта** (модель `gpt-6.2-sol` недоступна
+   `AccountMFAEnabled: 0`, MFA-устройств 0. Включать MFA — только по вашему решению.
+4. **Codex недоступен на уровне аккаунта** (модель `gpt-6.2-sol` недоступна
    для ChatGPT-аккаунта). Работа занятия шла напрямую CLI.
 5. **Аккаунт не подписан и на EC2** (добор 05.12.2026): `DescribeInstances` от
    имени роли — `OptInRequired: You are not subscribed to this service`.
@@ -245,5 +288,5 @@ S3 заработал (регистрация завершена 05.12.2026 ~21:
    всё удалено, аккаунт чист.
 3. **MFA на root** — ✅ ЗАКРЫТО 05.12.2026 ~21:03: MFA включён агентом
    (устройство виртуальное TOTP-устройство, Virtual TOTP, `AccountMFAEnabled: 1`).
-4. **Доступ Codex к модели** — путь Codex через CLI закрыт (исполнители
+4. **Доступ Codex к модели** — путь Codex через CLI недоступен (исполнители
    Codex/agy недоступны); занятия идут напрямую CLI.
