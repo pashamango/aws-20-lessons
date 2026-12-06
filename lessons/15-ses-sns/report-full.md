@@ -144,12 +144,12 @@ exit 252). Попытка 3 — тот же JSON с `"Source"`:
 ```
 
 ```
-aws ses send-email --cli-input-json file:///tmp/ses15-send.json \
+aws ses send-email --cli-input-json file://lessons/15-ses-sns/ses15-send.json \
   --profile hack-temple --region us-east-2
 # {"MessageId": "010f01a24a6acb3e-4967ac8b-f0da-40b2-87b0-957ce8029fb0-000000"}
 ```
 
-JSON-файл удалён с локальной машины сразу после отправки. Квота после:
+Временный JSON-файл (`/tmp/ses15-send.json`) удалён с локальной машины сразу после отправки; сам файл сохранён в репо: `lessons/15-ses-sns/ses15-send.json`. Квота после:
 `SentLast24Hours: 1.0` (счётчик квоты обновился с задержкой —
 сразу после отправки ещё показывал 0.0; квитанция — MessageId).
 Статистика отправки: `DeliveryAttempts: 2`, `Bounces: 0`,
@@ -366,7 +366,8 @@ Pricing API доступен только в us-east-1 — все запросы
 - Step Functions: `lesson10-pipeline`.
 - Glue: базы `default`, `lesson11`.
 - EC2: инстансов нет (список пуст).
-- Временные файлы занятия (`/tmp/ses15-send.json`,
+- Временные файлы занятия (временная копия `/tmp/ses15-send.json` —
+  сам файл сохранён в репо как `lessons/15-ses-sns/ses15-send.json`,
   файлы-редиректы, файл с токеном, `/tmp/*.html`,
   `/tmp/sns-token.txt`) — удалены.
 
@@ -407,5 +408,5 @@ CloudWatch (занятие 4) и из Step Functions (занятие 10),
 - Долги: тест SES в спаме (нужны домен + DKIM + production
   access); клик-подтверждение SNS в браузере не отработан
   до конца (нужна проверка кнопки на странице v2 с поднятым
-  окном — только с Павлом); запрос production access для SES
+  окном — только при вашем участии); запрос production access для SES
   не подавался.

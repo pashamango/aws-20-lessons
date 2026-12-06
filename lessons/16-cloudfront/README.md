@@ -85,8 +85,8 @@ aws cloudfront create-distribution --distribution-config file://lessons/16-cloud
 (`lessons/16-cloudfront/cf-dist.json`, запуск из корня репо),
 а не `/tmp/...`.
 
-Повторный прогон 06.12.2026 ~11:32 PT (раунд правок, тап Павла
-11:27): создание из `cf-dist.json` упало — дословно:
+Повторный прогон 06.12.2026 ~11:32 PT (раунд правок, по вашему
+решению — 11:27): создание из `cf-dist.json` упало — дословно:
 `An error occurred (DistributionAlreadyExists) when calling the
 CreateDistribution operation: The caller reference that you are
 using to create a distribution is associated with another
@@ -96,7 +96,14 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 (`dmi05oyu9ntuc.cloudfront.net`, `Deployed`). Ничего не создано
 и не удалено, исходный distribution не тронут (проверено
 `list-distributions` после попытки: только `ECTGZWAXOFSA8`,
-`Deployed`). Для повторного прогона в `cf-dist.json` нужен новый
+`Deployed`). Это только первая из трёх причин, по которым файл
+как есть не создаёт distribution: (2) в `DomainName` — бакет
+исходного прогона
+(`hack-temple-lesson2-s3-20261205.s3.us-east-2.amazonaws.com`),
+а не бакет читателя; (3) в `OriginAccessControlId` — OAC
+исходного прогона (`E3MR02ZHK08VIM`), а не OAC читателя (все
+три замены — в разделе «ОБЯЗАТЕЛЬНЫЕ замены перед запуском»
+ниже). Для повторного прогона в `cf-dist.json` нужен новый
 уникальный `CallerReference` (например, с суффиксом даты/номера
 попытки). Непроверенный риск при этом остался непроверенным:
 пустая строка `"OriginAccessIdentity": ""` при заданном
@@ -109,6 +116,24 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 Проверки — `curl` CloudFront-домена (см. «Что сделано», п. 4) и
 `get-bucket-policy` после дополнения политики. Полный протокол команд
 и выводов — в [report-full.md](report-full.md).
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+Файл `cf-dist.json` рядом с этим README — живой конфиг distribution
+`ECTGZWAXOFSA8`, прочитанный из AWS 06.12.2026. Как есть он НЕ создаёт
+distribution: в нём значения исходного прогона. Перед запуском
+`create-distribution` замените все три значения на свои. Живой
+повторный прогон с исправленными значениями в этом раунде правок не
+выполнялся — только документация.
+
+- **Новый уникальный `CallerReference`.** Придумать самому: любая новая уникальная строка, например исходная `lesson16-landing-20261206` с суффиксом даты/номера попытки — команда AWS для этого не нужна, значение правится прямо в `cf-dist.json` (исходное значение уже привязано к живому distribution `ECTGZWAXOFSA8`, повтор с ним падает с `DistributionAlreadyExists` — см. запись о повторном прогоне выше).
+- **Свой бакет в `DomainName`.** Создать свой бакет (занятие 02) и подставить его REST-эндпоинт `<свой-бакет>.s3.us-east-2.amazonaws.com` вместо `hack-temple-lesson2-s3-20261205.s3.us-east-2.amazonaws.com`, а имя старого бакета заменить и в поле `Comment` файла; команда создания — та же, что в занятии 02: `aws s3api create-bucket --bucket <свой-бакет> --region us-east-2 --create-bucket-configuration LocationConstraint=us-east-2 --profile <свой-профиль>`.
+- **Свой OAC в `OriginAccessControlId`.** Создать свой OAC той же командой, что в «Ключевых командах» выше (`create-origin-access-control`, `Name=<своё-имя>,SigningBehavior=always,SigningProtocol=sigv4,OriginAccessControlOriginType=s3`), и подставить возвращённый `Id` вместо `E3MR02ZHK08VIM`.
+
+Непроверенный риск (живым прогоном не проверялся): пустая строка
+`"OriginAccessIdentity": ""` при заданном `OriginAccessControlId` —
+см. запись о повторном прогоне выше. При исправлении `CallerReference`
+стоит также рассмотреть удаление пустого поля и проверить прогоном заново.
 
 ## Проверка
 
