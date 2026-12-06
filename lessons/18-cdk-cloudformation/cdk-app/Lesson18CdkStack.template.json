@@ -1,0 +1,858 @@
+{
+ "Resources": {
+  "Lesson18BucketFEC1E650": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "BucketName": "lesson18-stack-bucket-719388800987",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Bucket/Resource"
+   }
+  },
+  "Lesson18BucketPolicy2E764D23": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "Lesson18BucketFEC1E650"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "Lesson18BucketFEC1E650",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "Lesson18BucketFEC1E650",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Bucket/Policy/Resource"
+   }
+  },
+  "Lesson18BucketAutoDeleteObjectsCustomResource18B44D12": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "Lesson18BucketFEC1E650"
+    }
+   },
+   "DependsOn": [
+    "Lesson18BucketPolicy2E764D23"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Bucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-719388800987-us-east-2",
+     "S3Key": "6dba3da2af96b69a187d689b326e5272b9abc8671c0427845a8bed243e02877d.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "Lesson18BucketFEC1E650"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.6dba3da2af96b69a187d689b326e5272b9abc8671c0427845a8bed243e02877d",
+    "aws:asset:property": "Code"
+   }
+  },
+  "Lesson18Leads8250CBD4": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "lead_id",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "lead_id",
+      "KeyType": "HASH"
+     }
+    ],
+    "TableName": "lesson18-leads"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Leads/Resource"
+   }
+  },
+  "Lesson18HelloServiceRole3EFA074C": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Hello/ServiceRole/Resource"
+   }
+  },
+  "Lesson18HelloServiceRoleDefaultPolicy01B94666": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "Lesson18Leads8250CBD4",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "s3:Abort*",
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "Lesson18BucketFEC1E650",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "Lesson18BucketFEC1E650",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "Lesson18HelloServiceRoleDefaultPolicy01B94666",
+    "Roles": [
+     {
+      "Ref": "Lesson18HelloServiceRole3EFA074C"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Hello/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "Lesson18Hello61FA1575": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-719388800987-us-east-2",
+     "S3Key": "95116872d2ab46770f7c661a5e0aba01415c25026faab62ba7e457483100d399.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "Lesson18Leads8250CBD4"
+      }
+     }
+    },
+    "FunctionName": "lesson18-hello",
+    "Handler": "index.handler",
+    "MemorySize": 128,
+    "Role": {
+     "Fn::GetAtt": [
+      "Lesson18HelloServiceRole3EFA074C",
+      "Arn"
+     ]
+    },
+    "Runtime": "python3.12",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "Lesson18HelloServiceRoleDefaultPolicy01B94666",
+    "Lesson18HelloServiceRole3EFA074C"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Hello/Resource",
+    "aws:asset:path": "asset.95116872d2ab46770f7c661a5e0aba01415c25026faab62ba7e457483100d399",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "Lesson18HelloLogGroup894326B0": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "Lesson18Hello61FA1575"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Hello/LogGroup/Resource"
+   }
+  },
+  "Lesson18Api2B1EB0D4": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Name": "lesson18-api"
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Resource"
+   }
+  },
+  "Lesson18ApiDeployment1E0FEDD2433a9e8d75fba031d656418ad551bed7": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "Automatically created by the RestApi construct",
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "DependsOn": [
+    "Lesson18ApihelloGET0B40CCA2",
+    "Lesson18Apihello98CFBD83",
+    "Lesson18ApileadsidGETF50C5106",
+    "Lesson18Apileadsid73B33C18",
+    "Lesson18ApileadsPOST74729E73",
+    "Lesson18ApileadsA2107D1C"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "Lesson18ApiDeploymentStageprod73A2AEED": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "Lesson18ApiDeployment1E0FEDD2433a9e8d75fba031d656418ad551bed7"
+    },
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    },
+    "StageName": "prod"
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/DeploymentStage.prod/Resource"
+   }
+  },
+  "Lesson18Apihello98CFBD83": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "Lesson18Api2B1EB0D4",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "hello",
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/hello/Resource"
+   }
+  },
+  "Lesson18ApihelloGETApiPermissionLesson18CdkStackLesson18Api2D5AA9B8GEThelloD1543F96": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/",
+       {
+        "Ref": "Lesson18ApiDeploymentStageprod73A2AEED"
+       },
+       "/GET/hello"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/hello/GET/ApiPermission.Lesson18CdkStackLesson18Api2D5AA9B8.GET..hello"
+   }
+  },
+  "Lesson18ApihelloGETApiPermissionTestLesson18CdkStackLesson18Api2D5AA9B8GEThelloFAA99869": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/test-invoke-stage/GET/hello"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/hello/GET/ApiPermission.Test.Lesson18CdkStackLesson18Api2D5AA9B8.GET..hello"
+   }
+  },
+  "Lesson18ApihelloGET0B40CCA2": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "Lesson18Hello61FA1575",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "Lesson18Apihello98CFBD83"
+    },
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/hello/GET/Resource"
+   }
+  },
+  "Lesson18ApileadsA2107D1C": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "Lesson18Api2B1EB0D4",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "leads",
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/Resource"
+   }
+  },
+  "Lesson18ApileadsPOSTApiPermissionLesson18CdkStackLesson18Api2D5AA9B8POSTleadsB8AF5B61": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/",
+       {
+        "Ref": "Lesson18ApiDeploymentStageprod73A2AEED"
+       },
+       "/POST/leads"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/POST/ApiPermission.Lesson18CdkStackLesson18Api2D5AA9B8.POST..leads"
+   }
+  },
+  "Lesson18ApileadsPOSTApiPermissionTestLesson18CdkStackLesson18Api2D5AA9B8POSTleadsB2959FF1": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/test-invoke-stage/POST/leads"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/POST/ApiPermission.Test.Lesson18CdkStackLesson18Api2D5AA9B8.POST..leads"
+   }
+  },
+  "Lesson18ApileadsPOST74729E73": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "Lesson18Hello61FA1575",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "Lesson18ApileadsA2107D1C"
+    },
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/POST/Resource"
+   }
+  },
+  "Lesson18Apileadsid73B33C18": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "Lesson18ApileadsA2107D1C"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/{id}/Resource"
+   }
+  },
+  "Lesson18ApileadsidGETApiPermissionLesson18CdkStackLesson18Api2D5AA9B8GETleadsidD8357999": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/",
+       {
+        "Ref": "Lesson18ApiDeploymentStageprod73A2AEED"
+       },
+       "/GET/leads/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/{id}/GET/ApiPermission.Lesson18CdkStackLesson18Api2D5AA9B8.GET..leads.{id}"
+   }
+  },
+  "Lesson18ApileadsidGETApiPermissionTestLesson18CdkStackLesson18Api2D5AA9B8GETleadsid51E642AD": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "Lesson18Hello61FA1575",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:aws:execute-api:us-east-2:719388800987:",
+       {
+        "Ref": "Lesson18Api2B1EB0D4"
+       },
+       "/test-invoke-stage/GET/leads/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/{id}/GET/ApiPermission.Test.Lesson18CdkStackLesson18Api2D5AA9B8.GET..leads.{id}"
+   }
+  },
+  "Lesson18ApileadsidGETF50C5106": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "Lesson18Hello61FA1575",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "Lesson18Apileadsid73B33C18"
+    },
+    "RestApiId": {
+     "Ref": "Lesson18Api2B1EB0D4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/Lesson18Api/Default/leads/{id}/GET/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/8VV3W/TMBD/W8gj8gLahPh4y7YyTbAttOUBVVPl2l7r1bEt2+kIUf53zh9JwyrGxAM85XJfv7vfXS7H+fHbd/nrF/jBHhG6PRJ8lbczh8kWgWrZ2pO8Pa3JlrlFm62CcI0rln3IXmYoM6xSOyxKJThpQEeZdUY1YMG1U+dMMMduVveMOJt9cKZmKFsJRbZlvYKIghBmbUrFJDGNdlxJUMxOllfFdXExOc+6W3R2J4cSKv6de49xvb5QqDOYbB5diwN8SBRNsdqhnYA/Rhnsz8WKAUCaYxWTY6hTbNkC0t92iDYSV4oCu3O8EgzSO/8ckamxcdwT8IkBl20m9ybXaC/Osg4I5EJwub5S1KvK4tuynEyX08mXr5PZ/ImZxBYDeIcErlYU5+3HWhIPCeXcJXE83lo6PrxtsKSCmfRGIr4XK0A0zYz/GMqFIFW7YbI7bpT01ESuUZthSidj9SJ4eqJClX1ZXi6Zqbi18NYhjqu8napAH7a2rhg9DVxpwyXhGgvYKVXLHjr6+ICCpNXy+FmFJV4zGjjiDFbQT3ukawqTfG9TtXNV9hA9s4s2WR18LptLCVNhgy0O/U/Gp/P+3hpI8m2htKy+2x5srrzloIZDNaWjnR3DPlcdyogVdMieLIFu5mxe+AcSam3z9rNaXxhVayBYJHFYsBjfe3QIa74GhAfcwJBhawvNIcxEabSWlGmhmptwLKyfvnUwuX3aRE+MQ+fB25cNyeBjIIbrYRdgRTQfjpnDXO7d7Xhb5wrq5ASLS/poQv9aH5rbV4lmvvnQWq9K/TxiJcQFZwTUqNoQNpynQQN54Aztc2jsNiXcpYGKv7b2Mwkw6Iq5jaJxukHT3xjndLQlBZeOrQ0eDUz1c0+Y/z1D6CwGdB06q61T1cBnYHfc+a/20qgdp8z4SaDw3fgJwXlHBxluaqdr1yEJhze/t692x2/y9/DnvrecH6VLnU/j8ydPofia1gcAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "Lesson18CdkStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "Lesson18ApiEndpointDB7F3F19": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "Lesson18Api2B1EB0D4"
+      },
+      ".execute-api.us-east-2.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "Lesson18ApiDeploymentStageprod73A2AEED"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiUrl": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "Lesson18Api2B1EB0D4"
+      },
+      ".execute-api.us-east-2.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "Lesson18ApiDeploymentStageprod73A2AEED"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "BucketName": {
+   "Value": {
+    "Ref": "Lesson18BucketFEC1E650"
+   }
+  },
+  "TableName": {
+   "Value": {
+    "Ref": "Lesson18Leads8250CBD4"
+   }
+  },
+  "FunctionName": {
+   "Value": {
+    "Ref": "Lesson18Hello61FA1575"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

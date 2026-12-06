@@ -1,0 +1,131 @@
+# Занятие 18. CDK / CloudFormation: инфраструктура как код
+
+Дата: 06.12.2026 (~06:50–07:00 PT). Аккаунт: Hack Temple, 719388800987,
+регион us-east-2, CLI-профиль `hack-temple`.
+
+## Что изучали
+
+Описание инфраструктуры кодом, стеки, удаление одной командой.
+Воспроизводимость: любой стенд поднимается за минуты, а не собирается
+руками по консоли.
+
+## Что сделано
+
+**Исполнитель — прямой CLI** (отклонение от плана: по плану agy, но agy
+занят очередью флота; Codex закрыт решением Павла 05.12.2026 ~21:10 —
+никакого `codex exec`, бинарь codex не запускался вообще).
+
+**Выбор CDK против CloudFormation.** CDK CLI встал чисто и быстро:
+`npm install -g aws-cdk` — 1 пакет за ~2 с, версия 2.1149.0
+(Node v25.9.0, `aws-cdk-lib` ^2.277.0, `constructs` ^10.5.0).
+Поэтому по условию задачи — CDK (TypeScript), а не голый YAML:
+`cdk init app --language typescript` — ~25 с. Синтезированный
+CloudFormation-шаблон приложен рядом как `template.yaml`
+(17 677 байт, побайтово эквивалентен синтезированному JSON
+20 707 байт — проверено roundtrip `json == yaml`).
+
+**Стек `lesson18-stack`** — уроки 6–8 в коде (CDK-приложение —
+в `cdk-app/`: `bin/lesson18-cdk.ts`, `lib/lesson18-cdk-stack.ts`,
+`lib/lambda/index.py`, `cdk.json`, `package.json`):
+
+- S3-бакет `lesson18-stack-bucket-719388800987` (BlockPublicAccess,
+  SSE-S3, `removalPolicy: DESTROY` + `autoDeleteObjects: true`);
+- таблица DynamoDB `lesson18-leads` (ключ `lead_id`, on-demand,
+  `removalPolicy: DESTROY`);
+- функция `lesson18-hello` (Python 3.12, 128 МБ, 30 с; код — asset
+  `lib/lambda/index.py`; права только через `grantReadWriteData`
+  на таблицу и `grantReadWrite` на бакет — least privilege);
+- REST API `lesson18-api` (stage `prod`): `GET /hello`,
+  `POST /leads`, `GET /leads/{id}` — все Lambda proxy.
+
+Синтез: `cdk synth --strict` — OK, 26 ресурсов, 15 типов.
+Bootstrap окружения: `cdk bootstrap aws://719388800987/us-east-2` —
+стек `CDKToolkit` CREATE_COMPLETE 06:53:21, staging-бакет
+`cdk-hnb659fds-assets-719388800987-us-east-2`.
+
+Деплой: `cdk deploy --require-approval never` — 67.13 с,
+CREATE_COMPLETE 06:54:52. Stack ARN:
+`arn:aws:cloudformation:us-east-2:719388800987:stack/lesson18-stack/d30715b0-f184-11f1-afd6-0affe74d2787`.
+
+## Проверка hello-world
+
+Endpoint: `https://ezytvjs4dc.execute-api.us-east-2.amazonaws.com/prod/`
+
+```text
+GET /hello            → 200 {"message": "hello from lesson 18", "lesson": 18}
+POST /leads l18-001   → 200 {"lead_id": "l18-001", "stored": true}
+GET /leads/l18-001    → 200 {"email": "test@example.com", "lead_id": "l18-001", "name": "Test Lead"}
+GET /leads/nope       → 404 {"error": "not found"}
+```
+
+Поименно: бакет `head-bucket` OK, функция `lesson18-hello`
+Active / python3.12, таблица `lesson18-leads` ACTIVE /
+PAY_PER_REQUEST, API `ezytvjs4dc` (`lesson18-api`).
+Все 26 ресурсов стека — CREATE_COMPLETE.
+
+## Удаление одной командой
+
+`cdk destroy --force` — 26/26 DELETE_COMPLETE, стек уничтожен
+~06:55:49. Проверка пустоты: `describe-stacks` →
+`ValidationError: Stack with id lesson18-stack does not exist`;
+бакет — 404 Not Found; функция — `ResourceNotFoundException`;
+таблица — `ResourceNotFoundException`; список API пуст;
+curl на старый endpoint — 403.
+
+Bootstrap тоже убран, чтобы аккаунт остался чистым: стек
+`CDKToolkit` — `delete-stack` → DELETE_COMPLETE; staging-бакет
+освобождён (3 объекта + 3 версии + 3 delete-маркера — бакет
+версионированный, первый `delete-bucket` честно упал
+`BucketNotEmpty`) и удалён, `head-bucket` — 404.
+В `list-stacks` остались только две записи DELETE_COMPLETE
+(`lesson18-stack`, `CDKToolkit`) — живых следов урока нет.
+
+## Цена
+
+$0. CloudFormation бесплатен; Lambda, API Gateway, DynamoDB и S3
+жили ~2 минуты — глубоко внутри Free Tier. Bootstrap-бакет жил
+~5 минут, 3 объекта ~26 КБ — $0. Бюджет `zero-spend-alarm`
+(лимит $0.01, us-east-1): ActualSpend **$0.0**.
+
+Живые hello-world уроков 2, 6–17 на месте: distribution
+`ECTGZWAXOFSA8` (Deployed), user pool `us-east-2_uN9MTfh2C`
+(`lesson17-users`), бакет урока 2, функции уроков 6–10,
+таблица `lesson8-leads`.
+
+## Сравнение со скиллом
+
+Впервые в программе сервисные скиллы **ЕСТЬ**: `aws-cdk` v2
+(91 строка), `aws-cloudformation` v3 (251 строка) и
+`aws-cdk-blocks` v1 (131 строка) — в `~/.openclaw/skills/`
+(28 записей) и `~/.agents/skills/`. Подробное сравнение —
+в `report-full.md` (§5). Коротко: процедура совпала со скиллами
+(bootstrap → `synth --strict` → deploy → destroy, `removalPolicy:
+DESTROY` + `autoDeleteObjects`, secure defaults S3, least
+privilege через `grant*()`); сознательное отступление —
+`DeletionPolicy: Delete` вместо рекомендуемого скиллом Retain
+для stateful-ресурсов: стек учебный и должен исчезать целиком.
+Не применялись: cfn-lint/cfn-guard, `cdk-nag`, drift-check,
+Express/hotswap (dev-only, для урока не нужны).
+
+## Идея продукта
+
+**«Инфраструктура одной кнопкой»** — для клиентов и демо:
+CDK-шаблон стенда (S3 + Lambda + API + DynamoDB) разворачивается
+за ~1 минуту одной командой и удаляется одной командой, в простое
+стоит $0. Дальше — параметры (имя проекта), несколько стендов из
+одного кода, CI через CDK Pipelines, `cdk-nag` по умолчанию.
+В бэклог офиса (см. `lessons/INDEX.md`).
+
+## Заминки (честно)
+
+1. Первый `synth` упал с TS1003: heredoc через ssh съел кавычки
+   в import'ах (`from ../lib/...` без кавычек). Исправлено:
+   файлы написаны локально и перекинуты `scp`, повторный
+   `synth --strict` — OK.
+2. `delete-bucket` staging-бакета упал `BucketNotEmpty`: бакет
+   версионированный, `s3 rm --recursive` версии не трогает.
+   Удалены 3 версии + 3 delete-маркера, повтор — OK.
+3. `cdk destroy` вернул exit 254 только из-за финального
+   `describe-stacks` в той же команде — сам destroy прошёл
+   (26/26 DELETE_COMPLETE); 254 — это ошибка проверки
+   «стек не существует», то есть подтверждение удаления.
