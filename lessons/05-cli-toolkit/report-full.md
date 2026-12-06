@@ -92,8 +92,7 @@ env = { AWS_MCP_PROXY_PROFILES = "hack-temple" }
 
 **Исправление записи установки.** В ней сказано: правила
 (`aws-agent-rules.md`) — 137 строк. Это неверно: файл 71 строка,
-и все 71 строка на месте. Откуда взялось «137» — неизвестно;
-источник не найден: файл `aws-agent-rules.md` на локальной машине отсутствует
+и все 71 строка на месте. Источник числа «137» не найден: файл `aws-agent-rules.md` на локальной машине отсутствует
 (поиск до глубины 4 по домашней директории), а URL upstream
 `https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/setup-instructions/aws-agent-rules.md`
 возвращает HTTP 404 — путь в репозитории тулкита, видимо, переехал.

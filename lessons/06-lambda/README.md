@@ -1,107 +1,123 @@
-# Занятие 06 — Lambda: функции без серверов
+# Занятие 06 — Будильник, который работает сам: функция без серверов
 
-- **Дата:** 05.12.2026, ~22:34–22:50 PT
-- **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
-- **Исполнитель:** прямой CLI (отклонение, см. ниже). Бинарь `codex` в
-  этом занятии не запускался — ни `codex exec`, ни `codex mcp list`, ни `codex --version`.
-- **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
-- **Статус занятия: ЗАВЕРШЕНО (живой hello-world)** — функция
-  `lesson6-hello` + роль `lesson6-lambda-role` + правило `lesson6-hourly`
-  **ОСТАВЛЕНЫ включёнными** (как бакет занятия 2): функция реально
-  срабатывает каждый час по расписанию и пишет отметки в S3.
-  Полный отчёт: `lessons/06-lambda/report-full.md`. Код функции:
-  `lessons/06-lambda/lambda_function.py`.
+**Уровень 6. Цена: $0.00. Время: ~15 минут.
+Награда: живая функция, которая тикает раз в час и пишет след в S3.**
 
-## Предусловия
+## Зачем
 
-Что нужно читателю для повторения занятия. Наши значения ниже (профиль
-`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
-пройденного пути; читатель подставляет свои.
+Дальше будет сборщик, который работает, пока ты спишь. Сначала
+научись делать код, который живёт только в момент вызова: функция
+Lambda просыпается по расписанию, пишет отметку и снова засыпает.
+Никаких серверов, никакого «держи машину включённой». Это самый
+дешёвый бэкенд из возможных — платишь только за миллисекунды
+работы, а простой стоит ноль.
 
-- Свой AWS-аккаунт (Free Tier), регистрация завершена.
-- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+Метафора простая: функция — как будильник с одной задачей. Ты
+заводишь его один раз, а дальше он звонит сам, каждый час, без
+тебя. Если будильник сломается — ты узнаешь об этом по тишине:
+след в S3 перестанет появляться. Поэтому след — часть конструкции,
+а не украшение.
+
+## Загадка
+
+Что работает раз в час, пока ты спишь, стоит ноль — и оставляет
+след, по которому видно, что оно вообще работало?
+Ответ — в разделе «Проверка»: ты увидишь след своими глазами,
+когда функция сработает по расписанию.
+
+## Что на руках
+
+- Свой AWS-аккаунт, регистрация завершена. Free Tier достаточно.
+- AWS CLI v2 с настроенным профилем (в прогоне — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
-- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` — след
-  функции пишется в префикс `lesson6/` этого бакета), 04 (бюджет)
-  и 05 (CLI/профиль). Код функции — `lambda_function.py` рядом.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00,
+  до занятия 01.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
+  след функции пишется в префикс `lesson6/` этого бакета), 04
+  (бюджет) и 05 (CLI/профиль). Код функции — `lambda_function.py`
+  рядом.
+- Дата прогона: 05.12.2026, ~22:34–22:50 PT. Исполнитель — прямой
+  CLI: по плану исполнитель — Codex, но Codex недоступен (модель
+  недоступна для ChatGPT-аккаунта; про agy — см. дисклеймер
+  [плана курса](../../aws-study-plan-20-lessons.md)). Бинарь `codex`
+  в этом занятии не запускался.
 
-## Что изучали
+## Шаги
 
-Функции, триггеры, время жизни, лимиты, слои. Код, который живёт
-только в момент вызова, — самый дешёвый бэкенд. Связка занятия:
-событие (EventBridge по расписанию) → Lambda → S3 (бакет занятия 2)
-→ CloudWatch Logs. Это первый сервис в программе, который работает
-сам, без человека: раз в час, навсегда (пока включён).
-
-## Путь выполнения (отклонение от плана)
-
-План требовал исполнителя Codex (через MCP `aws-mcp`). Исполнители
-недоступны: модель Codex недоступна для ChatGPT-аккаунта (см. занятие 1),
-а про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md).
-**Отклонение: всё сделано напрямую AWS CLI, профиль `hack-temple`.**
-Честно зафиксировано, как в занятиях 1–5.
-
-## Шаги и квитанции
-
-| Шаг | Статус | Квитанция |
-|-----|--------|-----------|
-| 1. Роль `lesson6-lambda-role` + политика `lesson6-lambda-policy` | ✅ least privilege | Trust — только `lambda.amazonaws.com`. Политика: `logs:CreateLogGroup/CreateLogStream/PutLogEvents` только на лог-группу `/aws/lambda/lesson6-hello`; `s3:PutObject` только на `arn:aws:s3:::hack-temple-lesson2-s3-20261205/lesson6/*`. ARN роли: `arn:aws:iam::719388800987:role/lesson6-lambda-role`. Политика перечитана после записи — совпала дословно. |
-| 2. Функция `lesson6-hello` | ✅ создана | Python 3.12, 128 МБ, timeout 30 с, handler `lambda_function.handler`, zip 992 байта (один файл). ARN: `arn:aws:lambda:us-east-2:719388800987:function:lesson6-hello`. |
-| 3. Ручной вызов | ✅ 200 | `aws lambda invoke` → `StatusCode: 200`, тело `{"statusCode": 200, "body": "hello from lesson 6"}`. В логах: `lesson6-hello invoked at 2026-12-06T06:35:32.965701+00:00 source=manual`. В S3: `lesson6/2026-12-06T06-35-32.965701_00-00.json` (129 байт). REPORT: Duration 314.72 ms, Billed 804 ms (cold start, Init 489.08 ms), Max Memory Used 92 MB. |
-| 4. Правило `lesson6-hourly` на rate(5 minutes) | ✅ сработало по расписанию, дважды | Правило создано 06:35:54Z, ENABLED; разрешение `lesson6-events` (`events.amazonaws.com` → `lambda:InvokeFunction`, только от этого правила); цель — функция (FailedEntryCount 0). Срабатывания: **06:35:57Z** (event id `58646d5c-adcf-4059-7426-b51cedd43cfb`, event time 06:35:53Z) и **06:40:57Z** (event id `dfb435f7-3b10-6371-1b8a-7072687c139f`, event time 06:40:53Z) — оба с `source=aws.events`, `detail-type=Scheduled Event`, `resources=[...rule/lesson6-hourly]`. Это не ручные вызовы: у ручного `source=manual`. S3-объекты: `lesson6/2026-12-06T06-35-57.414187_00-00.json` и `lesson6/2026-12-06T06-40-57.360931_00-00.json` (по 148 байт), содержимое второго проверено чтением: `{"source": "aws.events", "detail-type": "Scheduled Event", ...}`. REPORT тёплых вызовов: 41.19 ms / billed 42 ms и 250.32 ms / billed 251 ms. |
-| 5. Перевод на rate(1 hour) + retention 7 дней | ✅ живой hello-world | `describe-rule`: Schedule `rate(1 hour)`, State ENABLED. Лог-группа `/aws/lambda/lesson6-hello`, retention 7 дней (проверено `describe-log-groups`). |
-| 6. Сравнение со скиллом `aws-serverless` | ✅ письменно | См. раздел ниже. Главное расхождение: скилл рекомендует EventBridge **Scheduler** вместо rules с schedule expression; мы пошли по плану (rule) — зафиксировано как долг. |
-| 7. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, ActualSpend **0.0 USD**, HEALTHY. |
-| 8. Аккаунт не изменился | ✅ только занятие 6 | Единственная функция — `lesson6-hello`; единственное правило — `lesson6-hourly`; единственная lesson-роль — `lesson6-lambda-role`. Бакет занятия 2 на месте, других изменений нет. |
-
-## Ключевые команды
-
-Дословно из [report-full.md](report-full.md) того же занятия.
-⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
-без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
-занятия с `--profile hack-temple --region us-east-2`, подставляя свои
-значения.
+**1. Роль `lesson6-lambda-role` + политика `lesson6-lambda-policy` —
+least privilege.** Trust — только `lambda.amazonaws.com`.
+Политика: `logs:CreateLogGroup/CreateLogStream/PutLogEvents` только
+на лог-группу `/aws/lambda/lesson6-hello`;
+`s3:PutObject` только на
+`arn:aws:s3:::hack-temple-lesson2-s3-20261205/lesson6/*`.
+ARN роли: `arn:aws:iam::719388800987:role/lesson6-lambda-role`.
+Политика перечитана после записи — совпала дословно.
 Trust policy и inline-политика роли — в report-full.md §1
-(файлы `trust.json`, `policy.json`); zip собирается из
-`lambda_function.py` рядом — команда сборки архива и пауза `sleep 15`
-перед `create-function` дословно из report-full.md §2 (`sleep 15` —
-пауза на распространение роли: без неё `create-function` падает
-с «role cannot be assumed»).
-
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson6-lambda-role` дословно из report-full.md §1, кроме плейсхолдеров в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходные значения — в отчёте).
+(файлы `trust.json`, `policy.json` рядом).
 
 ```bash
 aws iam create-role --role-name lesson6-lambda-role --assume-role-policy-document file://trust.json
 aws iam put-role-policy --role-name lesson6-lambda-role --policy-name lesson6-lambda-policy --policy-document file://policy.json
+```
+
+**2. Функция `lesson6-hello`.** Python 3.12, 128 МБ, timeout 30 с,
+handler `lambda_function.handler`, zip 992 байта (один файл).
+ARN: `arn:aws:lambda:us-east-2:719388800987:function:lesson6-hello`.
+Хендлер берёт текущее время UTC, пишет `source`/`detail-type`
+события в CloudWatch Logs, кладёт JSON-маркер в
+`s3://hack-temple-lesson2-s3-20261205/lesson6/<время>.json`,
+возвращает `{"statusCode": 200, "body": "hello from lesson 6"}`.
+`sleep 15` — пауза на распространение роли: без неё
+`create-function` падает с «role cannot be assumed».
+
+```bash
 python3 -m zipfile -c lesson6-hello.zip lambda_function.py
 sleep 15
 aws lambda create-function --function-name lesson6-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson6-lambda-role --handler lambda_function.handler --zip-file fileb://lesson6-hello.zip --memory-size 128 --timeout 30
+```
+
+**3. Ручной вызов.** Проверь, что функция вообще жива, до расписания:
+
+```bash
 aws lambda invoke --function-name lesson6-hello --payload "{}" /tmp/lesson6/invoke-out.json
+```
+
+**4. Правило `lesson6-hourly` — сначала на rate(5 minutes), чтобы
+не ждать час.** Разрешение `lesson6-events`
+(`events.amazonaws.com` → `lambda:InvokeFunction`, только от этого
+правила); цель — функция (FailedEntryCount 0). Дождись двух
+срабатываний, потом переведи правило на боевой режим:
+
+```bash
 aws events put-rule --name lesson6-hourly --schedule-expression "rate(5 minutes)" --state ENABLED --description "Lesson 6: hourly hello (test at 5 min first)"
 aws events put-targets --rule lesson6-hourly --targets "Id=1,Arn=arn:aws:lambda:us-east-2:719388800987:function:lesson6-hello"
 aws events put-rule --name lesson6-hourly --schedule-expression "rate(1 hour)" --state ENABLED
 aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --retention-in-days 7
 ```
 
+⚠️ **Профиль и регион.** Команды выше приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняй все команды AWS CLI этого
+занятия с `--profile hack-temple --region us-east-2`, подставляя свои
+значения.
+
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
 
 Файлы-артефакты рядом с этим README содержат значения исходного
-прогона. Перед запуском команд замените плейсхолдеры на свои
+прогона. Перед запуском команд замени плейсхолдеры на свои
 значения — как есть файлы не работают: бакета и account ID
 плейсхолдеров в AWS не существует.
 
 - **`lambda_function.py` — свой бакет.** Строка
-  `BUCKET = "<YOUR_BUCKET_NAME>"`: подставьте имя своего бакета
+  `BUCKET = "<YOUR_BUCKET_NAME>"`: подставь имя своего бакета
   из занятия 02 (в исходном прогоне — `hack-temple-lesson2-s3-20261205`).
-  Замена делается ДО сборки zip (`python3 -m zipfile ...` в «Ключевых
-  командах»): иначе функция будет писать маркеры в несуществующий
+  Замена делается ДО сборки zip (`python3 -m zipfile ...` в «Шагах»):
+  иначе функция будет писать маркеры в несуществующий
   бакет и `PutObject` упадёт.
 - **`policy.json` — свой account ID и свой бакет.** В ресурсах
-  лог-группы подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  лог-группы подставь свой account ID вместо `<YOUR_ACCOUNT_ID>`
   (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson6-hello`),
   а в ресурсе S3 — свой бакет вместо `<YOUR_BUCKET_NAME>`
   (`arn:aws:s3:::<YOUR_BUCKET_NAME>/lesson6/*`, тот же бакет, что
@@ -118,15 +134,35 @@ aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --reten
 - В S3 `lesson6/` появляется объект-маркер (129 байт); в логах
   `/aws/lambda/lesson6-hello` — `lesson6-hello invoked at
   2026-12-06T06:35:32.965701+00:00 source=manual`.
+  REPORT: Duration 314.72 ms, Billed 804 ms (cold start,
+  Init 489.08 ms), Max Memory Used 92 MB.
 - После `rate(5 minutes)`: два срабатывания по расписанию —
-  06:35:57Z и 06:40:57Z, оба с `source=aws.events`,
-  `detail-type=Scheduled Event`, S3-объекты по 148 байт.
-  Ручной вызов отличается полем `source=manual`.
+  06:35:57Z (event id `58646d5c-adcf-4059-7426-b51cedd43cfb`,
+  event time 06:35:53Z) и 06:40:57Z (event id
+  `dfb435f7-3b10-6371-1b8a-7072687c139f`, event time 06:40:53Z),
+  оба с `source=aws.events`, `detail-type=Scheduled Event`,
+  S3-объекты по 148 байт. Ручной вызов отличается полем
+  `source=manual`. REPORT тёплых вызовов: 41.19 ms / billed 42 ms
+  и 250.32 ms / billed 251 ms.
 - `describe-rule` после перевода → Schedule `rate(1 hour)`,
   State ENABLED.
 - `describe-log-groups` → лог-группа `/aws/lambda/lesson6-hello`,
   Retention 7.
 - Бюджет: ActualSpend **0.0 USD**, HEALTHY.
+
+Ответ на загадку: будильник — это правило `lesson6-hourly` плюс
+функция `lesson6-hello`. Он тикает раз в час, стоит ноль, а след
+в S3 — это доказательство, что он тикал, пока ты спал. Тишина
+в префиксе `lesson6/` означает только одно: будильник молчит.
+
+## Награда
+
+Живой артефакт: функция `lesson6-hello` + роль
+`lesson6-lambda-role` + правило `lesson6-hourly`
+**ОСТАВЛЕНЫ включёнными** (как бакет занятия 2): функция реально
+срабатывает каждый час по расписанию и пишет отметки в S3.
+Судьба ресурсов: ничего не удаляется — правило тикает раз в час,
+след копится в префиксе `lesson6/` бакета занятия 2.
 
 ## Честная математика цены (всё сходится)
 
@@ -156,9 +192,32 @@ aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --reten
 Замечание: lifecycle-правило бакета занятия 2 (`to-glacier-after-30-days`)
 действует и на `lesson6/` — отметки старше 30 дней уйдут в Glacier.
 Для маркеров это приемлемо (они — след, а не оперативные данные);
-если понадобится свежий след — читать объекты моложе 30 дней.
+если понадобится свежий след — читай объекты моложе 30 дней.
 
-## Сравнение: скилл `aws-serverless` против прямого CLI (по факту)
+## Приз за уникальную ошибку: «Rule вместо Scheduler»
+
+Скилл `aws-serverless` рекомендует для time-based триггеров
+EventBridge **Scheduler** вместо rules с schedule expression:
+у Scheduler есть retries, max event age и DLQ, а у rule — нет.
+В этом занятии сделано по плану — **rule** `lesson6-hourly`
+(`rate(1 hour)`). Rule работает и проверен двумя срабатываниями
+с интервалом ровно 5 минут, но это не рекомендованный скиллом
+путь. Приз — само расхождение, зафиксированное как долг:
+пересмотреть при занятии 9 (SQS + EventBridge) или при первом
+сбое расписания. Лучший инструмент опознан, но не взят — и это
+записано, а не замолчано.
+
+## Side comment
+
+Наставник на полях: rate-правило срабатывает почти сразу после
+создания — первое событие пришло с event time 06:35:53Z при
+создании правила 06:35:54Z. Rate не ждёт «начала часа» — отсчёт
+идёт от создания правила. Если ты создал правило в 06:35, первый
+звонок будильника будет в 06:35, а не в 07:00. Это нормальное
+поведение EventBridge, а не ошибка, — и именно поэтому тест
+ставят на rate(5 minutes), а не ждут час.
+
+## Сравнение со скиллом `aws-serverless` (по факту)
 
 Скилл — `skills/aws-serverless.md` в этом репо (281 строка, v8,
 SKILL.md 215 строк + 10 reference-файлов). Как и `aws-storage`
@@ -181,10 +240,10 @@ SKILL.md 215 строк + 10 reference-файлов). Как и `aws-storage`
 | Исполнение — через AWS MCP server (рекомендовано) | MCP недоступен (модель Codex недоступна для ChatGPT-аккаунта); прямой CLI | Отклонение исполнителя, зафиксировано |
 | Asset `powertools-handler.py` (Logger/Tracer/Metrics/Idempotency) | Хендлер простой, без Powertools; idempotency не нужна (маркеры по времени уникальны) | Не применялось, осознанно |
 
-**Главное открытие сравнения:** скилл не даёт процедуру первого
+Главное открытие сравнения: скилл не даёт процедуру первого
 запуска — он даёт решение (какой form factor, какой capacity
 provider, какой EventBridge capability) и отсылает к reference-файлам.
-Наш hello-world — процедура плана, а не скилла. При этом скилл
+Процедура hello-world — из плана, а не из скилла. При этом скилл
 поймал реальное расхождение плана с best practice: Scheduler вместо
 rules для расписаний.
 
@@ -194,8 +253,7 @@ rules для расписаний.
    Правило создано 06:35:54Z, первое событие — уже 06:35:53Z
    (event time) / вызов 06:35:57Z. Rate не ждёт «начала часа» —
    отсчёт идёт от создания правила. Второе срабатывание — ровно
-   через 5 минут (06:40:53Z). Это подтверждает, что расписание
-   живое, а не «встанет когда-нибудь».
+   через 5 минут (06:40:53Z).
 2. **Тёплый вызов в 20 раз дешевле холодного по billed duration:**
    42 мс против 804 мс. При почасовом расписании каждый вызов —
    почти наверняка холодный (час простоя), поэтому честная
@@ -208,15 +266,6 @@ rules для расписаний.
    `source`.** Именно поэтому хендлер пишет `source` и
    `detail-type` и в логи, и в S3-объект — доказательство
    срабатывания по расписанию встроено в сам след.
-
-## Идея продукта (в бэклог)
-
-**«Ночной сборщик цен, новостей и лидов»** — Lambda по расписанию
-(это занятие) + S3 как след + позже DynamoDB (занятие 8) и SES-дайджест
-(занятие 15, капстоун 20). Занятие 6 — это ядро сборщика: расписание
-уже тикает, след уже пишется. Следующий шаг продукта — заменить
-hello-world на реальный сбор (один источник, один файл) и добавить
-аларм на ошибки.
 
 ## Долги (не ошибки, а зафиксированные пробелы)
 
@@ -231,3 +280,17 @@ hello-world на реальный сбор (один источник, один 
    поднять до 256 МБ (совет `lambda.md`).
 4. Отметки `lesson6/` старше 30 дней уйдут в Glacier по правилу
    бакета занятия 2 — осознанно принято, см. раздел цены.
+
+## Идея продукта (в бэклог)
+
+**«Ночной сборщик цен, новостей и лидов»** — Lambda по расписанию
+(это занятие) + S3 как след + позже DynamoDB (занятие 8) и SES-дайджест
+(занятие 15, капстоун 20). Занятие 6 — это ядро сборщика: расписание
+уже тикает, след уже пишется. Следующий шаг продукта — заменить
+hello-world на реальный сбор (один источник, один файл) и добавить
+аларм на ошибки.
+
+## Что дальше
+
+Переходи к занятию 07. Будильник тикает, след пишется, а дальше
+ты дашь этому будильнику публичную дверь — API.

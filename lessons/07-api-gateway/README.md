@@ -1,82 +1,66 @@
-# Занятие 7. API Gateway + Lambda: свой API
+# Занятие 07 — Парадный вход: свой API без единого сервера
 
-Дата: 05.12.2026 (~23:00–23:10 PT). Аккаунт: 719388800987,
-регион us-east-2, CLI-профиль `hack-temple`.
+**Уровень 7. Цена: $0.00. Время: 10 минут.
+Награда: живой публичный API — endpoint /hello отвечает 200.**
 
-## Предусловия
+## Зачем
 
-Что нужно читателю для повторения занятия. Наши значения ниже (профиль
-`hack-temple`, аккаунт `719388800987`, регион `us-east-2`, API
-`pwjyhl76p0`) — пример пройденного пути; читатель подставляет свои.
+У тебя уже есть функция, которая работает по расписанию. Теперь
+дай ей парадный вход: один публичный HTTPS-эндпоинт, за которым
+стоит Lambda, без единого сервера. Любой сервис начинается с API —
+с двери, в которую стучатся снаружи. Здесь ты ставишь такую дверь:
+REST API, маршрут `/hello`, метод `GET`, деплой в stage `prod`.
+Дверь без замка — это hello-world, замок будет позже, а пока
+главное, что дверь открывается.
 
-- Свой AWS-аккаунт (Free Tier), регистрация завершена.
-- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+Метафора простая: API Gateway — как парадный вход в дом. Внутри —
+Lambda, которая отвечает на звонок. Вход один, звонок один,
+а дальше — комнаты, которые ты будешь пристраивать в занятиях
+08–09: лиды, поиск, очереди.
+
+## Загадка
+
+Что отвечает 200 на `/hello` — и 403 на `/goodbye`, хотя дверь
+та же самая?
+Ответ — в разделе «Проверка»: ты увидишь оба ответа своими
+глазами, когда постучишь в оба адреса.
+
+## Что на руках
+
+- Свой AWS-аккаунт, регистрация завершена. Free Tier достаточно.
+- AWS CLI v2 с настроенным профилем (в прогоне — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00,
+  до занятия 01.
 - Пройдены занятия 06 (Lambda: функция, роль, least privilege),
   04 (бюджет) и 05 (CLI/профиль). Код функции — `lambda_function.py`
   рядом.
+- Дата прогона: 05.12.2026, ~23:00–23:10 PT. Исполнитель — прямой
+  CLI: по плану исполнитель — Codex, но Codex недоступен (модель
+  недоступна для ChatGPT-аккаунта; про agy — см. дисклеймер
+  [плана](../../aws-study-plan-20-lessons.md)). Бинарь `codex`
+  в этом занятии не запускался.
+- Наши значения ниже (профиль `hack-temple`, аккаунт `719388800987`,
+  регион `us-east-2`, API `pwjyhl76p0`) — пример пройденного пути;
+  читатель подставляет свои.
 
-## Что изучали
+## Шаги
 
-REST API, маршруты, авторизация, троттлинг. Любой сервис начинается
-с API: один публичный HTTPS-эндпоинт, за которым стоит Lambda, без
-единого сервера.
+**1. IAM-роль `lesson7-lambda-role`** (trust — только
+`lambda.amazonaws.com`) + политика `lesson7-lambda-policy`: только
+`logs:CreateLogGroup/CreateLogStream/PutLogEvents` на лог-группу
+`/aws/lambda/lesson7-hello`. ARN роли:
+`arn:aws:iam::719388800987:role/lesson7-lambda-role`.
+Роль не имеет никаких прав, кроме записи логов в свою группу:
+ни S3, ни DynamoDB, ни вызовов других сервисов.
 
-## Что сделано
-
-1. **IAM-роль `lesson7-lambda-role`** (trust — только
-   `lambda.amazonaws.com`) + политика `lesson7-lambda-policy`: только
-   `logs:CreateLogGroup/CreateLogStream/PutLogEvents` на лог-группу
-   `/aws/lambda/lesson7-hello`. ARN роли:
-   `arn:aws:iam::719388800987:role/lesson7-lambda-role`.
-2. **Функция `lesson7-hello`** (Python 3.12, 128 МБ, timeout 30 с):
-   возвращает JSON `{"message": "hello from lesson 7", "lesson": 7}`
-   через Lambda proxy integration — `statusCode: 200`, `body` как
-   JSON-строка. ARN:
-   `arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello`.
-   Код — в `lambda_function.py` рядом.
-3. **REST API `lesson7-api`**, id `pwjyhl76p0`: ресурс `/hello`,
-   метод `GET`, authorization-type `NONE`, Lambda proxy integration
-   (POST на `.../functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations`).
-   Разрешение на вызов функции — только от этого API и только метод
-   `GET /hello` (`lesson7-apigw-invoke`, `source-arn .../pwjyhl76p0/*/GET/hello`).
-4. **Деплой в stage `prod`** (deployment `uks5h8`).
-
-## Ключевые команды
-
-Дословно из [report-full.md](report-full.md) того же занятия.
-⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
-без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
-занятия с `--profile hack-temple --region us-east-2`, подставляя свои
-значения.
-Ниже — полные команды с ID нашего прогона: API `pwjyhl76p0`,
-корневой ресурс `iaic8njz70` (из отчёта занятия 08, §4 — тот же API),
-ресурс `/hello` — `zsuksa` (прочитан из живого API 06.12.2026,
-`get-resources`; в отчёте занятия 7 этот ID не зафиксирован).
-В отчёте команды даны в сокращённой форме (без `--rest-api-id` /
-`--resource-id`); здесь они дополнены до рабочей формы. Флаги
-`--function-name` и `--action` в `add-permission` — из записи:
-функция `lesson7-hello`, действие `lambda:InvokeFunction`
-(подтверждено resource policy функции в report-full.md §3).
-У читателя будут свои ID.
-
-Корневой ресурс своего API читатель получает сам — командой
-`get-resources` (корень — ресурс с `path: "/"`); его `id` и
-подставляется в `--parent-id` при создании первого ресурса.
-В нашем прогоне корневой ID `iaic8njz70` прочитан из живого API,
-а ID ресурса `/hello` `zsuksa` — из живого API 06.12.2026
-(`get-resources`); в отчёте занятия 7 ни один из этих ID не зафиксирован — значение `iaic8njz70` впервые появляется
-в отчёте занятия 8 (§4) как `--parent-id`, а команда, которой
-его прочитали в прогоне, ни в одном из отчётов не записана
-[додумка модели: команда get-resources восстановлена по смыслу; дословный оригинал не сохранился].
-
-```bash
-aws apigateway get-resources --rest-api-id pwjyhl76p0
-```
-
-### Создание роли и функции (как в занятии 06)
+**2. Функция `lesson7-hello`** (Python 3.12, 128 МБ, timeout 30 с):
+возвращает JSON `{"message": "hello from lesson 7", "lesson": 7}`
+через Lambda proxy integration — `statusCode: 200`, `body` как
+JSON-строка. ARN:
+`arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello`.
+Код — в `lambda_function.py` рядом.
 
 Дословных строк `create-role` / `create-function` в
 [report-full.md](report-full.md) нет: в отчёте §1–§2 — только
@@ -104,9 +88,26 @@ zip lesson7-hello.zip lambda_function.py
 aws lambda create-function --function-name lesson7-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson7-lambda-role --handler lambda_function.handler --zip-file fileb://lesson7-hello.zip --memory-size 128 --timeout 30
 ```
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson7-lambda-role` дословно из report-full.md §1, кроме плейсхолдера в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходное значение — в отчёте).
+**3. REST API `lesson7-api`**, id `pwjyhl76p0`: ресурс `/hello`,
+метод `GET`, authorization-type `NONE`, Lambda proxy integration
+(POST на `.../functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations`).
+Разрешение на вызов функции — только от этого API и только метод
+`GET /hello` (`lesson7-apigw-invoke`, `source-arn .../pwjyhl76p0/*/GET/hello`).
+
+**4. Деплой в stage `prod`** (deployment `uks5h8`).
+
+Корневой ресурс своего API ты получаешь сам — командой
+`get-resources` (корень — ресурс с `path: "/"`); его `id` и
+подставляется в `--parent-id` при создании первого ресурса.
+В нашем прогоне корневой ID `iaic8njz70` прочитан из живого API,
+а ID ресурса `/hello` `zsuksa` — из живого API 06.12.2026
+(`get-resources`); в отчёте занятия 7 ни один из этих ID не зафиксирован — значение `iaic8njz70` впервые появляется
+в отчёте занятия 8 (§4) как `--parent-id`, а команда, которой
+его прочитали в прогоне, ни в одном из отчётов не записана
+[додумка модели: команда get-resources восстановлена по смыслу; дословный оригинал не сохранился].
 
 ```bash
+aws apigateway get-resources --rest-api-id pwjyhl76p0
 aws apigateway create-rest-api --name lesson7-api
 aws apigateway create-resource --rest-api-id pwjyhl76p0 --parent-id iaic8njz70 --path-part hello
 aws apigateway put-method --rest-api-id pwjyhl76p0 --resource-id zsuksa --http-method GET --authorization-type NONE
@@ -115,16 +116,26 @@ aws lambda add-permission --function-name lesson7-hello --statement-id lesson7-a
 aws apigateway create-deployment --rest-api-id pwjyhl76p0 --stage-name prod
 ```
 
+⚠️ **Профиль и регион.** Команды выше приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняй все команды AWS CLI этого
+занятия с `--profile hack-temple --region us-east-2`, подставляя свои
+значения. В отчёте команды даны в сокращённой форме (без `--rest-api-id` /
+`--resource-id`); здесь они дополнены до рабочей формы. Флаги
+`--function-name` и `--action` в `add-permission` — из записи:
+функция `lesson7-hello`, действие `lambda:InvokeFunction`
+(подтверждено resource policy функции в report-full.md §3).
+У читателя будут свои ID.
+
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
 
 Файл `policy.json` рядом с этим README содержит account ID
-исходного прогона. Перед запуском команд замените плейсхолдер
+исходного прогона. Перед запуском команд замени плейсхолдер
 на свой account ID:
 
 - **`policy.json` — свой account ID.** В ресурсе лог-группы
-  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  подставь свой account ID вместо `<YOUR_ACCOUNT_ID>`
   (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson7-hello:*`;
   в исходном прогоне — `719388800987`). Без замены политика
   разрешает запись логов только в лог-группу чужого аккаунта
@@ -133,7 +144,7 @@ aws apigateway create-deployment --rest-api-id pwjyhl76p0 --stage-name prod
   в своём аккаунте. Имя лог-группы менять не нужно — это имя
   функции этого занятия.
 
-## Проверка hello-world
+## Проверка
 
 Endpoint:
 
@@ -163,7 +174,7 @@ API Gateway: интеграция работает end-to-end, а не толь�
 Проверка «из браузера» — за читателем (прямой переход по
 URL работает; см. долг про CORS ниже).
 
-## Троттлинг (по факту, не по умолчанию из головы)
+Троттлинг (по факту, не по умолчанию из головы):
 
 - `methodSettings` stage `prod` — пусто (`{}`): переопределений
   на метод нет, действуют лимиты уровня аккаунта.
@@ -173,7 +184,25 @@ URL работает; см. долг про CORS ниже).
   только REST) → per-method → account-level → региональный
   (жёсткий). Пустой bucket → `429 Too Many Requests`.
 
-## Авторизация
+Ответ на загадку: дверь одна, а комнат за ней — одна. `/hello` —
+это комната, которая есть, `/goodbye` — комната, которой нет.
+API Gateway не говорит «нет такой комнаты» — он говорит
+`Missing Authentication Token`, 403. Неверный путь выглядит
+как отказ в доступе, а не как «не найдено». Запомни этот
+голос системы: 403 здесь означает «маршрута нет», а не
+«тебе нельзя».
+
+## Награда
+
+Живой артефакт: API `lesson7-api`, функция `lesson7-hello` и роль
+`lesson7-lambda-role` **ОСТАВЛЕНЫ задеплоенными** (как функция
+занятия 6). Судьба ресурсов: ничего не удаляется — API живёт
+в stage `prod`, endpoint отвечает 200, retention логов функции —
+7 дней. В занятии 08 ты добавишь в этот же API новые маршруты
+`/leads`, `/leads/{id}`, `/leads/search` — дверь останется той же,
+комнат станет больше.
+
+## Авторизация (изучено письменно)
 
 Публичный endpoint намеренно без авторизации — это hello-world.
 Варианты, изученные письменно (подробно — в `report-full.md`):
@@ -204,10 +233,30 @@ ActualSpend 0.0 — проверено после всех тестов). REST A
 Lambda-вызовы через API — единицы, в пределах Free Tier
 (1 млн вызовов + 400 000 ГБ-с в месяц).
 
-## Живой hello-world
+## Приз за уникальную ошибку: «Missing Authentication Token»
 
-API, функция и роль **ОСТАВЛЕНЫ задеплоенными** (как функция
-занятия 6). Retention логов функции — 7 дней.
+Постучи в дверь, которой нет, — и система ответит отказом дословно:
+
+```
+$ curl https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/goodbye
+{"message":"Missing Authentication Token"}
+HTTP_CODE:403
+```
+
+То же — на корне `/`. Сохрани отказ дословно. Это приз занятия:
+доказательство, что API Gateway отвечает 403 на несуществующий
+маршрут, а не 404. Дверь, которой нет, звучит как «тебе нельзя»,
+а не как «здесь пусто» — и это голос самой системы, а не твоя
+ошибка.
+
+## Side comment
+
+Наставник на полях: скилл по умолчанию рекомендует HTTP API —
+до ~70% дешевле за запрос и ниже latency, а REST — только ради
+его эксклюзивных фич. Здесь взят REST именно ради этих фич:
+API keys/usage plans, валидация, кэширование, canary, WAF.
+Для будущего лендинг-бэкенда без этих фич дешевле будет
+HTTP API — это решение, а не ошибка, и оно записано.
 
 ## Сравнение со скиллом Agent Toolkit
 
@@ -218,7 +267,7 @@ API, функция и роль **ОСТАВЛЕНЫ задеплоенными*
 Расхождение: скилл по умолчанию рекомендует **HTTP API**
 (до ~70% дешевле за запрос, ниже latency), а REST — только ради
 его эксклюзивных фич (API keys/usage plans, валидация, кэширование,
-canary, WAF). Мы сделали REST по плану — занятие именно про
+canary, WAF). Здесь сделан REST по плану — занятие именно про
 авторизацию и троттлинг, то есть про фичи REST. Для будущего
 лендинг-бэкенда без этих фич дешевле будет HTTP API.
 
@@ -242,7 +291,7 @@ API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
 (занятие 15, капстоун 20). Ядро уже живое: публичный endpoint
 отвечает 200.
 
-## Исполнитель
+## Что дальше
 
-Прямой CLI. **Отклонение от плана:** по плану исполнитель — Codex,
-но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.
+Переходи к занятию 08. Дверь стоит, а дальше ты поставишь за ней
+первую комнату с памятью — таблицу лидов.

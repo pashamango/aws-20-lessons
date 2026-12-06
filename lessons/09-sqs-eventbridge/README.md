@@ -1,79 +1,103 @@
-# Занятие 9. SQS + EventBridge: очереди и события
+# Занятие 09 — Почта, которая не теряет писем: очереди и события
 
-Дата: 05.12.2026 (~23:19–23:27 PT). Аккаунт: 719388800987,
-регион us-east-2, CLI-профиль `hack-temple`.
+**Уровень 9. Цена: $0.00. Время: 8 минут.
+Награда: живая очередь с DLQ — обычное сообщение обрабатывается, отравленное лежит в DLQ как доказательство.**
 
-## Предусловия
+## Зачем
 
-Что нужно читателю для повторения занятия. Наши значения ниже (профиль
-`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
-пройденного пути; читатель подставляет свои.
+До сих пор каждый вызов был прямым: постучал — ответили.
+А что, если обработчик упал? Письмо должно не исчезнуть,
+а вернуться — и попробовать ещё раз. А если оно отравлено
+и падает всегда — лечь в отдельный ящик, где его разберёт
+человек. Это занятие — про надёжность: очередь SQS,
+dead-letter очередь, правило EventBridge и обработчик,
+который честно падает на отравленном сообщении.
+Надёжность — это когда потерянное письмо невозможно:
+оно либо доставлено, либо лежит в ящике для разбора.
 
-- Свой AWS-аккаунт (Free Tier), регистрация завершена.
-- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+Метафора простая: очередь — как почтовый ящик с возвратом.
+Обычное письмо почтальон вручает и уходит. Письмо, которое
+не вручается, возвращается в отделение — три раза. После
+третьего раза его кладут в отдельный ящик «недоставленное»,
+а не выбрасывают. Этот ящик называется DLQ, и в нём —
+главный артефакт занятия.
+
+## Загадка
+
+Что трижды пытается доставить одно письмо, а потом кладёт
+его в отдельный ящик — и считает это победой, а не поражением?
+Ответ — в разделе «Проверка»: ты увидишь его своими глазами,
+когда отравленное сообщение появится в DLQ ровно после трёх
+попыток.
+
+## Что на руках
+
+- Свой AWS-аккаунт, регистрация завершена. Free Tier достаточно.
+- AWS CLI v2 с настроенным профилем (в прогоне — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00,
+  до занятия 01.
 - Пройдены занятия 06 (Lambda), 04 (бюджет) и 05 (CLI/профиль).
   Код функции — `lambda_function.py` рядом.
+- Дата прогона: 05.12.2026, ~23:19–23:27 PT. Исполнитель — прямой
+  CLI: по плану исполнитель — agy, но Codex недоступен (модель
+  недоступна для ChatGPT-аккаунта; про agy — см. дисклеймер
+  [плана](../../aws-study-plan-20-lessons.md)). Бинарь `codex`
+  в этом занятии не запускался.
+- Наши значения ниже (профиль `hack-temple`, аккаунт `719388800987`,
+  регион `us-east-2`) — пример пройденного пути; читатель
+  подставляет свои.
 
-## Что изучали
+## Шаги
 
-Очереди, dead-letter, событийная шина, ретраи. Надёжность —
-сообщение не теряется, даже если обработчик упал: очередь
-возвращает его на повторную обработку, а после исчерпания
-попыток — в dead-letter очередь для разбора человеком.
+**1. Очередь `lesson9-queue`** (standard). URL:
+`https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue`,
+ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue`.
+`VisibilityTimeout` — 60 с (осознанно выше таймаута Lambda
+30 с: иначе сообщение могло бы вернуться в очередь раньше,
+чем обработчик закончит, и обработаться дважды).
 
-## Что сделано
+**2. DLQ `lesson9-queue-dlq`** — первой, потому что её ARN нужен
+для RedrivePolicy основной очереди. URL:
+`https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue-dlq`,
+ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue-dlq`.
+Redrive policy основной очереди:
+`{"deadLetterTargetArn": "<DLQ>", "maxReceiveCount": 3}` —
+после 3 неудачных получений сообщение уходит в DLQ.
 
-1. **Очередь `lesson9-queue`** (standard). URL:
-   `https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue`,
-   ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue`.
-   `VisibilityTimeout` — 60 с (осознанно выше таймаута Lambda
-   30 с: иначе сообщение могло бы вернуться в очередь раньше,
-   чем обработчик закончит, и обработаться дважды).
-2. **DLQ `lesson9-queue-dlq`**. URL:
-   `https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue-dlq`,
-   ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue-dlq`.
-   Redrive policy основной очереди:
-   `{"deadLetterTargetArn": "<DLQ>", "maxReceiveCount": 3}` —
-   после 3 неудачных получений сообщение уходит в DLQ.
-3. **IAM-роль `lesson9-lambda-role`** (trust — только
-   `lambda.amazonaws.com`) + политика `lesson9-lambda-policy`:
-   только `logs:CreateLogGroup/CreateLogStream/PutLogEvents`
-   на лог-группу `/aws/lambda/lesson9-processor` и
-   `sqs:ReceiveMessage/DeleteMessage/GetQueueAttributes`
-   только на эти две очереди.
-4. **Функция `lesson9-processor`** (Python 3.12, 128 МБ, timeout 30 с),
-   ARN: `arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor`.
-   Код — в `lambda_function.py` рядом (тот же файл, что в zip;
-   sha256 `efe30dcf71c16dfca995f5ecb8769a2c1255d7f2805ed5657fa3d02272e46e49`,
-   zip sha256 `1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87`).
-   Обычное сообщение обрабатывает и логирует; сообщение
-   с `{"poison": true}` намеренно падает с
-   `RuntimeError("poison message: intentional failure")`.
-   Event source mapping (UUID `e25dbcbf-6948-4f2b-aedf-5b03c4350d9c`,
-   batch size 1, state `Enabled`) связывает очередь и функцию.
-5. **Правило EventBridge `lesson9-test-rule`** на default bus,
-   ARN: `arn:aws:events:us-east-2:719388800987:rule/lesson9-test-rule`,
-   state `ENABLED`. Event pattern:
-   `{"source": ["lesson9.test"], "detail-type": ["lesson9-test"]}`.
-   Цель — `lesson9-queue` (target Id 1, без роли: доступ дан
-   политикой самой очереди, см. п. 6).
-6. **Политика очереди `lesson9-queue`** (Sid `AllowEventBridgeLesson9`):
-   `Allow sqs:SendMessage` для `Service: events.amazonaws.com`
-   с условиями `ArnEquals aws:SourceArn = <ARN правила>`
-   и `StringEquals aws:SourceAccount = 719388800987` —
-   защита от confused deputy по скиллу (см. «Сравнение со скиллом»).
+**3. IAM-роль `lesson9-lambda-role`** (trust — только
+`lambda.amazonaws.com`) + политика `lesson9-lambda-policy`:
+только `logs:CreateLogGroup/CreateLogStream/PutLogEvents`
+на лог-группу `/aws/lambda/lesson9-processor` и
+`sqs:ReceiveMessage/DeleteMessage/GetQueueAttributes`
+только на эти две очереди.
 
-## Ключевые команды
+**4. Функция `lesson9-processor`** (Python 3.12, 128 МБ, timeout 30 с),
+ARN: `arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor`.
+Код — в `lambda_function.py` рядом (тот же файл, что в zip;
+sha256 `efe30dcf71c16dfca995f5ecb8769a2c1255d7f2805ed5657fa3d02272e46e49`,
+zip sha256 `1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87`).
+Обычное сообщение обрабатывает и логирует; сообщение
+с `{"poison": true}` намеренно падает с
+`RuntimeError("poison message: intentional failure")`.
+Event source mapping (UUID `e25dbcbf-6948-4f2b-aedf-5b03c4350d9c`,
+batch size 1, state `Enabled`) связывает очередь и функцию.
+Batch size 1 — осознанно: при падении одного сообщения
+не блокируется обработка остальных в батче.
 
-Дословно из [report-full.md](report-full.md) того же занятия
-(команды отправки и чтения сообщений — уже в разделе «Проверка» ниже).
-⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
-без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
-занятия, включая команды раздела «Проверка», с `--profile hack-temple
---region us-east-2`, подставляя свои значения.
+**5. Правило EventBridge `lesson9-test-rule`** на default bus,
+ARN: `arn:aws:events:us-east-2:719388800987:rule/lesson9-test-rule`,
+state `ENABLED`. Event pattern:
+`{"source": ["lesson9.test"], "detail-type": ["lesson9-test"]}`.
+Цель — `lesson9-queue` (target Id 1, без роли: доступ дан
+политикой самой очереди, см. шаг 6).
+
+**6. Политика очереди `lesson9-queue`** (Sid `AllowEventBridgeLesson9`):
+`Allow sqs:SendMessage` для `Service: events.amazonaws.com`
+с условиями `ArnEquals aws:SourceArn = <ARN правила>`
+и `StringEquals aws:SourceAccount = 719388800987` —
+защита от confused deputy по скиллу (см. «Сравнение со скиллом»).
 Политика очереди (JSON) — в report-full.md §6; выставляется только
 через `--cli-input-json` (прямой `--attributes Policy={...}` падает
 с `ParamValidation`).
@@ -98,7 +122,10 @@ aws events put-rule --name lesson9-test-rule --event-pattern '{"source": ["lesso
 aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:us-east-2:719388800987:lesson9-queue"
 ```
 
-Полный протокол команд и выводов — в [report-full.md](report-full.md).
+⚠️ **Профиль и регион.** Команды выше приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняй все команды AWS CLI этого
+занятия, включая команды раздела «Проверка», с `--profile hack-temple
+--region us-east-2`, подставляя свои значения.
 
 Примечание редактора: в прогоне zip собирался как
 `../lesson9.zip`, а в `create-function` подавался
@@ -106,19 +133,19 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
 сохранились. Пути выше приведены к файлам репо: zip собирается в
 каталоге занятия из `lambda_function.py` рядом. sha256 zip прогона —
 `1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87`
-(см. «Что сделано», п. 4); пересборка из того же исходника даст тот
+(см. «Шаги», п. 4); пересборка из того же исходника даст тот
 же состав, но другой sha (в zip пишется время изменения файла).
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика `lesson9-lambda-policy` роли `lesson9-lambda-role` дословно из report-full.md §2, кроме плейсхолдеров в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходные значения — в отчёте).
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
 
 Файл `policy.json` рядом с этим README содержит account ID
-исходного прогона. Перед запуском команд замените плейсхолдеры
+исходного прогона. Перед запуском команд замени плейсхолдеры
 на свой account ID:
 
 - **`policy.json` — свой account ID.** В ресурсе лог-группы
-  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  подставь свой account ID вместо `<YOUR_ACCOUNT_ID>`
   (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson9-processor:*`),
   и то же — в обоих ресурсах очередей
   (`arn:aws:sqs:us-east-2:<YOUR_ACCOUNT_ID>:lesson9-queue` и
@@ -126,7 +153,7 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
   в исходном прогоне — `719388800987`). Имена очередей
   (`lesson9-queue`, `lesson9-queue-dlq`) менять не нужно — это
   ресурсы этого занятия, они создаются командами `create-queue`
-  из «Ключевых команд».
+  из «Шагов».
 - **Что сломается без замены.** Без замены политика разрешает
   SQS-операции только на очереди чужого аккаунта — функция не
   сможет читать сообщения из своей очереди (`ReceiveMessage` /
@@ -135,7 +162,7 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
   функции (`/aws/lambda/lesson9-processor`) — функция не сможет
   писать логи в своём аккаунте.
 
-## Проверка hello-world
+## Проверка
 
 Обычное сообщение:
 
@@ -188,7 +215,7 @@ ReceiveCount 4 = 3 попытки Lambda + 1 моё чтение из DLQ.
 Отравленное сообщение **оставлено в DLQ** как живое
 доказательство — это и есть назначение dead-letter очереди.
 
-EventBridge (первая попытка — честный провал, см. «Заминка»):
+EventBridge (первая попытка — честный провал, см. «Заминка» ниже):
 
 ```
 $ aws events put-events --entries '[{"Source": "lesson9.test",
@@ -210,7 +237,7 @@ Processed OK: {...}
 Очередь после события: `ApproximateNumberOfMessages: 0`.
 Метрика правила: `Invocations` — 2 вызова суммарно
 (два put-events), `FailedInvocations` — 1.0 (первая
-попытка без политики очереди, см. «Заминка»).
+попытка без политики очереди, см. «Заминку»).
 
 **Заминка (честно):** первый `put-events` (EventId
 `3aa52899-08ac-ac2a-dcca-ac853122fbf6`) до очереди не дошёл:
@@ -228,6 +255,24 @@ python `json.dumps`). Вывод: `set-queue-attributes`
 только счётчик `FailedInvocations`). Это ровно тот
 кейс, о котором предупреждает скилл (см. ниже).
 
+Ответ на загадку: почта, которая не теряет писем, — это
+очередь с DLQ. Три попытки — это не упрямство, а договор:
+сообщение получает три шанса, а потом переезжает в ящик
+для разбора, где его видит человек. Победа здесь — не
+«доставлено любой ценой», а «ничего не потеряно».
+
+## Награда
+
+Живой артефакт: очереди `lesson9-queue` и `lesson9-queue-dlq`,
+функция `lesson9-processor`, event source mapping
+`e25dbcbf-6948-4f2b-aedf-5b03c4350d9c` (Enabled) и правило
+`lesson9-test-rule` (ENABLED) **ОСТАВЛЕНЫ задеплоенными**
+(как таблица и функция занятия 8, API занятия 7 и функция
+занятия 6). Судьба ресурсов: ничего не удаляется — в DLQ лежит
+отравленное сообщение `{"poison": true, "n": 2}` как живое
+доказательство работы redrive. Retention логов функции — 7 дней
+(выставлен `put-retention-policy`, проверено: `7`).
+
 ## Цена
 
 Траты занятия: **$0.00** (бюджет `zero-spend-alarm` $0.01,
@@ -239,14 +284,33 @@ SQS — 1 млн запросов/мес бесплатно, наших — де
 наших 2 события ≈ $0,000002 → $0.00 в счёте. Итог по факту:
 ActualSpend 0.0.
 
-## Живой hello-world
+## Приз за уникальную ошибку: «Отравленное письмо в DLQ»
 
-Очереди, функция, event source mapping и правило EventBridge
-**ОСТАВЛЕНЫ задеплоенными** (как таблица и функция занятия 8,
-API занятия 7 и функция занятия 6). В DLQ лежит отравленное
-сообщение `{"poison": true, "n": 2}` — живое доказательство
-работы redrive. Retention логов функции — 7 дней
-(выставлен `put-retention-policy`, проверено: `7`).
+Отправь в очередь сообщение, которое обработчик роняет намеренно,
+— и система ответит отказом дословно, трижды:
+
+```
+POISON message detected, failing intentionally   (×3)
+[ERROR] RuntimeError: poison message: intentional failure
+```
+
+Ровно 3 попытки — maxReceiveCount соблюдён. На t+180с очередь
+показывает `main=0 dlq=1`, а чтение из DLQ возвращает
+`{"poison": true, "n": 2}` с `ApproximateReceiveCount: 4`
+(3 попытки Lambda + 1 чтение из DLQ). Сохрани эти строки
+дословно. Это приз занятия: доказательство, что отравленное
+письмо не потерялось и не зациклилось, а легло в ящик для
+разбора — ровно туда, где ему место.
+
+## Side comment
+
+Наставник на полях: `put-function-event-invoke-config
+--maximum-retry-attempts 0` был выставлен и тут же снят — он
+управляет только async-вызовами Lambda и не влияет на SQS
+event source mapping. Ретраи здесь задаёт redrive policy
+очереди, а не конфиг функции. Две ручки с похожим именем —
+и только одна из них твоя. Проверяй, какая именно, до того
+как крутить.
 
 ## Сравнение со скиллом Agent Toolkit
 
@@ -267,7 +331,7 @@ EventBridge — маршрутизация событий с content-based
 ловушка про DLQ/политику: «EventBridge rule target DLQ…
 нужна политика очереди, иначе сообщения молча теряются»
 и требование `aws:SourceArn` + `aws:SourceAccount`
-против confused deputy — мы это прожили на практике:
+против confused deputy — прожито на практике:
 первый put-events упал именно из-за отсутствующей
 политики очереди, а итоговая политика выставлена
 ровно по рецепту скилла (SourceArn правила +
@@ -275,7 +339,7 @@ SourceAccount). Расхождение: скилл — обзорный, пош�
 процедуры создания очередей/правил в каталоге нет;
 команды брались из прямого CLI. Дополнительно скилл
 советует production-дефолты (long polling 20 с,
-customer-managed KMS) — мы их не применяли: hello-world,
+customer-managed KMS) — они не применялись: hello-world,
 short-poll и SSE-SQS по умолчанию, это зафиксировано
 как долг. Процедура прямым CLI дословно воспроизводит
 модель скилла, но скилл как исполнительный инструмент
@@ -312,7 +376,7 @@ DynamoDB в занятии 8.
 обрабатывает, poison ловится в DLQ, события EventBridge
 доходят до очереди.
 
-## Исполнитель
+## Что дальше
 
-Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-agy, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.
+Переходи к занятию 10. Почта не теряет писем, а дальше
+ты соберёшь из этих писем первый рабочий процесс.

@@ -1,10 +1,12 @@
-# AWS: 20 практических занятий — от IAM до живого сервиса
+# AWS: 20 практических занятий — от сторожа до живого сервиса
 
 Курс из 20 практических занятий по AWS, на русском, для людей и для
-ИИ-агентов. От первого IAM-доступа до живого сервиса «Монитор лидов»:
-Lambda по расписанию собирает лиды в DynamoDB, API отдаёт их наружу,
-а письмо-дайджест приходит через SES. Каждое занятие — это реальная
-работа в настоящем AWS-аккаунте, а не чтение документации.
+ИИ-агентов. Уровень 0 — сторож на поводке в один цент. Уровень 20 —
+живой сервис «Монитор лидов»: Lambda по расписанию собирает лиды
+в DynamoDB, API отдаёт их наружу, а письмо-дайджест приходит через
+SES. Каждое занятие — это реальная работа в настоящем AWS-аккаунте,
+а не чтение документации, и каждое заканчивается живым артефактом —
+тем, что остаётся жить после занятия (см. столбец «Награда» ниже).
 
 Репозиторий публичный. Курс пройден с зафиксированными
 отступлениями 05–06.12.2026: 14 занятий завершены полностью,
@@ -34,7 +36,7 @@ Rekognition/Textract $0.0025, SES $0.00016, Bedrock $0.00001) плюс $0.00144/
   только первый год, часть, например CloudFront, — всегда). Тиры
   действуют не для всех аккаунтов: например, тир Transcribe
   60 мин/мес с 15.07.2025 — только для аккаунтов старше этой даты,
-  а дата создания аккаунта в записях курса не установлена.
+  а дата создания аккаунта — вне записей курса.
 - Биллинг AWS приходит с задержкой: списание за занятие 12 ещё не
   дошло до бюджета на момент записи, зафиксирован сам вызов и его цена
   по прайсу.
@@ -69,7 +71,7 @@ Rekognition/Textract $0.0025, SES $0.00016, Bedrock $0.00001) плюс $0.00144/
    бюджета, сверенным живым чтением `describe-budget`; команда
    `create-budget` — [додумка модели: команда восстановлена по параметрам,
    сверенным живым чтением describe-budget]. Живой эталон появится после
-   онбординга на тестовом аккаунте (онбординг идёт в раунде 9, запись каждого шага).
+   онбординга на тестовом аккаунте (онбординг идёт, запись каждого шага).
 2. Откройте [lessons/INDEX.md](lessons/INDEX.md) — оглавление курса:
    статус каждого занятия, цена, исполнитель и что осталось жить.
 3. Проходите занятия по порядку, 01 → 20: каждое следующее опирается
@@ -87,29 +89,29 @@ Rekognition/Textract $0.0025, SES $0.00016, Bedrock $0.00001) плюс $0.00144/
 
 ## Занятия
 
-| № | Занятие | Цена |
-|---|---------|------|
-| 00 | [Бюджет-сторож: zero-spend-alarm](lessons/00-budget-alarm/README.md) | $0 |
-| 01 | [IAM: кто ты в AWS](lessons/01-iam/README.md) | $0 |
-| 02 | [S3: объектное хранилище](lessons/02-s3/README.md) | $0 |
-| 03 | [EC2 и сети: виртуальный сервер](lessons/03-ec2/README.md) | $0 |
-| 04 | [CloudWatch и Budgets](lessons/04-cloudwatch/README.md) | $0 |
-| 05 | [AWS CLI и Agent Toolkit (MCP — Model Context Protocol, протокол подключения ИИ-агента к AWS CLI)](lessons/05-cli-toolkit/README.md) | $0 |
-| 06 | [Lambda: функции без серверов](lessons/06-lambda/README.md) | $0 |
-| 07 | [API Gateway + Lambda: свой API](lessons/07-api-gateway/README.md) | $0 |
-| 08 | [DynamoDB: NoSQL-база](lessons/08-dynamodb/README.md) | $0 |
-| 09 | [SQS + EventBridge: очереди и события](lessons/09-sqs-eventbridge/README.md) | $0 |
-| 10 | [Step Functions: оркестрация](lessons/10-step-functions/README.md) | $0 |
-| 11 | [Athena + Glue: SQL по файлам](lessons/11-athena-glue/README.md) | $0 |
-| 12 | [Bedrock: большие модели](lessons/12-bedrock/README.md) | $0.00001 |
-| 13 | [Polly + Transcribe: голос](lessons/13-polly-transcribe/README.md) | $0 |
-| 14 | [Rekognition + Textract: зрение и OCR](lessons/14-rekognition-textract/README.md) | $0 |
-| 15 | [SES + SNS: почта и уведомления](lessons/15-ses-sns/README.md) | $0 |
-| 16 | [CloudFront: CDN](lessons/16-cloudfront/README.md) | $0 |
-| 17 | [Cognito: вход пользователей](lessons/17-cognito/README.md) | $0 |
-| 18 | [CDK / CloudFormation: инфраструктура как код](lessons/18-cdk-cloudformation/README.md) | $0 |
-| 19 | [Amplify / App Runner: деплой приложений](lessons/19-amplify-apprunner/README.md) | $0 |
-| 20 | [Капстоун: «Монитор лидов» целиком](lessons/20-capstone/README.md) | $0 |
+| № | Занятие | Цена | Награда — живой артефакт |
+|---|---------|------|-------------------------|
+| 00 | [Бюджет-сторож: zero-spend-alarm](lessons/00-budget-alarm/README.md) | $0 | живой сторож `zero-spend-alarm` ($0.01/мес) |
+| 01 | [IAM: кто ты в AWS](lessons/01-iam/README.md) | $0 | проверенный скрипт `lesson01.sh`, аккаунт чист |
+| 02 | [S3: объектное хранилище](lessons/02-s3/README.md) | $0 | живой лендинг на S3 (HTTP 200) |
+| 03 | [EC2 и сети: виртуальный сервер](lessons/03-ec2/README.md) | $0 | рецепт `lesson3-userdata.sh`, аккаунт чист |
+| 04 | [CloudWatch и Budgets](lessons/04-cloudwatch/README.md) | $0 | бюджет + Cost Anomaly Detection, JSON дашборда |
+| 05 | [AWS CLI и Agent Toolkit (MCP — Model Context Protocol, протокол подключения ИИ-агента к AWS CLI)](lessons/05-cli-toolkit/README.md) | $0 | живой конфиг `aws-mcp`, правила AGENTS.md, скиллы 28/28 |
+| 06 | [Lambda: функции без серверов](lessons/06-lambda/README.md) | $0 | функция `lesson6-hello` + правило `lesson6-hourly` (тикает раз в час) |
+| 07 | [API Gateway + Lambda: свой API](lessons/07-api-gateway/README.md) | $0 | живой API `lesson7-api`, GET /hello → 200 |
+| 08 | [DynamoDB: NoSQL-база](lessons/08-dynamodb/README.md) | $0 | таблица `lesson8-leads` + маршруты в API |
+| 09 | [SQS + EventBridge: очереди и события](lessons/09-sqs-eventbridge/README.md) | $0 | очереди + обработчик, в DLQ лежит poison-сообщение |
+| 10 | [Step Functions: оркестрация](lessons/10-step-functions/README.md) | $0 | state machine `lesson10-pipeline`, обе ветки SUCCEEDED |
+| 11 | [Athena + Glue: SQL по файлам](lessons/11-athena-glue/README.md) | $0 | база `lesson11` + таблица `lesson_calls` + данные |
+| 12 | [Bedrock: большие модели](lessons/12-bedrock/README.md) | $0.00001 | запись единственного вызова Nova Micro (токены, цена) |
+| 13 | [Polly + Transcribe: голос](lessons/13-polly-transcribe/README.md) | $0 | mp3 + транскрипт + запись job |
+| 14 | [Rekognition + Textract: зрение и OCR](lessons/14-rekognition-textract/README.md) | $0 | `vision/*.png` + сырые JSON в репо |
+| 15 | [SES + SNS: почта и уведомления](lessons/15-ses-sns/README.md) | $0 | верифицированная SES-идентичность + топик с подпиской |
+| 16 | [CloudFront: CDN](lessons/16-cloudfront/README.md) | $0 | distribution `ECTGZWAXOFSA8` + OAC |
+| 17 | [Cognito: вход пользователей](lessons/17-cognito/README.md) | $0 | user pool `lesson17-users`, 1 MAU из 50 000 бесплатных |
+| 18 | [CDK / CloudFormation: инфраструктура как код](lessons/18-cdk-cloudformation/README.md) | $0 | запись + CDK-шаблон стенда (стек удалён, 26/26) |
+| 19 | [Amplify / App Runner: деплой приложений](lessons/19-amplify-apprunner/README.md) | $0 | живое Amplify-приложение (HTTP 200) |
+| 20 | [Капстоун: «Монитор лидов» целиком](lessons/20-capstone/README.md) | $0 | живой стек `lesson20-stack`, API GET /leads → 200 |
 
 ## Что дальше после 20 занятий
 

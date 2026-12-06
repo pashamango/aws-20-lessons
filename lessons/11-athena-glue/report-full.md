@@ -150,10 +150,10 @@ CreatedBy: arn:aws:iam::719388800987:root
 IsRegisteredWithLakeFormation: false
 ```
 
-Нюанс (честно): первый вызов `glue get-table` я сделал
+Нюанс (честно): первый вызов `glue get-table` был выполнен
 с неверным именем таблицы (`--name lesson11` вместо
-`lesson_calls`) и получил `EntityNotFoundException` —
-это была ошибка в моей команде, а не отсутствие таблицы:
+`lesson_calls`) и вернул `EntityNotFoundException` —
+это была ошибка в команде, а не отсутствие таблицы:
 запросы к `lesson11.lesson_calls` уже проходили, а
 повторный `get-table` с правильным именем вернул таблицу.
 Зафиксировано, чтобы не читать первую ошибку как сбой DDL.

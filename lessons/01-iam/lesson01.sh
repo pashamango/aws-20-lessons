@@ -157,7 +157,7 @@ aws iam put-user-policy --user-name lesson1-iam-tester --policy-name lesson1-iam
 # прогоняться буквально). Секрет ключа в скрипт не вносится
 # и нигде не печатается.
 aws iam create-access-key --user-name lesson1-iam-tester --profile hack-temple > /tmp/lesson1-access-key.json
-cat /tmp/lesson1-access-key.json
+python3 -c "import json; d=json.load(open('/tmp/lesson1-access-key.json'))['AccessKey']; print('Access key created:', d['UserName'], d['AccessKeyId'], d['Status'])"
 
 # Шаг 4. Пауза на распространение IAM. «sleep 30» взят
 # из добора 2: «повтор через ~30 секунд прошёл» (report-full.md,
@@ -292,7 +292,7 @@ aws sts get-caller-identity
 # Guard ниже делает пропуск автоматически: проверка head-bucket с профилем
 # hack-temple перед шагом 11; если бакета нет — шаг 11 и aws s3 rm в шаге 12
 # пропускаются, а удаление IAM-сущностей шага 12 выполняется ОБЯЗАТЕЛЬНО.
-# Guard — защита раунда 9, проверен bash -n; ветку «бакета нет» проверяет
+# Guard — защита от падения при отсутствии бакета, проверен bash -n; ветку «бакета нет» проверяет
 # читатель первым запуском без бакета занятия 02 (в живом прогоне 06.12
 # бакет уже был, guard не срабатывал).
 # Scope политики — по факту добора 2: policy.json рядом — версия добора 2,
