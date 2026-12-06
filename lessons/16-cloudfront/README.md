@@ -2,7 +2,7 @@
 
 Дата: 06.12.2026 06:39–06:43 PT (06.12.2026 14:39–14:43 UTC).
 Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 
 ## Предусловия
 
@@ -85,8 +85,7 @@ aws cloudfront create-distribution --distribution-config file://lessons/16-cloud
 (`lessons/16-cloudfront/cf-dist.json`, запуск из корня репо),
 а не `/tmp/...`.
 
-Повторный прогон 06.12.2026 ~11:32 PT (раунд правок, по вашему
-решению — 11:27): создание из `cf-dist.json` упало — дословно:
+Повторный прогон 06.12.2026 ~11:32 PT (раунд правок): создание из `cf-dist.json` упало — дословно:
 `An error occurred (DistributionAlreadyExists) when calling the
 CreateDistribution operation: The caller reference that you are
 using to create a distribution is associated with another
@@ -113,6 +112,28 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 удаление пустого `"OriginAccessIdentity": ""` (OAC — современный
 путь, legacy OAI здесь пуст) и проверить прогоном заново.
 
+Живой повторный прогон 06.12.2026 ~13:50–14:00 PT (раунд 6, по тапу
+Павла — «текст + два живых прогона»): создание из `cf-dist.json`
+с исправленными значениями — новый уникальный `CallerReference`
+`lesson16-verify-20261206-r6`, тот же бакет занятия 2 в `DomainName`,
+тот же OAC `E3MR02ZHK08VIM`; пустое `"OriginAccessIdentity": ""`
+оставлено как есть (именно этот риск и проверялся). **Создание
+УСПЕШНО**: distribution `E1JT786MVIY7IB`, домен
+`dd0r18vfz7dxz.cloudfront.net`, статус `InProgress` → `Deployed`
+за ~1 мин. Проверка: `curl` домена — HTTP 200, 0.334 с,
+`x-cache: Miss from cloudfront`, тело побайтово = `index.html`
+из S3 (sha256
+`b2a9868a051187fabd098a02f6e2964f56062bf2c121f573fe31e16ca16c3653`,
+тот же, что у живого distribution занятия). **Риск пустого
+`"OriginAccessIdentity": ""` при заданном `OriginAccessControlId`
+СНЯТ: запрос принят, distribution создан и отвечает — пустое поле
+созданию не мешает. Затем distribution сразу отключён
+(`Enabled=false`, дождались `Deployed`) и удалён
+(`delete-distribution`, exit 0); проверка `list-distributions`
+после удаления: только живой `ECTGZWAXOFSA8`, `Deployed`;
+`get-distribution` по `E1JT786MVIY7IB` → `NoSuchDistribution`.
+Живой distribution занятия не тронут. Цена прогона — $0 (Always Free).
+
 Проверки — `curl` CloudFront-домена (см. «Что сделано», п. 4) и
 `get-bucket-policy` после дополнения политики. Полный протокол команд
 и выводов — в [report-full.md](report-full.md).
@@ -123,17 +144,18 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 `ECTGZWAXOFSA8`, прочитанный из AWS 06.12.2026. Как есть он НЕ создаёт
 distribution: в нём значения исходного прогона. Перед запуском
 `create-distribution` замените все три значения на свои. Живой
-повторный прогон с исправленными значениями в этом раунде правок не
-выполнялся — только документация.
+повторный прогон с исправленными значениями ВЫПОЛНЕН 06.12.2026
+(раунд 6, см. запись о повторном прогоне выше): создание успешно,
+пустое `"OriginAccessIdentity": ""` созданию не мешает.
 
 - **Новый уникальный `CallerReference`.** Придумать самому: любая новая уникальная строка, например исходная `lesson16-landing-20261206` с суффиксом даты/номера попытки — команда AWS для этого не нужна, значение правится прямо в `cf-dist.json` (исходное значение уже привязано к живому distribution `ECTGZWAXOFSA8`, повтор с ним падает с `DistributionAlreadyExists` — см. запись о повторном прогоне выше).
 - **Свой бакет в `DomainName`.** Создать свой бакет (занятие 02) и подставить его REST-эндпоинт `<свой-бакет>.s3.us-east-2.amazonaws.com` вместо `hack-temple-lesson2-s3-20261205.s3.us-east-2.amazonaws.com`, а имя старого бакета заменить и в поле `Comment` файла; команда создания — та же, что в занятии 02: `aws s3api create-bucket --bucket <свой-бакет> --region us-east-2 --create-bucket-configuration LocationConstraint=us-east-2 --profile <свой-профиль>`.
 - **Свой OAC в `OriginAccessControlId`.** Создать свой OAC той же командой, что в «Ключевых командах» выше (`create-origin-access-control`, `Name=<своё-имя>,SigningBehavior=always,SigningProtocol=sigv4,OriginAccessControlOriginType=s3`), и подставить возвращённый `Id` вместо `E3MR02ZHK08VIM`.
 
-Непроверенный риск (живым прогоном не проверялся): пустая строка
-`"OriginAccessIdentity": ""` при заданном `OriginAccessControlId` —
-см. запись о повторном прогоне выше. При исправлении `CallerReference`
-стоит также рассмотреть удаление пустого поля и проверить прогоном заново.
+Риск пустого `"OriginAccessIdentity": ""` при заданном
+`OriginAccessControlId` — ПРОВЕРЕН живым прогоном 06.12.2026
+(раунд 6, см. выше): запрос с пустым полем принят, distribution
+создан и отвечает. Удалять пустое поле не требуется.
 
 ## Проверка
 
