@@ -1,0 +1,258 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Lesson 20 capstone — Leads Monitor: collector Lambda (hourly EventBridge) -> DynamoDB lesson20-leads -> reader Lambda + API Gateway GET /leads -> digest Lambda via SES. All resources prefixed lesson20-.'
+Parameters:
+  DigestEmail:
+    Type: String
+    Default: minutta@gmail.com
+    Description: Verified SES identity (sandbox) for digest sender and recipient.
+Resources:
+  Lesson20LeadsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: lesson20-leads
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: lead_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: lead_id
+          KeyType: HASH
+  Lesson20CollectorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lesson20-collector-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: lesson20-collector-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:us-east-2:719388800987:log-group:/aws/lambda/lesson20-collector:*
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                Resource: !GetAtt Lesson20LeadsTable.Arn
+  Lesson20ReaderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lesson20-reader-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: lesson20-reader-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:us-east-2:719388800987:log-group:/aws/lambda/lesson20-reader:*
+              - Effect: Allow
+                Action:
+                  - dynamodb:Scan
+                  - dynamodb:Query
+                  - dynamodb:GetItem
+                Resource: !GetAtt Lesson20LeadsTable.Arn
+  Lesson20DigestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lesson20-digest-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: lesson20-digest-policy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:us-east-2:719388800987:log-group:/aws/lambda/lesson20-digest:*
+              - Effect: Allow
+                Action:
+                  - dynamodb:Scan
+                Resource: !GetAtt Lesson20LeadsTable.Arn
+              - Effect: Allow
+                Action:
+                  - ses:SendEmail
+                  - ses:SendRawEmail
+                Resource: '*'
+  Lesson20CollectorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: lesson20-collector
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Lesson20CollectorRole.Arn
+      Timeout: 30
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Lesson20LeadsTable
+      Code:
+        ZipFile: |
+          import json, os, uuid
+          from datetime import datetime, timezone
+          import boto3
+          def handler(event, context):
+              table = boto3.resource('dynamodb').Table(os.environ['TABLE_NAME'])
+              now = datetime.now(timezone.utc)
+              lead_id = 'lead-' + now.strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:6]
+              item = {
+                  'lead_id': lead_id,
+                  'source': 'lesson20-synthetic',
+                  'name': 'Synthetic Lead',
+                  'created_at': now.isoformat(),
+                  'note': 'Synthetic test lead, no PII (lesson 20 capstone).'
+              }
+              table.put_item(Item=item)
+              return {'statusCode': 200, 'body': json.dumps({'lead_id': lead_id, 'created_at': item['created_at']})}
+  Lesson20ReaderFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: lesson20-reader
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Lesson20ReaderRole.Arn
+      Timeout: 30
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Lesson20LeadsTable
+      Code:
+        ZipFile: |
+          import json, os
+          from decimal import Decimal
+          import boto3
+          def default(o):
+              if isinstance(o, Decimal):
+                  return int(o) if o == int(o) else float(o)
+              raise TypeError
+          def handler(event, context):
+              table = boto3.resource('dynamodb').Table(os.environ['TABLE_NAME'])
+              resp = table.scan(Limit=100)
+              items = sorted(resp.get('Items', []), key=lambda x: x.get('created_at', ''), reverse=True)
+              return {'statusCode': 200, 'headers': {'Content-Type': 'application/json'}, 'body': json.dumps({'count': len(items), 'leads': items}, default=default)}
+  Lesson20DigestFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: lesson20-digest
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Lesson20DigestRole.Arn
+      Timeout: 30
+      MemorySize: 128
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Lesson20LeadsTable
+          DIGEST_EMAIL: !Ref DigestEmail
+      Code:
+        ZipFile: |
+          import json, os
+          import boto3
+          def handler(event, context):
+              table = boto3.resource('dynamodb').Table(os.environ['TABLE_NAME'])
+              resp = table.scan(Limit=100)
+              items = sorted(resp.get('Items', []), key=lambda x: x.get('created_at', ''), reverse=True)
+              email = os.environ['DIGEST_EMAIL']
+              lines = ['Leads Monitor — digest (lesson 20 capstone)', '', 'Leads in lesson20-leads: %d' % len(items), '']
+              for it in items:
+                  lines.append('- %s | %s | %s' % (it.get('lead_id'), it.get('created_at'), it.get('source')))
+              if not items:
+                  lines.append('(no leads yet)')
+              body = '\n'.join(lines)
+              ses = boto3.client('ses', region_name='us-east-2')
+              r = ses.send_email(Source=email, Destination={'ToAddresses': [email]},
+                  Message={'Subject': {'Data': 'Leads Monitor digest: %d lead(s) (lesson 20)' % len(items)},
+                           'Body': {'Text': {'Data': body}}})
+              return {'statusCode': 200, 'body': json.dumps({'message_id': r['MessageId'], 'count': len(items)})}
+  Lesson20CollectorRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: lesson20-collector-hourly
+      Description: Hourly collector run (lesson 20 capstone).
+      ScheduleExpression: rate(1 hour)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt Lesson20CollectorFunction.Arn
+          Id: lesson20-collector-target
+  Lesson20CollectorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Lesson20CollectorFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Lesson20CollectorRule.Arn
+  Lesson20Api:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: lesson20-api
+      Description: Leads Monitor API (lesson 20 capstone).
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+  Lesson20ApiLeadsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Lesson20Api
+      ParentId: !GetAtt Lesson20Api.RootResourceId
+      PathPart: leads
+  Lesson20ApiGetLeads:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Lesson20Api
+      ResourceId: !Ref Lesson20ApiLeadsResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/${Lesson20ReaderFunction.Arn}/invocations'
+  Lesson20ApiReaderPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Lesson20ReaderFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:us-east-2:719388800987:${Lesson20Api}/*/GET/leads'
+  Lesson20ApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: Lesson20ApiGetLeads
+    Properties:
+      RestApiId: !Ref Lesson20Api
+      StageName: prod
+Outputs:
+  ApiEndpoint:
+    Description: GET /leads endpoint
+    Value: !Sub 'https://${Lesson20Api}.execute-api.us-east-2.amazonaws.com/prod/leads'
+  TableName:
+    Value: !Ref Lesson20LeadsTable
+  CollectorFunction:
+    Value: !Ref Lesson20CollectorFunction
+  DigestFunction:
+    Value: !Ref Lesson20DigestFunction
