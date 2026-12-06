@@ -4,10 +4,13 @@
 - **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** Codex — не запустился; все шаги выполнены напрямую AWS CLI (отклонение, см. ниже)
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
-- **Статус занятия: ЧАСТИЧНО** — 3 шага из 7 выполнены полностью, 3 заблокированы
-  внешними причинами, 1 выполнен как создание-и-удаление. Полный отчёт исполнителя:
-  `lessons/01-iam/report-full.md`. Лог команд и скрипт — на Wolfram
-  (`/tmp/lesson1-cli.log`, `/tmp/lesson1-run.sh`, эфемерны).
+- **Статус занятия: ЗАВЕРШЕНО (добор 05.12.2026 ~20:58 PT)** — assume-role от
+  IAM-пользователя выполнен, дословный AccessDenied получен. Put/Get объекта от
+  имени роли остаются заблокированными отсутствием подписки S3 (вопрос №1,
+  разбирается отдельно). Полный отчёт исполнителя:
+  `lessons/01-iam/report-full.md`. Логи команд — на Wolfram
+  (`/tmp/lesson1-cli.log`, `/tmp/lesson1-run.sh`, `/tmp/lesson1-dobor.log`,
+  `/tmp/lesson1-dobor2.log`, эфемерны).
 
 ## Что изучали
 
@@ -40,11 +43,53 @@ cloud-лейн Codex ранее; лечится доступом Павла к C
 |-----|--------|-----------|
 | 1. Бакет `hack-temple-lesson1-iam-20261205-a1` | ❌ НЕ СОЗДАН | `An error occurred (NotSignedUp) when calling the CreateBucket operation: Your account is not signed up for the S3 service. You must sign up before you can use S3.` Подтверждено и от root: `aws s3 ls` → тот же `NotSignedUp` на `ListBuckets`. |
 | 2. Роль + least-privilege политика | ✅ созданы, затем удалены | Роль `lesson1-iam-agent-role`, ARN `arn:aws:iam::719388800987:role/lesson1-iam-agent-role`, RoleId `AROA2O7XJ67NQMQV7UD5E`, создана 2026-12-06T04:47:28Z. Политика `lesson1-iam-agent-policy`, ARN `arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy`, PolicyId `ANPA2O7XJ67NQIBBCTYTY`. Trust: `sts:AssumeRole` для root. Права только: `s3:GetObject`, `s3:PutObject` на `arn:aws:s3:::hack-temple-lesson1-iam-20261205-a1/*`, `s3:ListBucket` на сам бакет. |
-| 3. Assume-role + Put/Get от имени роли | ❌ НЕ ВЫПОЛНЕН | `An error occurred (AccessDenied) when calling the AssumeRole operation: Roles may not be assumed by root accounts.` Временных кредов нет, `get-caller-identity` от имени роли не выполнен (ARN assumed-role отсутствует), Put/Get не выполнены. |
-| 4. Негативный тест (AccessDenied) | ❌ НЕ ВЫПОЛНЕН | От имени роли выполнить не удалось (нет кредов, см. шаг 3). Дословного текста AccessDenied от роли нет. Без кредов — только `NoCredentialsError`, это не тест прав. |
+| 3. Assume-role + Put/Get от имени роли | ✅ assume-role ВЫПОЛНЕН (добор, см. ниже); Put/Get заблокированы S3 | `Roles may not be assumed by root accounts` (первый проход); в доборе — assumed-role `arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test` подтверждён `get-caller-identity`. Put/Get не выполнены — бакет не существует (S3 NotSignedUp, вопрос №1). |
+| 4. Негативный тест (AccessDenied) | ✅ ПОЛУЧЕН (добор) | Дословно: `User: arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test is not authorized to perform: iam:ListUsers on resource: arn:aws:iam::719388800987:user/ because no identity-based policy allows the iam:ListUsers action.` |
 | 5. MFA (только чтение) | ✅ проверен | `AccountMFAEnabled: 0`, `MFADevices: 0`, `MFADevicesInUse: 0`. **Root без MFA.** Root не трогался. |
 | 6. Удаление тестовых сущностей | ✅ удалено, проверено | `get-role` → `NoSuchEntity: The role with name lesson1-iam-agent-role cannot be found.`; `head-bucket` → `404 Not Found`; `get-policy` → `NoSuchEntity`. Финальная сверка: только 2 штатные service-linked роли (`AWSServiceRoleForSupport`, `AWSServiceRoleForTrustedAdvisor`), 0 локальных политик, 0 пользователей. |
 | 7. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, CalculatedSpend.ActualSpend **0.0 USD**, HealthStatus HEALTHY. |
+
+## Добор: assume-role от IAM-пользователя (05.12.2026 ~20:55–20:58 PT)
+
+Решение Павла «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
+профиль `hack-temple` (Codex/MCP по-прежнему недоступен — вопрос №4).
+
+**Ход добора — честно, с одной ошибкой исполнителя.** Первая попытка провалилась
+по моей вине: роль создавалась ДО пользователя, и IAM отклонил trust policy —
+`MalformedPolicyDocument: Invalid principal in policy: "AWS":"arn:aws:iam::719388800987:user/lesson1-iam-tester"`
+(принципал должен существовать на момент создания роли). Следствие: assume-role
+дважды дал AccessDenied «not authorized to perform: sts:AssumeRole», а
+`get-caller-identity` от имени пользователя — `InvalidClientTokenId` (ключ ещё
+не распространился). Всё временное из первой попытки удалено, аккаунт проверен
+чистым, затем порядок исправлен: сначала пользователь, потом роль.
+
+**Вторая попытка — всё получено:**
+
+- Пользователь `lesson1-iam-tester`, ARN `arn:aws:iam::719388800987:user/lesson1-iam-tester`,
+  UserId `AIDA2O7XJ67NZI2E2ATN7`, создан 2026-12-06T04:57:23Z. Программный ключ
+  `AKIA...M4H4` (секрет не покидал Wolfram, удалён вместе с пользователем).
+  Право пользователя — только `sts:AssumeRole` на роль (inline-политика
+  `lesson1-iam-assume`).
+- Роль `lesson1-iam-agent-role` пересоздана (RoleId `AROA2O7XJ67N4JA6GZGS5`,
+  создана 2026-12-06T04:57:35Z), trust — только этот пользователь; политика
+  `lesson1-iam-agent-policy` пересоздана (PolicyId `ANPA2O7XJ67NTKYDK6XJ6`),
+  те же least-privilege права, прикреплена к роли.
+- `sts assume-role` от имени пользователя — **успех**. `get-caller-identity`:
+  `arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test`.
+- Негативный тест 1 — `iam:ListUsers` от имени роли: **дословный AccessDenied**
+  (см. таблицу шагов выше).
+- Негативный тест 2 — `ec2:DescribeInstances`: `OptInRequired: You are not
+  subscribed to this service` — **новое открытие: аккаунт не подписан и на EC2**
+  (касается занятия 3).
+- Негативные тесты 3–4 (S3 `ListBuckets`, `GetObject` из чужого бакета):
+  `NotSignedUp` — S3 по-прежнему недоступен (вопрос №1).
+- Позитивный контроль — `ListObjectsV2` на бакете занятия: `NoSuchBucket` —
+  бакета нет, но запрос прошёл проверку прав (роль имеет `ListBucket` на этот бакет).
+- Put/Get объекта от имени роли не выполнены — бакет не существует (S3 NotSignedUp).
+- Удалено всё временное (пользователь, ключ, inline-политика, роль, политика);
+  проверено: `get-user` / `get-role` / `get-policy` → `NoSuchEntity`;
+  `list-users` — пусто, `list-roles` — только 2 штатные service-linked роли,
+  `list-policies --scope Local` — пусто. Траты: ActualSpend **$0.0 USD**.
 
 ## Открытия занятия
 
@@ -59,6 +104,10 @@ cloud-лейн Codex ранее; лечится доступом Павла к C
    `AccountMFAEnabled: 0`, MFA-устройств 0. Включать MFA — только по решению Павла.
 4. **Codex-лейн мёртв на уровне аккаунта** (модель `gpt-6.2-sol` недоступна
    для ChatGPT-аккаунта). Работа занятия шла напрямую CLI.
+5. **Аккаунт не подписан и на EC2** (добор 05.12.2026): `DescribeInstances` от
+   имени роли — `OptInRequired: You are not subscribed to this service`.
+   Касается занятия 3 (EC2) — вероятно, та же природа, что и S3 NotSignedUp:
+   Free plan без подписок на сервисы.
 
 ## Идея продукта (в бэклог)
 
@@ -71,9 +120,10 @@ cloud-лейн Codex ранее; лечится доступом Павла к C
 ## Решения, нужные от Павла (для полного прохождения занятия)
 
 1. **Подписка/активация S3** для аккаунта Hack Temple — иначе бакет не создать.
-2. **IAM-пользователь для assume-role** (root роли принимать не может) — создать
-   временного пользователя с программным доступом в рамках занятия и удалить
-   после, либо другой механизм.
+   Остаётся открытым; Put/Get от имени роли — единственный незакрытый кусок занятия.
+2. **IAM-пользователь для assume-role** — ✅ ЗАКРЫТО добором 05.12.2026:
+   временный пользователь создан, assume-role и AccessDenied получены,
+   всё удалено, аккаунт чист.
 3. **MFA на root** — включать или нет (единственный принципал без MFA).
 4. **Доступ Codex к модели** (ChatGPT / API-ключ) — денежное решение, иначе
    занятия идут напрямую CLI, а не через MCP.

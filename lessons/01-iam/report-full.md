@@ -100,14 +100,71 @@ aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetPolicy operat
 - **CalculatedSpend.ActualSpend: 0.0 USD**
 - HealthStatus: HEALTHY, LastUpdatedTime 2026-12-05T19:56:17-08:00
 
-## Итог по шагам
+## Итог по шагам (первый проход; добор — ниже)
 
 | Шаг | Статус |
 |---|---|
 | 1. Бакет `hack-temple-lesson1-iam-20261205-a1` | ❌ НЕ СОЗДАН — `NotSignedUp` (аккаунт не подписан на S3) |
 | 2. Роль + least-privilege политика | ✅ созданы (ARN выше), затем удалены |
-| 3. Assume-role + Put/Get от имени роли | ❌ НЕ ВЫПОЛНЕН — `Roles may not be assumed by root accounts` |
-| 4. Негативный тест (AccessDenied) | ❌ НЕ ВЫПОЛНЕН — нет кредов роли |
+| 3. Assume-role + Put/Get от имени роли | ❌ НЕ ВЫПОЛНЕН — `Roles may not be assumed by root accounts` (закрыт добором, см. ниже) |
+| 4. Негативный тест (AccessDenied) | ❌ НЕ ВЫПОЛНЕН — нет кредов роли (закрыт добором, см. ниже) |
+| 5. MFA (только чтение) | ✅ проверен: **AccountMFAEnabled = 0**, MFA-устройств 0 |
+| 6. Удаление тестовых сущностей | ✅ удалено, проверено (NoSuchEntity / 404 / NoSuchEntity) |
+| 7. Бюджет | ✅ ActualSpend **$0.0** |
+
+## Добор: assume-role от IAM-пользователя — 05.12.2026 ~20:55–20:58 PT
+
+Решение Павла «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
+профиль `hack-temple`. Скрипт: `/tmp/lesson1-dobor2.sh` (фактически — второй запуск),
+логи: `/tmp/lesson1-dobor.log` (провальная первая попытка), `/tmp/lesson1-dobor2.log`.
+
+### Провальная первая попытка — ошибка порядка (честно)
+
+Роль создавалась ДО пользователя. IAM отклонил trust policy:
+
+```
+aws: [ERROR]: An error occurred (MalformedPolicyDocument) when calling the CreateRole operation: Invalid principal in policy: "AWS":"arn:aws:iam::719388800987:user/lesson1-iam-tester"
+```
+
+Следствия: политика `lesson1-iam-agent-policy` (ANPA2O7XJ67N2T5OYYWUG) создалась,
+но `attach-role-policy` — `NoSuchEntity` (роли нет); `get-caller-identity` от имени
+пользователя — `InvalidClientTokenId` (ключ только что создан, не распространился);
+`assume-role` дважды — `AccessDenied: User: arn:aws:iam::719388800987:user/lesson1-iam-tester is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::719388800987:role/lesson1-iam-agent-role`.
+Всё временное из первой попытки удалено (пользователь, ключ, политика — `get-policy`
+после удаления: `NoSuchEntity`), аккаунт проверен чистым, порядок исправлен.
+
+### Вторая попытка — успех
+
+- Пользователь `lesson1-iam-tester` создан ПЕРВЫМ: UserId `AIDA2O7XJ67NZI2E2ATN7`,
+  ARN `arn:aws:iam::719388800987:user/lesson1-iam-tester`, 2026-12-06T04:57:23Z.
+  Inline-политика `lesson1-iam-assume`: только `sts:AssumeRole` на роль.
+  Программный ключ `AKIA...M4H4` (секрет не покидал Wolfram).
+- Роль `lesson1-iam-agent-role` (RoleId `AROA2O7XJ67N4JA6GZGS5`, 2026-12-06T04:57:35Z),
+  trust — только этот пользователь; политика `lesson1-iam-agent-policy`
+  (PolicyId `ANPA2O7XJ67NTKYDK6XJ6`) — те же least-privilege права, прикреплена.
+- `get-caller-identity` от имени пользователя (после ретрая на распространение ключа):
+  `{"UserId": "AIDA2O7XJ67NZI2E2ATN7", "Account": "719388800987", "Arn": "arn:aws:iam::719388800987:user/lesson1-iam-tester"}`.
+- `assume-role` — успех. `get-caller-identity` от имени роли:
+  `{"UserId": "AROA2O7XJ67N4JA6GZGS5:lesson1-test", "Account": "719388800987", "Arn": "arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test"}`.
+- Негативный тест 1 — `iam:ListUsers` от имени роли, дословный AccessDenied:
+  `User: arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test is not authorized to perform: iam:ListUsers on resource: arn:aws:iam::719388800987:user/ because no identity-based policy allows the iam:ListUsers action.`
+- Негативный тест 2 — `ec2:DescribeInstances`: `OptInRequired: You are not subscribed to this service. Please go to http://aws.amazon.com to subscribe.` — **новое открытие: EC2 тоже не подписан** (занятие 3 под вопросом).
+- Негативные тесты 3–4 (S3 `ListBuckets`, `GetObject` из чужого бакета): `NotSignedUp` — S3 по-прежнему недоступен.
+- Позитивный контроль — `ListObjectsV2` на бакете занятия: `NoSuchBucket` — бакета нет, но запрос прошёл проверку прав.
+- Put/Get объекта от имени роли не выполнены — бакет не существует (S3 NotSignedUp, вопрос №1).
+- Удаление: пользователь, ключ, inline-политика, роль, политика — всё удалено;
+  проверки `get-user` / `get-role` / `get-policy` → `NoSuchEntity`; `list-users` —
+  пусто; `list-roles` — только 2 штатные service-linked роли; `list-policies --scope Local` — пусто.
+- Бюджет: `zero-spend-alarm`, ActualSpend **0.0 USD**.
+
+## Итог по шагам (после добора) — финальный
+
+| Шаг | Статус |
+|---|---|
+| 1. Бакет `hack-temple-lesson1-iam-20261205-a1` | ❌ НЕ СОЗДАН — `NotSignedUp` (аккаунт не подписан на S3) |
+| 2. Роль + least-privilege политика | ✅ созданы (ARN выше), затем удалены |
+| 3. Assume-role + Put/Get от имени роли | ✅ assume-role ВЫПОЛНЕН (добор); Put/Get заблокированы S3 |
+| 4. Негативный тест (AccessDenied) | ✅ ПОЛУЧЕН (добор, дословно выше) |
 | 5. MFA (только чтение) | ✅ проверен: **AccountMFAEnabled = 0**, MFA-устройств 0 |
 | 6. Удаление тестовых сущностей | ✅ удалено, проверено (NoSuchEntity / 404 / NoSuchEntity) |
 | 7. Бюджет | ✅ ActualSpend **$0.0** |
@@ -115,7 +172,7 @@ aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetPolicy operat
 ## Что нужно решить для прохождения занятия 1
 
 1. **Подписка на S3** — аккаунт Hack Temple не подписан на сервис S3 (нужна регистрация/активация S3; возможно, аккаунт новый и не завершил signup). Без этого бакет не создать никаким способом.
-2. **IAM-пользователь для assume-role** — root не может принимать роли. Нужен IAM-пользователь (с программным доступом) как принципал для trust policy, либо другой механизм (например, временный пользователь создаётся и удаляется в рамках занятия).
+2. **IAM-пользователь для assume-role** — ✅ ЗАКРЫТО добором 05.12.2026.
 3. **MFA на root — 0.** Отдельный вопрос безопасности: единственный принципал аккаунта без MFA. Включать MFA — только по решению Павла, сам не трогал.
 4. **Codex lane мёртв на уровне аккаунта** — модель `gpt-6.2-sol` недоступна для ChatGPT-аккаунта (та же ошибка, что и у cloud codex ранее: "model is not supported when using Codex with a ChatGPT account"). Лечится доступом Павла к ChatGPT / API-ключом — денежное решение.
 
