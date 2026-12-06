@@ -154,12 +154,26 @@ README — проверенный литеральный скрипт добор
 в отчёте нет); порядок ключей и форматирование `trust.json` /
 `policy.json`; число попыток и интервал ретрая (5 × 10 с —
 реконструкция); имя профиля `lesson1-iam-tester` (дано по имени
-пользователя). Два шага вообще не восстанавливаются из записей и
-поэтому в скрипте — только комментариями, а не строками: (1) настройка
-профиля `lesson1-iam-tester` из вывода `create-access-key` (в прогоне —
-запись ключей в credentials-файл кодом на Python; точные строки не
-записаны); (2) экспорт временных кредов `assume-role` для проверок
-от имени роли (тот же эфемерный скрипт + Python, `d['AccessKeyId']`).
+пользователя). Два шага — настройка профиля `lesson1-iam-tester` из
+вывода `create-access-key` и экспорт временных кредов `assume-role` —
+точными строками прогона не восстанавливаются из записей вообще
+(в прогоне — эфемерный скрипт + Python, `d['AccessKeyId']`); поэтому
+в скрипте (шаги 5 и 10) дан КАНОНИЧЕСКИЙ способ текстом — это не
+дословные строки прогона, а каноническая форма AWS CLI, точная форма
+прогона — «невоспроизводимо дословно»:
+
+```bash
+# Шаг 5 — настройка профиля (значения — из вывода create-access-key):
+aws configure set aws_access_key_id <AccessKeyId> --profile lesson1-iam-tester
+aws configure set aws_secret_access_key <SecretAccessKey> --profile lesson1-iam-tester
+aws configure set region us-east-2 --profile lesson1-iam-tester
+
+# Шаг 10 — экспорт временных кредов assume-role (файл записан шагом 9 скрипта):
+export AWS_ACCESS_KEY_ID=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['AccessKeyId'])")
+export AWS_SECRET_ACCESS_KEY=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['SecretAccessKey'])")
+export AWS_SESSION_TOKEN=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['SessionToken'])")
+```
+
 В скрипт также сознательно НЕ вошли: создание бакета шага 1 (бакет не
 создан — `NotSignedUp`), Put/Get от имени роли (добор 2, бакет занятия 2)
 и удаление временных сущностей (в отчёте — перечнем, без дословных строк).

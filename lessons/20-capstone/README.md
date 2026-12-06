@@ -1,6 +1,6 @@
 # Занятие 20. Капстоун: «Монитор лидов» целиком
 
-**Исполнитель:** прямой CLI (исполнители Codex/agy недоступны; сессия AWS CLI свежая,
+**Исполнитель:** прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована; сессия AWS CLI свежая,
 повторная аутентификация 06.12 ~06:37, живёт ~12 часов).
 **Дата:** 06.12.2026. **Цена:** $0. **Статус:** завершено — стек ОСТАВЛЕН жить,
 это первый боевой сервис курса.
@@ -71,11 +71,18 @@ CAPABILITY_NAMED_IAM` (шаблон — `template.yaml` рядом,
 параметров (имя стека, шаблон, capability, регион `us-east-2`,
 профиль `hack-temple`) — дословная строка в отчёте не
 зафиксирована, поэтому **«невоспроизводимо дословно»**.
-Параметр `DigestEmail` у шаблона имеет значение по умолчанию
-(см. `template.yaml`), поэтому `--parameters` не нужен.
+
+⚠️ **Параметр `DigestEmail` обязателен.** В текущем `template.yaml`
+(раздел `Parameters`) у него нет значения по умолчанию — без
+`--parameters` стек не создастся. Подставьте свой верифицированный
+SES-адрес (тот же, что в занятии 15: дайджест уходит с него и на
+него). В исходном прогоне `--parameters` не было: тогдашний шаблон
+ещё содержал значение по умолчанию, поэтому деплой прошёл без него;
+в текущем шаблоне это уже не сработает — см. помету в
+[report-full.md](report-full.md) §3.
 
 ```bash
-aws cloudformation create-stack --stack-name lesson20-stack --template-body file://template.yaml --capabilities CAPABILITY_NAMED_IAM --region us-east-2 --profile hack-temple
+aws cloudformation create-stack --stack-name lesson20-stack --template-body file://template.yaml --capabilities CAPABILITY_NAMED_IAM --parameters ParameterKey=DigestEmail,ParameterValue=<свой верифицированный SES-адрес> --region us-east-2 --profile hack-temple
 aws lambda invoke --function-name lesson20-collector --payload '{}' out.json
 aws dynamodb scan --table-name lesson20-leads
 curl https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads
@@ -146,7 +153,7 @@ aws cloudformation delete-stack --stack-name lesson20-stack --region us-east-2 -
   Расписание дайджеста (например, раз в сутки) — первый шаг бэклога сервиса,
   а не часть капстоуна: ежедневное письмо в песочнице SES без расписания
   не имело смысла до демо.
-- **Исполнитель — прямой CLI**, а не Codex + agy (исполнители Codex/agy недоступны). Как в занятиях 2–16, 18–19.
+- **Исполнитель — прямой CLI**, а не Codex + agy (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована). Как в занятиях 2–16, 18–19.
 
 ## Демо для проверки
 

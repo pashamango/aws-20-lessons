@@ -3,7 +3,7 @@
 Дата: 05.12.2026 ~23:29–23:34 PT (06.12.2026 07:29–07:34 UTC).
 Аккаунт: 719388800987, регион us-east-2,
 CLI-профиль `hack-temple`, исполнитель — прямой CLI
-(исполнители Codex/agy недоступны).
+(Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
 
 ## §0. Исходное состояние
 
@@ -69,6 +69,25 @@ sha256 zip:
 16486ec26aa2b0f4d7cff409496255c25e00a090d1a4d1e9ccb2bd26f4335f81  lesson10-respond.zip
 ```
 
+Сборка zip — каноническая форма, «невоспроизводимо дословно»:
+точные команды сборки в отчёте прогона не зафиксированы (зафиксированы
+только нюанс переименования выше и sha256 готовых zip). Команды
+выполняются из каталога занятия; после сборки промежуточный
+`lambda_function.py` удаляется, в каталоге остаются только исходники
+и zip:
+
+```
+cp lesson10-triage.py lambda_function.py
+zip lesson10-triage.zip lambda_function.py
+rm lambda_function.py
+cp lesson10-score.py lambda_function.py
+zip lesson10-score.zip lambda_function.py
+rm lambda_function.py
+cp lesson10-respond.py lambda_function.py
+zip lesson10-respond.zip lambda_function.py
+rm lambda_function.py
+```
+
 ## §2. IAM-роли функций
 
 Trust (общий для трёх, только `lambda.amazonaws.com`):
@@ -105,10 +124,11 @@ $ aws lambda create-function --function-name lesson10-triage \
     --runtime python3.12 \
     --role arn:aws:iam::719388800987:role/lesson10-triage-role \
     --handler lambda_function.lambda_handler \
-    --zip-file fileb:///tmp/lesson10-triage.zip --memory-size 128 --timeout 30 \
+    --zip-file fileb://lesson10-triage.zip --memory-size 128 --timeout 30 \
     --description "Lesson 10 Step Functions pipeline: triage step"
 lesson10-triage  arn:aws:lambda:us-east-2:719388800987:function:lesson10-triage  python3.12  128  30  Pending
-(lesson10-score и lesson10-respond — аналогично)
+(lesson10-score и lesson10-respond — аналогично, со своими zip:
+fileb://lesson10-score.zip, fileb://lesson10-respond.zip)
 
 $ aws lambda get-function --function-name lesson10-<fn>
 lesson10-triage   Active  Successful
@@ -123,8 +143,16 @@ lesson10-respond  Active  Successful
 Прямая проверка триажа до state machine:
 
 ```
+# Файл lesson10-direct-payload.json в прогоне назывался
+# /tmp/lesson10-direct-payload.json и в репо не сохранился.
+# Содержимое восстановлено по выводу invoke ниже (функция возвращает
+# lead и priority без изменений) — «невоспроизводимо дословно».
+cat > lesson10-direct-payload.json <<'EOF'
+{"lead": {"name": "Test High", "email": "high@example.com", "company": "Acme"}, "priority": "high"}
+EOF
+
 $ aws lambda invoke --function-name lesson10-triage \
-    --payload fileb:///tmp/lesson10-direct-payload.json /tmp/lesson10-direct.json
+    --payload fileb://lesson10-direct-payload.json lesson10-direct.json
 200
 {"lead": {"name": "Test High", "email": "high@example.com", "company": "Acme"},
  "priority": "high", "score": 80, "branch": "A", "stage": "triage"}
@@ -312,10 +340,16 @@ Trust роли исполнения (только `states.amazonaws.com`):
 
 ```
 $ aws stepfunctions create-state-machine --name lesson10-pipeline \
-    --definition file:///tmp/lesson10-src/state-machine.json \
+    --definition file://state-machine.json \
     --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role \
     --type STANDARD
 arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline  2026-12-05T23:32:01.416000-08:00
+
+Примечание редактора (раунд 5): в прогоне определение подавалось как
+`file:///tmp/lesson10-src/state-machine.json` — копия определения вне
+репо. Путь выше приведён к файлу репо: `state-machine.json` рядом с
+этим отчётом (его текст — в §3 выше); команды выполняются из каталога
+занятия.
 
 $ aws stepfunctions describe-state-machine --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline
 lesson10-pipeline  STANDARD  ACTIVE  arn:aws:iam::719388800987:role/lesson10-pipeline-role

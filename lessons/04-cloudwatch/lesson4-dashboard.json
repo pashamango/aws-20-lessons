@@ -8,7 +8,7 @@
             "AWS/EC2",
             "CPUUtilization",
             "InstanceId",
-            "i-0a68895aba04e02a5"
+            "YOUR_INSTANCE_ID"
           ]
         ],
         "period": 300,

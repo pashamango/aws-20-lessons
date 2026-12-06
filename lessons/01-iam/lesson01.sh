@@ -47,9 +47,12 @@
 #    не зафиксировано (команды шли эфемерным скриптом); имя дано по имени
 #    пользователя — «невоспроизводимо дословно» (README 01).
 # 5. Настройка профиля lesson1-iam-tester из вывода create-access-key
-#    и экспорт временных кредов assume-role — шаги НЕ восстанавливаются
-#    из записей вообще: точных строк нет, поэтому в скрипте вместо них
-#    только комментарий (см. ниже, шаги 5 и 10) и описание в README 01.
+#    и экспорт временных кредов assume-role — точные строки прогона
+#    НЕ восстанавливаются из записей вообще (см. ниже, шаги 5 и 10).
+#    В раунде 5 в шаги 5 и 10 дописан КАНОНИЧЕСКИЙ способ текстом
+#    (aws configure set; export трёх переменных окружения) — это не
+#    дословные строки прогона, а каноническая форма AWS CLI; точная
+#    форма прогона — «невоспроизводимо дословно».
 # 6. Строки «set -euo pipefail», «cd "$(dirname "$0")"», путь временного
 #    файла /tmp/lesson1-assume-role.json и тексты echo — обвязка скрипта,
 #    в отчётах не зафиксирована.
@@ -113,16 +116,23 @@ aws iam create-access-key --user-name lesson1-iam-tester --profile hack-temple
 # без паузы на распространение.
 sleep 30
 
-# Шаг 5. Настройка профиля lesson1-iam-tester — ШАГ НЕ ВОССТАНАВЛИВАЕТСЯ
-# ИЗ ЗАПИСЕЙ ВООБЩЕ, поэтому здесь нет скриптовой строки. Дальнейшие
-# команды с --profile lesson1-iam-tester требуют, чтобы в AWS CLI был
-# настроен профиль с этим именем из вывода create-access-key (шаг 3).
-# В прогоне профиль настраивался эфемерным скриптом (запись ключей
-# в credentials-файл кодом на Python — report-full.md, «Добор 2»:
-# ошибка кавычек в d['AccessKeyId']); точные строки не записаны.
-# Описание — в README 01, раздел «Создание роли, политики и assume-role».
-# Если профиль не настроен, проверка шага 6 упадёт с NoCredentials
-# или InvalidClientTokenId — это ожидаемо, а не ошибка скрипта.
+# Шаг 5. Настройка профиля lesson1-iam-tester — КАНОНИЧЕСКИЙ СПОСОБ.
+# Точные строки прогона НЕ восстанавливаются из записей вообще
+# («невоспроизводимо дословно»): в прогоне профиль настраивался
+# эфемерным скриптом — запись ключей в credentials-файл кодом на
+# Python (report-full.md, «Добор 2»: ошибка кавычек в d['AccessKeyId']);
+# точные строки не записаны. Ниже — каноническая форма AWS CLI, а не
+# дословная строка прогона. Значения AccessKeyId / SecretAccessKey —
+# из вывода create-access-key (шаг 3); в скрипт они НЕ вносятся.
+# Дальнейшие команды с --profile lesson1-iam-tester требуют, чтобы
+# в AWS CLI был настроен профиль с этим именем.
+#   aws configure set aws_access_key_id <AccessKeyId из шага 3> --profile lesson1-iam-tester
+#   aws configure set aws_secret_access_key <SecretAccessKey из шага 3> --profile lesson1-iam-tester
+#   aws configure set region us-east-2 --profile lesson1-iam-tester
+# Проверка настройки профиля — шаг 6 ниже. Если профиль не настроен,
+# проверка шага 6 упадёт с NoCredentials или InvalidClientTokenId —
+# это ожидаемо, а не ошибка скрипта. Описание — в README 01, раздел
+# «Создание роли, политики и assume-role».
 
 # Шаг 6. Проверка распространения ключа от имени пользователя.
 # Зафиксировано в отчёте: get-caller-identity от имени пользователя —
@@ -177,13 +187,21 @@ if [ "$ASSUMED_ROLE" != "1" ]; then
 fi
 cat /tmp/lesson1-assume-role.json
 
-# Шаг 10. Проверки от имени роли — В СКРИПТЕ НЕТ СТРОК, ТОЛЬКО ОПИСАНИЕ.
-# Способ использования временных кредов из assume-role (AccessKeyId /
-# SecretAccessKey / SessionToken) в прогоне дословно не зафиксирован:
-# прогон использовал эфемерный скрипт и Python для разбора вывода
-# (report-full.md, «Добор 2»: d['AccessKeyId']). Точных строк нет,
-# поэтому они не восстанавливаются — см. README 01, раздел «Проверка»:
-# ожидаемо get-caller-identity даёт
+# Шаг 10. Проверки от имени роли — КАНОНИЧЕСКИЙ СПОСОБ ЭКСПОРТА
+# ВРЕМЕННЫХ КРЕДОВ. Точные строки прогона НЕ восстанавливаются из
+# записей вообще («невоспроизводимо дословно»): прогон использовал
+# эфемерный скрипт и Python для разбора вывода assume-role
+# (report-full.md, «Добор 2»: d['AccessKeyId']); точных строк экспорта
+# нет. Ниже — каноническая форма: три переменные окружения из файла
+# /tmp/lesson1-assume-role.json (записан шагом 9). В прогоне разбор шёл
+# кодом на Python — поэтому и здесь Python, а не jq.
+#   export AWS_ACCESS_KEY_ID=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['AccessKeyId'])")
+#   export AWS_SECRET_ACCESS_KEY=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['SecretAccessKey'])")
+#   export AWS_SESSION_TOKEN=$(python3 -c "import json; print(json.load(open('/tmp/lesson1-assume-role.json'))['Credentials']['SessionToken'])")
+# После экспорта проверки от имени роли — без --profile:
+#   aws sts get-caller-identity
+#   aws iam list-users   # ожидаемо AccessDenied, см. README 01, раздел «Проверка»
+# Ожидаемо get-caller-identity даёт
 # arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test,
 # а iam:ListUsers от имени роли — дословный AccessDenied
 # («...is not authorized to perform: iam:ListUsers on resource:

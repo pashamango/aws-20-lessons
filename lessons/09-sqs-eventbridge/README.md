@@ -75,15 +75,27 @@
 с `ParamValidation`).
 
 ```bash
+# Команды выполняются из каталога занятия (lessons/09-sqs-eventbridge/):
+# zip собирается здесь же, из lambda_function.py рядом.
+zip lesson9.zip lambda_function.py
 aws sqs create-queue --queue-name lesson9-queue-dlq
 aws sqs create-queue --queue-name lesson9-queue --attributes '{"RedrivePolicy": "{\"deadLetterTargetArn\": \"<DLQ_ARN>\", \"maxReceiveCount\": 3}", "VisibilityTimeout": "60"}'
-aws lambda create-function --function-name lesson9-processor --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson9-lambda-role --handler lambda_function.lambda_handler --zip-file fileb:///tmp/lesson9.zip --memory-size 128 --timeout 30 --description "Lesson 9 SQS consumer with poison-message DLQ tripwire"
+aws lambda create-function --function-name lesson9-processor --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson9-lambda-role --handler lambda_function.lambda_handler --zip-file fileb://lesson9.zip --memory-size 128 --timeout 30 --description "Lesson 9 SQS consumer with poison-message DLQ tripwire"
 aws lambda create-event-source-mapping --function-name lesson9-processor --event-source-arn arn:aws:sqs:us-east-2:719388800987:lesson9-queue --batch-size 1
 aws events put-rule --name lesson9-test-rule --event-pattern '{"source": ["lesson9.test"], "detail-type": ["lesson9-test"]}' --description "Lesson 9: route lesson9.test events to lesson9-queue"
 aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:us-east-2:719388800987:lesson9-queue"
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+Примечание редактора (раунд 5): в прогоне zip собирался как
+`../lesson9.zip`, а в `create-function` подавался
+`fileb:///tmp/lesson9.zip`; копия в `/tmp` и сам zip в репо не
+сохранились. Пути выше приведены к файлам репо: zip собирается в
+каталоге занятия из `lambda_function.py` рядом. sha256 zip прогона —
+`1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87`
+(см. «Что сделано», п. 4); пересборка из того же исходника даст тот
+же состав, но другой sha (в zip пишется время изменения файла).
 
 Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика `lesson9-lambda-policy` роли `lesson9-lambda-role` дословно из report-full.md §2.
 
@@ -267,4 +279,4 @@ DynamoDB в занятии 8.
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-agy, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.
+agy, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.

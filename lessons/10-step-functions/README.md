@@ -87,16 +87,37 @@ States Language), а выполнение, checkpoint'ы и история —
 (см. report-full.md §2).
 
 ```bash
-aws lambda create-function --function-name lesson10-triage --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson10-triage-role --handler lambda_function.lambda_handler --zip-file fileb:///tmp/lesson10-triage.zip --memory-size 128 --timeout 30 --description "Lesson 10 Step Functions pipeline: triage step"
-aws lambda invoke --function-name lesson10-triage --payload fileb:///tmp/lesson10-direct-payload.json /tmp/lesson10-direct.json
-aws stepfunctions create-state-machine --name lesson10-pipeline --definition file:///tmp/lesson10-src/state-machine.json --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role --type STANDARD
+# Команды выполняются из каталога занятия (lessons/10-step-functions/).
+# Сборка zip — каноническая форма, «невоспроизводимо дословно» (точные
+# команды сборки в отчёте прогона не зафиксированы, см. report-full.md §1):
+cp lesson10-triage.py lambda_function.py && zip lesson10-triage.zip lambda_function.py && rm lambda_function.py
+cp lesson10-score.py lambda_function.py && zip lesson10-score.zip lambda_function.py && rm lambda_function.py
+cp lesson10-respond.py lambda_function.py && zip lesson10-respond.zip lambda_function.py && rm lambda_function.py
+aws lambda create-function --function-name lesson10-triage --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson10-triage-role --handler lambda_function.lambda_handler --zip-file fileb://lesson10-triage.zip --memory-size 128 --timeout 30 --description "Lesson 10 Step Functions pipeline: triage step"
+# Payload прямого invoke (файл в прогоне назывался /tmp/lesson10-direct-payload.json
+# и в репо не сохранился; содержимое восстановлено по выводу invoke — «невоспроизводимо дословно»):
+cat > lesson10-direct-payload.json <<'EOF'
+{"lead": {"name": "Test High", "email": "high@example.com", "company": "Acme"}, "priority": "high"}
+EOF
+aws lambda invoke --function-name lesson10-triage --payload fileb://lesson10-direct-payload.json lesson10-direct.json
+aws stepfunctions create-state-machine --name lesson10-pipeline --definition file://state-machine.json --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role --type STANDARD
 aws stepfunctions describe-state-machine --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline
 aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline --name "exec-a-1796542322" --input '{"lead": {"name": "Anna High", "email": "anna@example.com", "company": "Acme Corp"}, "priority": "high"}'
 ```
 
 Функции `lesson10-score` и `lesson10-respond` создаются аналогично
-(см. report-full.md §2). Полный протокол команд и выводов —
-в [report-full.md](report-full.md).
+(см. report-full.md §2; их zip — `fileb://lesson10-score.zip` и
+`fileb://lesson10-respond.zip`, сборка — выше). Полный протокол команд
+и выводов — в [report-full.md](report-full.md).
+
+Примечание редактора (раунд 5): в прогоне пути вели в `/tmp`
+(`fileb:///tmp/lesson10-triage.zip`, `/tmp/lesson10-direct-payload.json`,
+`/tmp/lesson10-src/state-machine.json`) — этих файлов в репо нет.
+Пути выше приведены к файлам репо: исходники и `state-machine.json`
+лежат в каталоге занятия, zip собираются из них же. Не путать
+`lesson10-direct-payload.json` (прямой invoke триажа, вход `Test High`)
+с `payload.json` рядом — это вход запуска ветки A (`exec-a-1796542322`,
+`Anna High`).
 
 Файл-артефакт: [payload.json](payload.json) — входной payload запуска ветки A (`exec-a-1796542322`) дословно из report-full.md §4.
 
@@ -238,4 +259,4 @@ SDK-интеграции и JSONata вместо Lambda-посредников �
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.
+Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.

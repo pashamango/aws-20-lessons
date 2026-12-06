@@ -3,7 +3,7 @@
 Дата: 05.12.2026 ~23:19–23:27 PT (06.12.2026 07:19–07:27 UTC).
 Аккаунт: 719388800987, регион us-east-2,
 CLI-профиль `hack-temple`, исполнитель — прямой CLI
-(исполнители Codex/agy недоступны).
+(Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
 
 ## §0. Исходное состояние
 
@@ -92,15 +92,15 @@ POLICY_OK (проверено get-role-policy — документ совпал 
 ```
 $ sha256sum lambda_function.py
 efe30dcf71c16dfca995f5ecb8769a2c1255d7f2805ed5657fa3d02272e46e49
-$ zip ../lesson9.zip lambda_function.py
-shasum -a 256 ../lesson9.zip
+$ zip lesson9.zip lambda_function.py
+shasum -a 256 lesson9.zip
 1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87
 
 $ aws lambda create-function --function-name lesson9-processor \
     --runtime python3.12 \
     --role arn:aws:iam::719388800987:role/lesson9-lambda-role \
     --handler lambda_function.lambda_handler \
-    --zip-file fileb:///tmp/lesson9.zip --memory-size 128 --timeout 30 \
+    --zip-file fileb://lesson9.zip --memory-size 128 --timeout 30 \
     --description "Lesson 9 SQS consumer with poison-message DLQ tripwire"
 lesson9-processor  arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor
   python3.12  128  30  Pending
@@ -111,6 +111,15 @@ $ aws lambda create-event-source-mapping --function-name lesson9-processor \
 e25dbcbf-6948-4f2b-aedf-5b03c4350d9c  arn:aws:sqs:us-east-2:719388800987:lesson9-queue
   arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor  Creating
 ```
+
+Примечание редактора (раунд 5): в прогоне zip собирался как
+`../lesson9.zip`, а в `create-function` подавался
+`fileb:///tmp/lesson9.zip`; копия в `/tmp` и сам zip в репо не
+сохранились. Пути выше приведены к файлам репо: команды выполняются
+из каталога занятия, zip собирается здесь же из `lambda_function.py`
+рядом. sha256 `1bc3743d…` — zip прогона; пересборка из того же
+исходника даст тот же состав, но другой sha (в zip пишется время
+изменения файла).
 
 Batch size 1 — осознанно: при падении одного сообщения
 не блокируется обработка остальных в батче (при batch 10
