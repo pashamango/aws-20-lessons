@@ -167,7 +167,8 @@ $ aws budgets describe-budget --account-id 719388800987 \
 ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
 ```
 
-Плюс исполнители Codex/agy недоступны: путь Codex через CLI недоступен.
+Плюс исполнители недоступны (модель Codex недоступна для ChatGPT-аккаунта;
+причина недоступности agy в записях не зафиксирована): путь Codex через CLI недоступен.
 Следствие: `codex mcp list` тоже не запускался, `codex --version`
 не проверялся (версия 0.153.4 — только из записи установки, не
 перепроверена, потому что запуск бинаря недоступен).

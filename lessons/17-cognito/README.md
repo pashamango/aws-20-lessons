@@ -2,7 +2,7 @@
 
 Дата: 06.12.2026 06:46–06:52 PT (06.12.2026 14:46–14:52 UTC).
 Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
+Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
 
 ## Предусловия
 
@@ -102,6 +102,15 @@ aws cognito-idp create-user-pool-client --user-pool-id us-east-2_uN9MTfh2C --cli
 aws cognito-idp admin-create-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --user-attributes Name=email,Value=test-user@example.com --message-action SUPPRESS --profile hack-temple --region us-east-2
 aws cognito-idp admin-set-user-password --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --password 'Cognito-Read-2026!' --permanent --profile hack-temple --region us-east-2
 aws cognito-idp admin-get-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com
+```
+
+Вход — отдельным блоком: пароль здесь — тот же, что задан командой
+выше (`Cognito-Read-2026!` — пример; если задавали свой, подставьте
+свой). Блок разнесён в раунде 5, чтобы копирование не ломало вход:
+пароль входа обязан совпадать с заданным выше. Сам пример пароля
+не менялся.
+
+```bash
 aws cognito-idp admin-initiate-auth --user-pool-id us-east-2_uN9MTfh2C --client-id 5uu3sd4nvmlaso7nsldibd8o6h --auth-flow ADMIN_NO_SRP_AUTH --auth-parameters USERNAME=test-user@example.com,PASSWORD='Cognito-Read-2026!'
 ```
 
