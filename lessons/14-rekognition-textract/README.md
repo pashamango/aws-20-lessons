@@ -20,6 +20,11 @@
   изображения в префикс `vision/`), 04 (бюджет) и 05 (CLI/профиль).
 - Python с PIL для генерации тестовых изображений (скрипт
   `gen_images.py` рядом; у нас — Homebrew python3.12, PIL 12.3.0).
+  Если PIL не установлен: `python3 -m pip install pillow`
+  [додумка модели: стандартная команда установки; в исходном прогоне PIL уже стоял (Homebrew python3.12, PIL 12.3.0)].
+  Каталог `~/lesson14` скрипт создаёт сам (`os.makedirs(...,
+  exist_ok=True)` в начале `gen_images.py`); без этого
+  первый запуск на чистой машине падал с `FileNotFoundError`.
   Тестовые данные — только синтетика, без людей и без PII.
 
 ⚠️ **Имя бакета:** везде ниже `hack-temple-lesson2-s3-20261205` — бакет исходного прогона; подставляйте имя своего бакета из занятия 02 (правило — в [INDEX.md](INDEX.md)).
@@ -105,7 +110,7 @@ aws rekognition detect-labels --image "S3Object={Bucket=hack-temple-lesson2-s3-2
 aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/document.png}"
 ```
 
-Помета редактора (раунд 6) к путям: в исходном прогоне команды
+Помета редактора к путям: в исходном прогоне команды
 загрузки даны с путём `lesson14/shapes.png` (относительно рабочего
 каталога прогона); каталога `lesson14/` в репо нет. Генератор
 `gen_images.py` сохраняет файлы в `~/lesson14/` (см. сам скрипт),
@@ -121,7 +126,7 @@ aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesso
 venv/bin/python <каталог скилла>/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
 ```
 
-Помета редактора (раунд 6): проверка парсером скилла требует venv
+Помета редактора: проверка парсером скилла требует venv
 и скриптов скилла, которых в репо нет. Venv создавался в папке
 занятия по пинам скилла, а сам скилл
 `ocr-document-processing-skill` (включая `scripts/parse.py`) —

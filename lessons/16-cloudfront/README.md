@@ -85,7 +85,7 @@ aws cloudfront create-distribution --distribution-config file://lessons/16-cloud
 (`lessons/16-cloudfront/cf-dist.json`, запуск из корня репо),
 а не `/tmp/...`.
 
-Повторный прогон 06.12.2026 ~11:32 PT (раунд правок): создание из `cf-dist.json` упало — дословно:
+Повторный прогон 06.12.2026 ~11:32 PT (при редактуре): создание из `cf-dist.json` упало — дословно:
 `An error occurred (DistributionAlreadyExists) when calling the
 CreateDistribution operation: The caller reference that you are
 using to create a distribution is associated with another
@@ -112,7 +112,7 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 удаление пустого `"OriginAccessIdentity": ""` (OAC — современный
 путь, legacy OAI здесь пуст) и проверить прогоном заново.
 
-Живой повторный прогон 06.12.2026 ~13:50–14:00 PT (раунд 6 — «текст + два живых прогона»): создание из `cf-dist.json`
+Живой повторный прогон 06.12.2026 ~13:50–14:00 PT (после приёмочного теста): создание из `cf-dist.json`
 с исправленными значениями — новый уникальный `CallerReference`
 `lesson16-verify-20261206-r6`, тот же бакет занятия 2 в `DomainName`,
 тот же OAC `E3MR02ZHK08VIM`; пустое `"OriginAccessIdentity": ""`
@@ -144,7 +144,7 @@ distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
 distribution: в нём значения исходного прогона. Перед запуском
 `create-distribution` замените все три значения на свои. Живой
 повторный прогон с исправленными значениями ВЫПОЛНЕН 06.12.2026
-(раунд 6, см. запись о повторном прогоне выше): создание успешно,
+(после приёмочного теста, см. запись о повторном прогоне выше): создание успешно,
 пустое `"OriginAccessIdentity": ""` созданию не мешает.
 
 - **Новый уникальный `CallerReference`.** Придумать самому: любая новая уникальная строка, например исходная `lesson16-landing-20261206` с суффиксом даты/номера попытки — команда AWS для этого не нужна, значение правится прямо в `cf-dist.json` (исходное значение уже привязано к живому distribution `ECTGZWAXOFSA8`, повтор с ним падает с `DistributionAlreadyExists` — см. запись о повторном прогоне выше).
@@ -153,7 +153,7 @@ distribution: в нём значения исходного прогона. Пе
 
 Риск пустого `"OriginAccessIdentity": ""` при заданном
 `OriginAccessControlId` — ПРОВЕРЕН живым прогоном 06.12.2026
-(раунд 6, см. выше): запрос с пустым полем принят, distribution
+(после приёмочного теста, см. выше): запрос с пустым полем принят, distribution
 создан и отвечает. Удалять пустое поле не требуется.
 
 ## Проверка

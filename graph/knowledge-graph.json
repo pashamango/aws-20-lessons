@@ -3,7 +3,7 @@
     "title": "AWS — граф знаний для разработчиков (amazon.git)",
     "version": "1.0.0",
     "built": "2026-12-06",
-    "source": "Agent Toolkit skills (~/.agents/skills, Wolfram) + docs aws/agent-toolkit-for-aws",
+    "source": "Agent Toolkit skills (~/.agents/skills) + docs aws/agent-toolkit-for-aws",
     "node_types": [
       "doc",
       "domain",
@@ -3545,7 +3545,7 @@
       "type": "doc",
       "title": "references/clients.md",
       "summary": "Конфигурация клиента: request handler (Node.js shorthand/explicit, браузер Fetch/XHR), retry strategy, логирование, endpoint, FIPS/dual-stack, получение endpoint без запроса (нестабильный интерфейс), выбор протокола, кэширование middleware, S3-опции.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/clients.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/clients.md",
       "links": []
     },
     {
@@ -3553,7 +3553,7 @@
       "type": "doc",
       "title": "references/credentials.md",
       "summary": "Справочник провайдеров credentials: 12 провайдеров из @aws-sdk/credential-providers, AssumeRole и chained assumption, именованный профиль, Web Identity/OIDC, Cognito Identity Pool, кастомная цепочка, приоритет региона STS.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/credentials.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/credentials.md",
       "links": []
     },
     {
@@ -3561,7 +3561,7 @@
       "type": "doc",
       "title": "references/dynamodb.md",
       "summary": "DynamoDB: DocumentClient (Put/Get/Query/Delete), маппинг JS-типов, marshall options, большие числа (NumberValue, BigInt), пагинация Scan/Query, aggregated клиент DynamoDBDocument, destroy.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/dynamodb.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/dynamodb.md",
       "links": []
     },
     {
@@ -3569,7 +3569,7 @@
       "type": "doc",
       "title": "references/effective-practices.md",
       "summary": "Эффективные практики: переиспользование клиента, запрет чтения/изменения client.config, всегда читать или discard стримы, cross-region connection timeouts в Node.js 20+.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/effective-practices.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/effective-practices.md",
       "links": []
     },
     {
@@ -3577,7 +3577,7 @@
       "type": "doc",
       "title": "references/error-handling.md",
       "summary": "Обработка ошибок: сервисные ошибки ($metadata, $response, $responseBodyText), проверка типа по имени или instanceof, непарсящиеся тела ошибок, ошибка компиляции TS из-за несовпадения версий @smithy/types.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/error-handling.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/error-handling.md",
       "links": []
     },
     {
@@ -3585,7 +3585,7 @@
       "type": "doc",
       "title": "references/lambda.md",
       "summary": "Lambda: версия SDK в рантаймах, создание Lambda layer (zip nodejs/node_modules), one-time async init через lazy-флаг внутри handler.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/lambda.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/lambda.md",
       "links": []
     },
     {
@@ -3593,7 +3593,7 @@
       "type": "doc",
       "title": "references/performance.md",
       "summary": "Производительность: сокеты (maxSockets), sharing credentials и socket pool, streaming deadlock, пример batch upload (BATCH_SIZE 100).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/performance.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/performance.md",
       "links": []
     },
     {
@@ -3601,7 +3601,7 @@
       "type": "doc",
       "title": "references/s3.md",
       "summary": "S3: presigned URL GET/PUT (включая подпись headers), presigned POST для загрузки из браузера, multipart upload через lib-storage, waiters.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/s3.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/s3.md",
       "links": []
     },
     {
@@ -3609,7 +3609,7 @@
       "type": "doc",
       "title": "references/schemas.md",
       "summary": "Схемы (v3.953.0+): runtime-объекты modeled shapes; runtime validation через NormalizedSchema и сериализация в не-дефолтные форматы через JsonCodec/CborCodec.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/schemas.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/schemas.md",
       "links": []
     },
     {
@@ -3617,7 +3617,7 @@
       "type": "doc",
       "title": "references/sigv4a.md",
       "summary": "SigV4a и S3 MRAP: две реализации (CRT и чистый JS), правила side-effect импорта, формат MRAP ARN arn:aws:s3::<account-id>:accesspoint/<alias>.mrap.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/sigv4a.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/sigv4a.md",
       "links": []
     },
     {
@@ -3625,7 +3625,7 @@
       "type": "doc",
       "title": "references/typescript.md",
       "summary": "TypeScript: снятие | undefined через AssertiveClient, сужение типов стримовых blob через NodeJsClient, минимальная версия TypeScript (официального минимума нет).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/references/typescript.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/references/typescript.md",
       "links": []
     },
     {
@@ -3643,7 +3643,7 @@
       "type": "doc",
       "title": "references/configuration.md",
       "summary": "Конфигурация клиента: botocore.config.Config и слияние конфигов, retry (legacy/standard/adaptive), timeouts, connection pool, custom endpoints, FIPS/dual-stack, proxy, S3-конфигурация, user-agent, sharing config и set_default_client_config.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/configuration.md",
+      "source": "skills-src/aws-sdk-python-usage/references/configuration.md",
       "links": []
     },
     {
@@ -3651,7 +3651,7 @@
       "type": "doc",
       "title": "references/credentials.md",
       "summary": "Credentials: default credential chain из 12 шагов, сессии, именованные профили, AssumeRole через STS с авто-обновлением, chained role assumption, таблица env-переменных, sts.get_caller_identity().",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/credentials.md",
+      "source": "skills-src/aws-sdk-python-usage/references/credentials.md",
       "links": []
     },
     {
@@ -3659,7 +3659,7 @@
       "type": "doc",
       "title": "references/dynamodb.md",
       "summary": "DynamoDB: resource-интерфейс с нативными Python-типами, ловушка AttributeValue dicts, CRUD, query (GSI, фильтры, проекции), scan, batch write/get, condition expressions через Key/Attr, маппинг типов, Decimal, TypeSerializer/TypeDeserializer, пагинация.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/dynamodb.md",
+      "source": "skills-src/aws-sdk-python-usage/references/dynamodb.md",
       "links": []
     },
     {
@@ -3667,7 +3667,7 @@
       "type": "doc",
       "title": "references/error-handling.md",
       "summary": "Обработка ошибок: core principle (ловить только при actionable-реакции), анатомия ClientError, service-specific исключения, common botocore-исключения, паттерны и антипаттерны обработки.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/error-handling.md",
+      "source": "skills-src/aws-sdk-python-usage/references/error-handling.md",
       "links": []
     },
     {
@@ -3675,7 +3675,7 @@
       "type": "doc",
       "title": "references/pagination.md",
       "summary": "Пагинация: пагинаторы и .search() с JMESPath, PaginationConfig (PageSize/MaxItems/StartingToken), can_paginate(), таблица пагинируемых операций, resource-level пагинация (.all/.filter/.limit).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/pagination.md",
+      "source": "skills-src/aws-sdk-python-usage/references/pagination.md",
       "links": []
     },
     {
@@ -3683,7 +3683,7 @@
       "type": "doc",
       "title": "references/s3.md",
       "summary": "S3: transfer-методы (upload_file/download_file/upload_fileobj/download_fileobj), ExtraArgs, progress callbacks, TransferConfig, StreamingBody (читать или закрывать), presigned URL GET/PUT/POST, copy, resource-интерфейс.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/s3.md",
+      "source": "skills-src/aws-sdk-python-usage/references/s3.md",
       "links": []
     },
     {
@@ -3691,7 +3691,7 @@
       "type": "doc",
       "title": "references/waiters.md",
       "summary": "Waiters: get_waiter + wait + WaiterConfig (Delay/MaxAttempts), таблица common waiters (S3, EC2, RDS, CloudFormation), waiter_names, WaiterError, custom waiters через WaiterModel и acceptor matchers.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/references/waiters.md",
+      "source": "skills-src/aws-sdk-python-usage/references/waiters.md",
       "links": []
     },
     {
@@ -4761,7 +4761,7 @@
       "type": "example",
       "title": "Живая версия AppConfig",
       "summary": "Живая конфигурация — не newest hosted version, а ConfigurationVersion самого недавнего COMPLETE-деплоя в среде (ListDeployments, GetDeployment); частично выкатывающийся DEPLOYING/BAKING/VALIDATING сообщается отдельно с PercentageComplete.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4769,7 +4769,7 @@
       "type": "example",
       "title": "Какой код реально исполняет Lambda",
       "summary": "Клиент вызывает алиас; по GetFunction с Qualifier=alias читается пакет именно этой версии (Code.Location, presigned URL на 10 минут, или Code.ImageUri/ResolvedImageUri); $LATEST и HEAD репозитория могут отличаться; CodeSha256 проверяет идентичность кода двух версий.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4777,7 +4777,7 @@
       "type": "example",
       "title": "Что реально крутит стек CloudFormation",
       "summary": "GetTemplate(StackName, TemplateStage=Original|Processed) вместо шаблона из репозитория; работает и для удалённых стеков до 90 дней по stack ID.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4785,7 +4785,7 @@
       "type": "example",
       "title": "Граница потери события между сервисами",
       "summary": "Для каждого события отдельно: не дошло до сервиса (upstream loss) или сервис передал дальше, а клиент результата не увидел (downstream loss); если события различаются — обе границы и оба пути эскалации.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4793,7 +4793,7 @@
       "type": "example",
       "title": "Уникальные failed requests в окне аларма",
       "summary": "Dimensions и breach window — из определения и истории аларма; группировка по request/correlation ID до финального исхода; retry-успех — не failure; число уникальных failed сообщается отдельно от числа сырых error-записей, с перечислением qualifying IDs.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4801,7 +4801,7 @@
       "type": "example",
       "title": "Почему записи failed/unmatched",
       "summary": "Сначала найти правила во всех reachable stores (S3 rule-объекты, DynamoDB, SSM, Secrets Manager, AppConfig, определения Lambda/Step Functions/Glue, rule-таблицы каталога); категория без правила — candidate root cause; exact counts по каждой разбивке.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4809,7 +4809,7 @@
       "type": "example",
       "title": "Воспроизведение запроса кодового пути дословно",
       "summary": "Из кода извлечь все значения IN-множества, дополнительные предикаты (tenant, date range, soft-delete flags), ORDER BY и LIMIT и запустить ровно это; говорить «N rows matched the code's query» только после запуска именно этого запроса.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -4897,7 +4897,7 @@
       "type": "example",
       "title": "Самые медленные / упавшие spans (Omni SQL)",
       "summary": "Запрос по traces.default с durationNano и status.code находит slowest и failed spans сервиса. Даже при пустом live-результате ответ даётся методологией с must-state callouts разделов Span Duration и Finding failed spans.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4905,7 +4905,7 @@
       "type": "example",
       "title": "Omni alert: authoring",
       "summary": "Alert с SQL/PromQL rule, evaluation FIELD_VALUE / COUNT_OF_RESULTS, contributors и состояниями OK/WARNING/CRITICAL/NODATA. Threshold и evaluation period спрашиваются, а не выдумываются; notifications опциональны.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4913,7 +4913,7 @@
       "type": "example",
       "title": "Omni dashboard: authoring",
       "summary": "Композиция дашборда, заземление каждого panel query, авторство panels[] и 60-column grid. Валидация до сохранения: неизвестный root/panel-ключ даёт 400 ValidationException, а плохой enum VALUE или x+w>60 — save 200 с падением при рендере.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4921,7 +4921,7 @@
       "type": "example",
       "title": "On-demand agent evaluation",
       "summary": "Скрипт evaluate_traces.py скорит трейсы Omni-агентов AgentCore evaluators по trace ids и evaluator ids, а capture_dataset_from_traces.py строит evaluation dataset из трейсов.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4929,7 +4929,7 @@
       "type": "example",
       "title": "Experiment verdict",
       "summary": "Вердикт run (PASSED / FAILED / DID_NOT_FINISH) сообщается только как вердикт сервиса и никогда не вычисляется из scores. Сравнение runs/endpoints отвечает, не регрессировал ли релиз; любой Experiments write — только после явного подтверждения в отдельном turn.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4937,7 +4937,7 @@
       "type": "example",
       "title": "CloudWatch alarm",
       "summary": "Metric, PromQL, composite и anomaly detection alarms: конфигурация, constraints и рекомендуемые defaults из alarms.md; PromQL alarm пишется по promql.md.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4945,7 +4945,7 @@
       "type": "example",
       "title": "Dynamic Instrumentation: breakpoint на живом сервисе",
       "summary": "Цикл отладки живого сервиса: observation, hypothesis, proposed action, expected result; подтверждение пользователя до create/delete; snapshot capture и correlation analysis; PII в снапшотах обрабатывается по правилам файла. Запуск — через di_instrumentation.py и di_snapshots.py.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4953,7 +4953,7 @@
       "type": "example",
       "title": "Context graph: blast radius",
       "summary": "Обход от observation/anomaly hop-by-hop по графу к root cause с последующим pivot к queries; чтение upstream vs downstream и типов рёбер CALLS / ACCESSES / RUNS_ON.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4961,7 +4961,7 @@
       "type": "example",
       "title": "vLLM inference diagnosis",
       "summary": "Диагностика self-hosted LLM на GPU: высокий TTFT/inter-token latency, низкий tokens/s, KV-cache pressure и preemptions. Scope/load model, валидация телеметрии, fleet triage, request-path и roofline reasoning, disaggregated prefill/decode; diagnostic patterns — как гипотезы с опровержением.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4969,7 +4969,7 @@
       "type": "example",
       "title": "Log Insights query",
       "summary": "Pipe-delimited синтаксис Log Insights (fields, filter, stats, sort, parse, display) из reusable query library. Если StartQuery отклоняет окно как раньше создания log group, то же окно читается через FilterLogEvents.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4977,7 +4977,7 @@
       "type": "example",
       "title": "CloudWatch Profiles: hotspot",
       "summary": "Девять guided workflows (setup, hotspots, all services, regression, spike/outlier pod, memory, slow trace, health check, cost of a code change); чтение self/total/attributed значений через MCP-функции list_profiled_services, analyze_profile, profile_timeline.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4985,7 +4985,7 @@
       "type": "example",
       "title": "Omni Intelligence: триаж инцидента",
       "summary": "ListObservations / ListAnomalies, локализация на context graph, подтверждение телеметрией, один root-cause сервис и предложение feedback через SubmitFeedback только при yes пользователя.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -4993,7 +4993,7 @@
       "type": "example",
       "title": "AgentCore: медленный Gateway tool",
       "summary": "Из трейсов агента различаются вызов агента и собственный span ресурса и какая latency у каждого числа; диагностируются slow/failing/throttled/policy-refused симптомы, Memory retrieval и Runtime invoke error; имя ресурса по id — read-only get-* вызовами.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -5001,7 +5001,7 @@
       "type": "example",
       "title": "CDK Lambda-мониторинг",
       "summary": "Шаблон alarm-template.ts: best-practice defaults — evaluationPeriods 3 (не 1), datapointsToAlarm 2 (не 1), treatMissingData NOT_BREACHING (не MISSING); alarms плюс dashboard.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -5009,7 +5009,7 @@
       "type": "example",
       "title": "ADOT collector",
       "summary": "Конфиг otel-config.yaml: traces в X-Ray, метрики в CloudWatch через EMF; деплой EC2/ECS/EKS/Lambda. OTLP receivers в шаблоне bind 0.0.0.0 без TLS/auth — для локальных sender привязывать к 127.0.0.1, иначе ограничивать 4317/4318.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": []
     },
     {
@@ -5017,7 +5017,7 @@
       "type": "example",
       "title": "Импорт из корня пакета",
       "summary": "Всегда импортировать из корня пакета (@aws-sdk/client-s3), никогда deep paths вида dist-cjs.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5025,7 +5025,7 @@
       "type": "example",
       "title": "Bare-bones клиент",
       "summary": "Предпочтительный стиль: S3Client + client.send(new GetObjectCommand(...)), меньший bundle.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5033,7 +5033,7 @@
       "type": "example",
       "title": "Aggregated клиент",
       "summary": "Стиль v2 (но НЕ v2): new S3(...) + client.getObject(...), больший bundle.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5041,7 +5041,7 @@
       "type": "example",
       "title": "Конфигурация клиента",
       "summary": "Глобального конфига в v3 нет: конфиг передаётся каждому клиенту; region всегда обязателен, maxAttempts задаётся в конфиге.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5049,7 +5049,7 @@
       "type": "example",
       "title": "Credentials: default chain",
       "summary": "fromNodeProviderChain() — цепочка env → ini → IMDS/ECS, использовать в большинстве Node.js-приложений.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5057,7 +5057,7 @@
       "type": "example",
       "title": "Credentials: AssumeRole",
       "summary": "fromTemporaryCredentials() — корректный провайдер для STS AssumeRole с RoleArn.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5065,7 +5065,7 @@
       "type": "example",
       "title": "Credentials: именованный профиль",
       "summary": "new S3Client({ profile: 'my-profile' }) — профиль для клиента и credentials.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5073,7 +5073,7 @@
       "type": "example",
       "title": "Мультирегиональные клиенты",
       "summary": "Совместное использование credentials и socket pool: credentials и requestHandler берутся из east.config и передаются во второй клиент.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5081,7 +5081,7 @@
       "type": "example",
       "title": "Стримы S3 GetObject Body",
       "summary": "Всегда читать или discard streaming-ответы (transformToString / transformToByteArray / destroy/cancel), иначе socket exhaustion; стрим читается один раз.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5089,7 +5089,7 @@
       "type": "example",
       "title": "Пагинаторы",
       "summary": "Функции paginate* (например, paginateListTables) вместо ручной обработки токенов.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5097,7 +5097,7 @@
       "type": "example",
       "title": "DynamoDB DocumentClient",
       "summary": "@aws-sdk/lib-dynamodb: работа с нативными JS-типами вместо AttributeValues (PutCommand, GetCommand).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5105,7 +5105,7 @@
       "type": "example",
       "title": "S3: presigned URL, multipart, waiters",
       "summary": "getSignedUrl для presigned GET, Upload из @aws-sdk/lib-storage для multipart, waitUntilObjectExists для ожидания.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5113,7 +5113,7 @@
       "type": "example",
       "title": "Обработка ошибок",
       "summary": "Проверка e?.$metadata: сервисная ошибка SDK несёт name, $metadata.httpStatusCode и $response; конкретный тип — по e.name или instanceof.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5121,7 +5121,7 @@
       "type": "example",
       "title": "Производительность: параллельные нагрузки",
       "summary": "maxSockets под размер параллельного батча; cacheMiddleware: true, если нет кастомного middleware.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5129,7 +5129,7 @@
       "type": "example",
       "title": "Middleware",
       "summary": "client.middlewareStack.add с шагами initialize → serialize → build → finalizeRequest → deserialize.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5137,7 +5137,7 @@
       "type": "example",
       "title": "AbortController",
       "summary": "Отмена запросов: abortSignal из @aws-sdk/abort-controller вторым аргументом client.send; abort даёт AbortError.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5145,7 +5145,7 @@
       "type": "example",
       "title": "Lambda best practices",
       "summary": "Клиенты инициализируются вне handler (container reuse), вызовы API — внутри, one-time async setup — через lazy-флаг внутри handler.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5153,7 +5153,7 @@
       "type": "example",
       "title": "SigV4a (S3 MRAP)",
       "summary": "Side-effect импорт ровно одного пакета: @aws-sdk/signature-v4-crt (только Node.js) или @aws-sdk/signature-v4a (Node.js + браузеры) для S3 Multi-Region Access Points.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5161,7 +5161,7 @@
       "type": "example",
       "title": "Client vs resource",
       "summary": "Клиент — low-level, все сервисы, ответы plain dicts; ресурс — high-level, объектный интерфейс, только часть сервисов (S3, DynamoDB, EC2, IAM, SQS, SNS, CloudFormation, CloudWatch, Glacier).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5169,7 +5169,7 @@
       "type": "example",
       "title": "Сессия и создание клиента",
       "summary": "Дефолтная сессия создаётся неявно; явная boto3.Session(profile_name, region_name) — для кастомизации и профилей; клиентов не создавать в циклах, они thread safe.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5177,7 +5177,7 @@
       "type": "example",
       "title": "Вызовы API",
       "summary": "Клиент: параметры — keyword arguments в точном кейсинге AWS API (PascalCase); ресурс: методы объектов и атрибуты.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5185,7 +5185,7 @@
       "type": "example",
       "title": "Ошибки: типизированные исключения",
       "summary": "Предпочитать client.exceptions.ResourceNotFoundException вместо generic ClientError со string code matching; actionable catch конвертирует отсутствие в None.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5193,7 +5193,7 @@
       "type": "example",
       "title": "Ошибки: ClientError только в top-level",
       "summary": "Generic ClientError (из botocore, не boto3) — только catch-all в main(), который печатает ошибку и возвращает exit-код 1.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5201,7 +5201,7 @@
       "type": "example",
       "title": "Структура скрипта",
       "summary": "if __name__ == '__main__' — только sys.exit(main()); парсинг аргументов, показ ошибок и exit-коды — в main(); sys.exit() из бизнес-логики запрещён.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5209,7 +5209,7 @@
       "type": "example",
       "title": "Пагинация: пагинатор + JMESPath search",
       "summary": "Никогда не крутить NextToken вручную: paginator.paginate().search('Users[].UserName') извлекает и сплющивает поля по всем страницам.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5217,7 +5217,7 @@
       "type": "example",
       "title": "Пагинация: итерация страниц напрямую",
       "summary": "Когда нужен полный объект ответа или контроль по страницам — итерировать страницы напрямую и обрабатывать page.get('Users', []).",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5225,7 +5225,7 @@
       "type": "example",
       "title": "Waiters",
       "summary": "client.get_waiter('bucket_exists') и waiter.wait(Bucket=..., WaiterConfig={'Delay': 5, 'MaxAttempts': 20}) — ожидание нужного состояния ресурса.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5233,7 +5233,7 @@
       "type": "example",
       "title": "Конфигурация клиента",
       "summary": "botocore.config.Config для retries (total_max_attempts, mode adaptive), connect/read timeouts и max_pool_connections.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5241,7 +5241,7 @@
       "type": "example",
       "title": "Логирование",
       "summary": "boto3.set_stream_logger('') или set_stream_logger('botocore'); через сессию — set_stream_logger('botocore', logging.DEBUG) или set_file_logger в файл.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5249,7 +5249,7 @@
       "type": "example",
       "title": "Async entry point",
       "summary": "Все операции SDK async: @main struct Main со static func main() async throws, клиент создаётся через try await S3Client().",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5257,7 +5257,7 @@
       "type": "example",
       "title": "Struct-конфиг — правильно",
       "summary": "CRITICAL: всегда S3Client.S3ClientConfig; классы S3ClientConfiguration / DynamoDBClientConfiguration — DEPRECATED и запрещены.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5265,7 +5265,7 @@
       "type": "example",
       "title": "Создание клиента: простое и с регионом",
       "summary": "try await S3Client() с автоопределением региона или try S3Client(region: 'us-west-2').",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5273,7 +5273,7 @@
       "type": "example",
       "title": "Создание клиента: с конфигом",
       "summary": "S3Client.S3ClientConfig(useFIPS: true, awsRetryMode: .adaptive, maxAttempts: 5, region: 'us-west-2') — параметры строго в порядке объявления.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5281,7 +5281,7 @@
       "type": "example",
       "title": "Создание клиента: endpoint и credentials",
       "summary": "Кастомный endpoint и credentials через awsCredentialIdentityResolver и endpoint в конфиге.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5289,7 +5289,7 @@
       "type": "example",
       "title": "Кастомный HTTP-клиент",
       "summary": "URLSessionHTTPClient из ClientRuntime через HttpClientConfiguration; параметр httpClientEngine требует HttpClientConfiguration.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5297,7 +5297,7 @@
       "type": "example",
       "title": "Credential resolver: static credentials",
       "summary": "AWSCredentialIdentity + StaticAWSCredentialIdentityResolver — credential object передаётся напрямую.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5305,7 +5305,7 @@
       "type": "example",
       "title": "Credential resolver: AssumeRole",
       "summary": "STSAssumeRoleAWSCredentialIdentityResolver требует underlying resolver (DefaultAWSCredentialIdentityResolverChain); resolver передаётся в конфиг как awsCredentialIdentityResolver.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5313,7 +5313,7 @@
       "type": "example",
       "title": "Waiters",
       "summary": "Импорт SmithyWaitersAPI; waitUntilBucketExists с WaiterOptions(maxWaitTime: 120.0) — maxWaitTime обязателен.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5321,7 +5321,7 @@
       "type": "example",
       "title": "Пагинация",
       "summary": "for try await page in client.listObjectsV2Paginated(input: input) — постраничная выдача с page.contents.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5329,7 +5329,7 @@
       "type": "example",
       "title": "Presigned URL",
       "summary": "client.presignedURLForGetObject(input: GetObjectInput(...), expiration: 3600) для подписанного URL скачивания.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5337,7 +5337,7 @@
       "type": "example",
       "title": "Базовые операции",
       "summary": "PutObject (body: .data(data)), GetObject (output.body?.readData()), ListBuckets — базовые операции S3 на Swift.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -5409,7 +5409,7 @@
       "type": "example",
       "title": "Web Function control-plane API + MicroVM session workers",
       "summary": "Одно приложение сочетает form factors: Node.js streaming control-plane API — на Web Functions, а каждая пользовательская сессия — в state-preserving MicroVM. Решение принимается per component, а не один раз на всё приложение.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5417,7 +5417,7 @@
       "type": "example",
       "title": "S3 upload → EventBridge → Step Functions → Lambda/Fargate",
       "summary": "Event-driven workflow: загрузка в S3, EventBridge, Step Functions, Lambda для маленьких файлов или Fargate для больших, с VPC/ECR/ECS/IAM.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5425,7 +5425,7 @@
       "type": "example",
       "title": "Lambda + API Gateway",
       "summary": "Подключение существующей Lambda к новому REST/HTTP API: proxy integration, permissions, CORS, throttling, access logging, deployment. Причина 502 номер один — malformed proxy response: body должен быть JSON.stringify-строкой в форме {statusCode, headers, body}.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5433,7 +5433,7 @@
       "type": "example",
       "title": "Lambda + DynamoDB",
       "summary": "Подключение Lambda к DynamoDB: IAM execution role, read/write permissions и stream event source mapping.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5441,7 +5441,7 @@
       "type": "example",
       "title": "VPC Lambda без интернета",
       "summary": "Private subnet плюс NAT Gateway в public subnet; public subnet сам по себе Lambda публичный IP не даёт; для AWS-сервисов — VPC endpoints, бесплатные для S3/DynamoDB gateway endpoints.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5449,7 +5449,7 @@
       "type": "example",
       "title": "Диагностика таймаутящей Lambda",
       "summary": "Систематическая диагностика: config, CloudWatch logs/metrics, VPC, cold starts, memory и downstream calls.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5457,7 +5457,7 @@
       "type": "example",
       "title": "Regional REST API с custom domain",
       "summary": "Развёртывание Regional REST API с custom domain: ACM cert, Lambda backend, request authorizer, base path mapping, Route 53 DNS.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5465,7 +5465,7 @@
       "type": "example",
       "title": "Durable Functions: saga как код",
       "summary": "Workflow живёт в application code (Python 3.13+, Node.js 22+, Java 17+, .NET 8+), шаги — context.step / context.wait / context.invoke, checkpoint/replay и waits до года без compute cost; противовес — Step Functions с ASL, JSONata и Distributed Map до 10 000 параллельных child executions.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5473,7 +5473,7 @@
       "type": "example",
       "title": "React frontend + Python FastAPI backend — отдельные решения",
       "summary": "Статический frontend — на web-hosting сервисе; FastAPI — Event Function за API Gateway/ALB/Function URL, опционально с Lambda Web Adapter. FastAPI нельзя роутить в Web Functions (Node.js-only); SQLite — только для локальной разработки, persisted данным нужна durable база.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5481,7 +5481,7 @@
       "type": "example",
       "title": "SQS consumer, который не должен перегружать базу",
       "summary": "Provisionally ScalingConfig.MaximumConcurrency (2–1 000) на SQS event source mapping как cap throughput; вопрос: cap throughput или guaranteed minimum rate — во втором случае provisioned mode с minimum pollers; комбинировать нельзя.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5489,7 +5489,7 @@
       "type": "example",
       "title": "Function URL 403 при AuthType=NONE",
       "summary": "Вызов Function URL всегда требует и lambda:InvokeFunctionUrl, и lambda:InvokeFunction; через CLI/API нужны два отдельных add-permission, консоль и SAM добавляют оба автоматически.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5497,7 +5497,7 @@
       "type": "example",
       "title": "CORS под proxy-интеграцией",
       "summary": "Lambda сама возвращает CORS-заголовки на каждый ответ, включая ошибки; кнопка Enable CORS в консоли не применяется. Никогда AllowOrigin '*' в production (CWE-942) — указывать точный домен.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": []
     },
     {
@@ -5944,7 +5944,7 @@
       "type": "skill",
       "title": "aws-investigation",
       "summary": "Расследует, что происходит в AWS-аккаунте, по уже записанным данным: читает deployment records вместо newest stored version, ведёт запрос через логи каждого сервиса и отвечает на вопросы из данных аккаунта с точными counts, фильтрами и joins. Каждое утверждение — только из прочитанного артефакта, записи лога или результата запроса.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-investigation/SKILL.md",
+      "source": "skills-src/aws-investigation/SKILL.md",
       "links": []
     },
     {
@@ -5968,7 +5968,7 @@
       "type": "skill",
       "title": "aws-observability",
       "summary": "Доменная экспертиза по AWS observability: расследует root cause на Omni context graph и Intelligence observations; строит, настраивает и отлаживает наблюдаемость CloudWatch и CloudWatch Omni; различает Omni и classic. Покрывает только использование обоих продуктов, никогда их первичную настройку.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-observability/SKILL.md",
+      "source": "skills-src/aws-observability/SKILL.md",
       "links": [
         "https://docs.aws.amazon.com/aws-mcp/"
       ]
@@ -5978,7 +5978,7 @@
       "type": "skill",
       "title": "AWS SDK for JavaScript v3",
       "summary": "Паттерны разработки на AWS SDK for JavaScript v3: структура пакетов @aws-sdk/client-*, @aws-sdk/lib-* и @aws-sdk/*, два стиля клиентов (bare-bones и aggregated), конфигурация, credentials, стримы, пагинаторы, DynamoDB DocumentClient, S3, обработка ошибок, производительность, middleware, AbortController, Lambda, TypeScript, SigV4a. Версия 2.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-js-v3-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-js-v3-usage/SKILL.md",
       "links": []
     },
     {
@@ -5986,7 +5986,7 @@
       "type": "skill",
       "title": "AWS SDK for Python (boto3)",
       "summary": "Паттерны разработки на AWS SDK for Python (boto3/botocore): два интерфейса client и resource, сессии и создание клиентов, вызовы API, обработка ошибок через ClientError, структура скрипта, пагинация, waiters, конфигурация клиента, логирование. Версия 1.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-python-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-python-usage/SKILL.md",
       "links": []
     },
     {
@@ -5994,7 +5994,7 @@
       "type": "skill",
       "title": "AWS SDK for Swift",
       "summary": "Паттерны разработки на AWS SDK for Swift: async-структура кода, обязательные struct-конфиги (S3Client.S3ClientConfig вместо deprecated классов), создание клиентов, credential resolvers, waiters, пагинация, presigned URL, базовые операции. Версия 1.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-sdk-swift-usage/SKILL.md",
+      "source": "skills-src/aws-sdk-swift-usage/SKILL.md",
       "links": []
     },
     {
@@ -6015,7 +6015,7 @@
       "type": "skill",
       "title": "aws-serverless",
       "summary": "Роутер serverless-запросов к compute form factor и владеющему скиллу: Event Functions, Web Functions, MicroVMs, capacity provider On-Demand vs Managed Instances, оркестрация Durable Functions vs Step Functions, EventBridge и HTTP front door. Хранит только shared Lambda-референсы без dedicated скилла.",
-      "source": "/home/hatch/workspace/amazon-publishing/amazon-git-build/skills-src/aws-serverless/SKILL.md",
+      "source": "skills-src/aws-serverless/SKILL.md",
       "links": [
         "https://docs.aws.amazon.com/aws-mcp/"
       ]

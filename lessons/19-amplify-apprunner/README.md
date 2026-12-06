@@ -63,8 +63,9 @@ aws amplify create-branch --app-id d1f1f9tftdbhda --branch-name main --region us
 # zip-архив для ручного деплоя: в записи зафиксирован только результат —
 # /tmp/lesson19-site.zip (только index.html, 327 байт в архиве 405 байт,
 # sha256 05f5867882d78a92ad1f84e0938be41c449e403962d71b707e5b62190ac4b62f);
-# дословная строка команды zip в отчёте не зафиксирована —
-# «невоспроизводимо дословно». Стандартный шаг — собрать zip
+# дословная строка команды zip в отчёте не зафиксирована
+# [додумка модели: строка команды zip восстановлена по зафиксированному результату;
+# дословный оригинал не сохранился]. Стандартный шаг — собрать zip
 # с одним index.html внутри (команда выполняется из каталога
 # с index.html):
 zip /tmp/lesson19-site.zip index.html
@@ -72,7 +73,8 @@ aws amplify create-deployment --app-id d1f1f9tftdbhda --branch-name main --regio
 # Извлечение zipUploadUrl: URL читается из вывода create-deployment
 # выше — поле zipUploadUrl (и jobId 1), см. report-full.md §3.
 # Дословной команды извлечения в report-full.md нет: в прогоне URL
-# читался напрямую из вывода команды — «невоспроизводимо дословно».
+# читался напрямую из вывода команды [додумка модели: команда извлечения восстановлена
+# по смыслу; дословный оригинал не сохранился].
 # Параметры подписи URL в выводе не печатаются.
 curl -X PUT -H "Content-Type: application/zip" --data-binary @/tmp/lesson19-site.zip "<zipUploadUrl>"
 aws amplify start-deployment --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2

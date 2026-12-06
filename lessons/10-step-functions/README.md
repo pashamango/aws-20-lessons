@@ -89,14 +89,19 @@ States Language), а выполнение, checkpoint'ы и история —
 без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
 занятия с `--profile hack-temple --region us-east-2`, подставляя свои
 значения.
-У `lambda invoke` payload — только `fileb://` (или base64-строка):
-`--payload '{...}'` и `--payload file://...` падают с `Invalid base64`
-(см. report-full.md §2).
+У `lambda invoke` payload — проверенный путь для больших JSON:
+`fileb://` (или base64-строка). В занятии 10 inline `--payload '{...}'`
+и `--payload file://...` падали с `Invalid base64`
+(см. report-full.md §2). Минимальный inline `--payload '{}'` проверен
+живым прогоном в [занятии 20](../20-capstone/README.md) (06.12.2026 ~15:03 PT):
+`StatusCode: 200`, создан лид `lead-20261206T230358-44a8ef` в таблице
+`lesson20-leads` — для больших payload форма inline не применялась.
 
 ```bash
 # Команды выполняются из каталога занятия (lessons/10-step-functions/).
-# Сборка zip — каноническая форма, «невоспроизводимо дословно» (точные
-# команды сборки в отчёте прогона не зафиксированы, см. report-full.md §1):
+# Сборка zip — каноническая форма [додумка модели: команды сборки восстановлены
+# по зафиксированным sha256 готовых zip; точные команды в отчёте прогона не зафиксированы,
+# см. report-full.md §1]:
 cp lesson10-triage.py lambda_function.py && zip lesson10-triage.zip lambda_function.py && rm lambda_function.py
 cp lesson10-score.py lambda_function.py && zip lesson10-score.zip lambda_function.py && rm lambda_function.py
 cp lesson10-respond.py lambda_function.py && zip lesson10-respond.zip lambda_function.py && rm lambda_function.py
@@ -107,12 +112,14 @@ cp lesson10-respond.py lambda_function.py && zip lesson10-respond.zip lambda_fun
 # create-role / put-role-policy в report-full.md нет: в отчёте §2 —
 # только общий trust JSON (только lambda.amazonaws.com) и JSON
 # inline-политики каждой роли (только логи на свою лог-группу) плюс
-# квитанции get-role-policy — «невоспроизводимо дословно».
+# квитанции get-role-policy — [додумка модели: строки create-role / put-role-policy
+# восстановлены по зафиксированным JSON и квитанциям; дословный оригинал не сохранился].
 # Отдельных файлов trust/policy.json для занятия 10 в репо нет,
 # JSON — только в report-full.md §2.
 aws lambda create-function --function-name lesson10-triage --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson10-triage-role --handler lambda_function.lambda_handler --zip-file fileb://lesson10-triage.zip --memory-size 128 --timeout 30 --description "Lesson 10 Step Functions pipeline: triage step"
 # Payload прямого invoke (файл в прогоне назывался /tmp/lesson10-direct-payload.json
-# и в репо не сохранился; содержимое восстановлено по выводу invoke — «невоспроизводимо дословно»):
+# и в репо не сохранился; содержимое восстановлено по выводу invoke [додумка модели:
+# содержимое файла восстановлено по выводу invoke; дословный оригинал не сохранился]):
 cat > lesson10-direct-payload.json <<'EOF'
 {"lead": {"name": "Test High", "email": "high@example.com", "company": "Acme"}, "priority": "high"}
 EOF
@@ -121,7 +128,8 @@ aws lambda invoke --function-name lesson10-triage --payload fileb://lesson10-dir
 # на три функции) создаётся ДО create-state-machine; её trust JSON
 # (только states.amazonaws.com) и JSON политики — в report-full.md §3.
 # Дословных строк create-role / put-role-policy для неё в отчёте тоже
-# нет — «невоспроизводимо дословно».
+# нет — [додумка модели: строки create-role / put-role-policy восстановлены по зафиксированным
+# JSON; дословный оригинал не сохранился].
 aws stepfunctions create-state-machine --name lesson10-pipeline --definition file://state-machine.json --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role --type STANDARD
 aws stepfunctions describe-state-machine --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline
 aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline --name "exec-a-1796542322" --input '{"lead": {"name": "Anna High", "email": "anna@example.com", "company": "Acme Corp"}, "priority": "high"}'
@@ -132,7 +140,7 @@ aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:7
 `fileb://lesson10-respond.zip`, сборка — выше). Полный протокол команд
 и выводов — в [report-full.md](report-full.md).
 
-Примечание редактора (раунд 5): в прогоне пути вели в `/tmp`
+Примечание редактора: в прогоне пути вели в `/tmp`
 (`fileb:///tmp/lesson10-triage.zip`, `/tmp/lesson10-direct-payload.json`,
 `/tmp/lesson10-src/state-machine.json`) — этих файлов в репо нет.
 Пути выше приведены к файлам репо: исходники и `state-machine.json`

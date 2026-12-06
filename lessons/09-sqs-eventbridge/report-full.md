@@ -112,7 +112,7 @@ e25dbcbf-6948-4f2b-aedf-5b03c4350d9c  arn:aws:sqs:us-east-2:719388800987:lesson9
   arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor  Creating
 ```
 
-Примечание редактора (раунд 5): в прогоне zip собирался как
+Примечание редактора: в прогоне zip собирался как
 `../lesson9.zip`, а в `create-function` подавался
 `fileb:///tmp/lesson9.zip`; копия в `/tmp` и сам zip в репо не
 сохранились. Пути выше приведены к файлам репо: команды выполняются

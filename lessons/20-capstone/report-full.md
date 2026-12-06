@@ -38,7 +38,7 @@
 
 - Имя: `lesson20-stack`
 - StackId: `arn:aws:cloudformation:us-east-2:719388800987:stack/lesson20-stack/b8a9bf40-f186-11f1-96a6-023893a1fa8d`
-- Шаблон: `template.yaml` (258 строк), валидация `validate-template` — OK.
+- Шаблон: `template.yaml` (257 строк), валидация `validate-template` — OK.
 - Деплой: `create-stack --capabilities CAPABILITY_NAMED_IAM` 06.12 15:07:14Z →
   `CREATE_COMPLETE` 15:09:17Z. Ресурсов: 14, все `CREATE_COMPLETE`.
 - ⚠️ Расхождение с текущим шаблоном (читателю — обязательно к учёту):
@@ -99,18 +99,18 @@
 6. `aws events describe-rule --name lesson20-collector-hourly` →
    `ENABLED  rate(1 hour)`.
 
-Помета редактора (раунд 6) о расхождении invoke, историческая
+Помета редактора о расхождении invoke, историческая
 запись выше не переписывается: в исходном прогоне вызовы даны
 без `--payload` и без файла вывода (`aws lambda invoke
 --function-name lesson20-collector` / `lesson20-digest`, пп. 1
 и 4 выше). Каноническая форма для читателя — в README того же
 занятия: `aws lambda invoke --function-name lesson20-collector
---payload '{}' out.json` (и аналогично для digest). `--payload
+--payload '{}' /tmp/lesson20-payload-out.json --profile hack-temple --region us-east-2` (и аналогично для digest). `--payload
 '{}'` — минимальный пустой JSON (обе функции вход не читают),
-`out.json` — файл вывода для читателя, чтобы тело ответа
+`/tmp/lesson20-payload-out.json` — файл вывода для читателя, чтобы тело ответа
 сохранялось, а не уходило в stdout.
 
-Живой прогон формы `--payload '{}'` (раунд 8, 06.12.2026 ~15:03 PT):
+Живой прогон формы `--payload '{}'` (06.12.2026 ~15:03 PT):
 `aws lambda invoke --function-name lesson20-collector --payload '{}' /tmp/lesson20-payload-out.json`
 → `StatusCode: 200`, `ExecutedVersion: $LATEST`, exit 0; тело ответа:
 `{"statusCode": 200, "body": "{\"lead_id\": \"lead-20261206T230358-44a8ef\", \"created_at\": \"2026-12-06T23:03:58.696369+00:00\"}"}`;

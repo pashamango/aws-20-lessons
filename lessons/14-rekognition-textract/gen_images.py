@@ -1,6 +1,12 @@
 from PIL import Image, ImageDraw, ImageFont
 import os
 
+# Pillow (если PIL не установлен): python3 -m pip install pillow
+# [додумка модели: стандартная команда установки; в исходном прогоне PIL уже стоял (Homebrew python3.12, PIL 12.3.0)].
+# Каталог ~/lesson14 создаётся здесь, до первого save: без него первый
+# запуск на чистой машине падает с FileNotFoundError.
+os.makedirs(os.path.expanduser("~/lesson14"), exist_ok=True)
+
 # --- shapes.png: synthetic shapes, no people, no PII ---
 img = Image.new("RGB", (800, 600), "white")
 d = ImageDraw.Draw(img)

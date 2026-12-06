@@ -100,7 +100,7 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
-Примечание редактора (раунд 5): в прогоне zip собирался как
+Примечание редактора: в прогоне zip собирался как
 `../lesson9.zip`, а в `create-function` подавался
 `fileb:///tmp/lesson9.zip`; копия в `/tmp` и сам zip в репо не
 сохранились. Пути выше приведены к файлам репо: zip собирается в

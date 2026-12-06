@@ -3,7 +3,7 @@
 Дата: 05.12.2026 ~23:44–23:45 PT (06.12.2026 07:44–07:45 UTC).
 Аккаунт: 719388800987, регион us-east-2,
 CLI-профиль `hack-temple`, исполнитель — прямой CLI
-(Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+(Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях отсутствует).
 
 ## §0. Исходное состояние
 
@@ -260,6 +260,75 @@ $ aws s3 cp s3://.../athena-results/670daa51-5235-4aa3-9232-287b05093fa4.csv -
 2026-12-05 23:44:54  388  670daa51-5235-4aa3-9232-287b05093fa4.csv          (Q4)
 2026-12-05 23:44:54  209  670daa51-5235-4aa3-9232-287b05093fa4.csv.metadata
 ```
+
+### Повторный прогон 06.12.2026
+
+Живой повторный прогон выполнен 06.12.2026 ~15:20 PT координатором
+в том же аккаунте (719388800987, регион us-east-2, профиль
+`hack-temple`). Команды — дословно собранные строки
+`start-query-execution` из README занятия («Ключевые команды»).
+Все четыре запроса — `SUCCEEDED`, результаты совпали с исходным
+прогоном 05.12 дословно.
+
+DDL:
+
+```
+QID=8368e3e5-4c00-4702-9bb8-c55ab157e2d1
+STATE=SUCCEEDED
+Statistics: EngineExecutionTimeInMillis 2154, DataScannedInBytes 0
+```
+
+Строк результата нет (DDL). CSV-файла результата нет (чтение
+`athena-results/8368e3e5-4c00-4702-9bb8-c55ab157e2d1.csv` — 404):
+для DDL Athena файл не создаёт, это ожидаемо.
+
+Q2 — COUNT:
+
+```
+QID=699cf89a-86a2-4440-9d9f-4073d52d7d12
+STATE=SUCCEEDED
+Statistics: EngineExecutionTimeInMillis 459, DataScannedInBytes 517
+
+total | lessons | services
+20    | 10      | 10
+```
+
+CSV: `"total","lessons","services"` / `"20","10","10"`.
+
+Q3 — GROUP BY service:
+
+```
+QID=aeaeaf4c-bf7b-4647-97db-f70b2b91146b
+STATE=SUCCEEDED
+Statistics: EngineExecutionTimeInMillis 800, DataScannedInBytes 517
+
+service       | calls | avg_ms | max_ms
+lambda        | 2     | 297.5  | 320
+s3            | 2     | 195.0  | 210
+ec2           | 2     | 3150.0 | 3400
+cli           | 2     | 140.0  | 150
+cloudwatch    | 2     | 415.0  | 450
+sqs           | 2     | 182.5  | 190
+dynamodb      | 2     | 250.0  | 260
+stepfunctions | 2     | 500.0  | 520
+iam           | 2     | 107.5  | 120
+apigateway    | 2     | 400.0  | 410
+```
+
+Q4 — топ-10 по длительности:
+
+```
+QID=c002c9cc-8098-4014-907b-0bfd8a899da2
+STATE=SUCCEEDED
+Statistics: EngineExecutionTimeInMillis 368, DataScannedInBytes 517
+
+duration_ms по убыванию: 3400, 2900 (ec2), 520, 480 (stepfunctions),
+450 (cloudwatch), 410, 390 (apigateway), 380 (cloudwatch), 320,
+275 (lambda)
+```
+
+Цена повторного прогона: 3 SQL-запроса × 10 МБ минимум × $5/ТБ
+≈ $0.00015; DDL — $0. Итого ≈ $0.00015.
 
 ## §5. Цена — математика
 

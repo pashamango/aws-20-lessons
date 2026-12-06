@@ -75,8 +75,9 @@ DDL таблицы — SQL, выполняется через Athena (workgroup 
 Дословной команды `aws athena start-query-execution` для DDL в
 report-full.md нет (там только QID `9ccec2df-49ed-4371-95a3-00d6d4bf419d`
 и опрос статуса) — команда запуска ниже собрана из зафиксированных
-параметров (та же честная помета, что у Q2–Q4), а SQL — дословно
-из report-full.md §3.
+параметров, а SQL — дословно из report-full.md §3. Команды запуска
+проверены живым повторным прогоном 06.12.2026 (см. «Живой повторный
+прогон (06.12.2026)» ниже).
 
 ```bash
 aws s3 cp lessons/11-athena-glue/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv --profile hack-temple --region us-east-2
@@ -85,7 +86,7 @@ aws glue get-table --database-name lesson11 --name lesson_calls --profile hack-t
 aws s3 cp s3://hack-temple-lesson2-s3-20261205/athena-results/<QID>.csv - --profile hack-temple --region us-east-2
 ```
 
-Помета редактора (раунд 6): `<QID>` — плейсхолдер. Свой QID
+Помета редактора: `<QID>` — плейсхолдер. Свой QID
 читатель берёт из вывода своего `start-query-execution`
 (поле `QueryExecutionId`); файл результата лежит в
 `athena-results/<QID>.csv`. В исходном прогоне здесь стоял
@@ -117,9 +118,9 @@ SQL — дословно из report-full.md §3 (проверено: строк
 `9ccec2df-49ed-4371-95a3-00d6d4bf419d`. Экранирование: двойные кавычки
 внутри SQL — `\"`, обратные слэши в `'escapeChar'` — `\\\\`
 в команде, что даёт `\\` в SQL.
-**Помета (раунд 6): собранная команда запуска DDL не проверена
-живым прогоном — живого прогона Athena в этом раунде нет;
-до живого прогона она считается непроверенной.**
+**Живой повторный прогон 06.12.2026:** эта команда выполнена дословно —
+QID `8368e3e5-4c00-4702-9bb8-c55ab157e2d1`, `SUCCEEDED`, ScannedBytes 0,
+EngineMs 2154. CSV-файла результата нет — для DDL Athena файл не создаёт.
 
 ```bash
 aws athena start-query-execution --query-string "CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls ( date string, lesson int, service string, duration_ms int ) ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.OpenCSVSerde' WITH SERDEPROPERTIES ( 'separatorChar' = ',', 'quoteChar' = '\"', 'escapeChar' = '\\\\' ) STORED AS TEXTFILE LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/' TBLPROPERTIES ('skip.header.line.count'='1')" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple --region us-east-2
@@ -139,9 +140,10 @@ report-full.md нет (там только QID и опрос статуса), п
 `70a350c0-e316-45b1-a44e-f8f666f1892f`, Q4 —
 `670daa51-5235-4aa3-9232-287b05093fa4`. Всего выполнений в занятии —
 4: DDL выше + 3 SQL-запроса.
-**Помета (раунд 6): собранные команды запуска Q2–Q4 тоже не
-проверены живым прогоном — живого прогона Athena в этом раунде
-нет; до живого прогона они считаются непроверенными.**
+**Живой повторный прогон 06.12.2026:** команды выполнены дословно —
+Q2 `699cf89a-86a2-4440-9d9f-4073d52d7d12`, Q3 `aeaeaf4c-bf7b-4647-97db-f70b2b91146b`,
+Q4 `c002c9cc-8098-4014-907b-0bfd8a899da2`, все `SUCCEEDED`. Результаты —
+в разделе «Живой повторный прогон (06.12.2026)» ниже.
 Сами QID выше — из исходного прогона; у читателя будут свои.
 
 ```bash
@@ -165,6 +167,38 @@ SELECT date, lesson, service, duration_ms FROM lesson11.lesson_calls ORDER BY du
 
 Полный протокол команд и выводов (включая QID и результаты
 трёх SQL-запросов) — в [report-full.md](report-full.md).
+
+## Живой повторный прогон (06.12.2026)
+
+Повторный прогон выполнен 06.12.2026 ~15:20 PT координатором в том же
+аккаунте (719388800987, регион us-east-2, профиль `hack-temple`).
+Команды — дословно собранные строки `start-query-execution` из
+раздела «Ключевые команды» выше. Все четыре запроса — `SUCCEEDED`,
+результаты совпали с исходным прогоном 05.12 дословно.
+
+| Запрос | QID | Состояние | ScannedBytes | EngineMs |
+|---|---|---|---|---|
+| DDL CREATE TABLE | 8368e3e5-4c00-4702-9bb8-c55ab157e2d1 | SUCCEEDED | 0 | 2154 |
+| Q2 COUNT | 699cf89a-86a2-4440-9d9f-4073d52d7d12 | SUCCEEDED | 517 | 459 |
+| Q3 GROUP BY | aeaeaf4c-bf7b-4647-97db-f70b2b91146b | SUCCEEDED | 517 | 800 |
+| Q4 TOP-10 | c002c9cc-8098-4014-907b-0bfd8a899da2 | SUCCEEDED | 517 | 368 |
+
+Результаты:
+
+- **DDL** — строк результата нет; CSV-файла результата нет (для DDL
+  Athena файл не создаёт).
+- **Q2 COUNT** — total 20, lessons 10, services 10. CSV:
+  `"total","lessons","services"` / `"20","10","10"`.
+- **Q3 GROUP BY** (service, calls, avg_ms, max_ms) — по 2 вызова на
+  каждый сервис: lambda 297.5/320, s3 195.0/210, ec2 3150.0/3400,
+  cli 140.0/150, cloudwatch 415.0/450, sqs 182.5/190, dynamodb 250.0/260,
+  stepfunctions 500.0/520, iam 107.5/120, apigateway 400.0/410.
+- **Q4 TOP-10** (duration_ms по убыванию): 3400, 2900 (ec2), 520,
+  480 (stepfunctions), 450 (cloudwatch), 410, 390 (apigateway),
+  380 (cloudwatch), 320, 275 (lambda).
+
+Цена повторного прогона: 3 SQL-запроса × 10 МБ минимум × $5/ТБ
+≈ $0.00015; DDL — $0. Итого ≈ $0.00015.
 
 ## Проверка hello-world
 
@@ -191,6 +225,8 @@ $0.00 до цента. Всего выполнений — 4 (1 DDL + 3 SQL). Gl
 объектов/запросов в месяц бесплатно, наших — единица.
 S3 — 517 байт данных + ~1.5 КБ результатов внутри
 5 ГБ Free Tier. Итог по факту: ActualSpend 0.0.
+Повторный прогон 06.12.2026 — ещё ≈ $0.00015 (3 SQL-запроса
+× 10 МБ минимум × $5/ТБ; DDL — $0).
 Вывод для продукта: Athena дёшева, пока файлы маленькие;
 на гигабайтах CSV цена растёт линейно — отсюда Parquet
 и партиции (см. «Долги»).

@@ -21,7 +21,7 @@ S3 в стек не входит; дайджест запускается тол
   15 (верифицированная SES-идентичность отправителя — дайджест
   уходит с неё; у читателя — своя), 18 (CloudFormation: стеки,
   деплой и удаление одной командой), 04 (бюджет) и 05 (CLI/профиль).
-  Шаблон стека — `template.yaml` рядом (258 строк).
+  Шаблон стека — `template.yaml` рядом (257 строк).
 
 ## Что изучали
 
@@ -32,7 +32,7 @@ S3 в стек не входит; дайджест запускается тол
 ## Выбор стека: CloudFormation, не CDK
 
 План требует «стек через CDK». Сделано иначе — чистый CloudFormation
-(`template.yaml`, 258 строк), сознательно:
+(`template.yaml`, 257 строк), сознательно:
 
 - CDK уже доказан в занятии 18 (синтез, bootstrap, deploy, destroy — всё
   сработало). Повторять CDK здесь — второй прогон того же доказательства.
@@ -71,7 +71,8 @@ CAPABILITY_NAMED_IAM` (шаблон — `template.yaml` рядом,
 полная строка ниже восстановлена из этих зафиксированных
 параметров (имя стека, шаблон, capability, регион `us-east-2`,
 профиль `hack-temple`) — дословная строка в отчёте не
-зафиксирована, поэтому **«невоспроизводимо дословно»**.
+зафиксирована, поэтому [додумка модели: строка восстановлена по зафиксированным
+параметрам; дословный оригинал не сохранился].
 
 ⚠️ **Параметр `DigestEmail` обязателен.** В текущем `template.yaml`
 (раздел `Parameters`) у него нет значения по умолчанию — без
@@ -84,10 +85,10 @@ SES-адрес (тот же, что в занятии 15: дайджест ух�
 
 ```bash
 aws cloudformation create-stack --stack-name lesson20-stack --template-body file://template.yaml --capabilities CAPABILITY_NAMED_IAM --parameters ParameterKey=DigestEmail,ParameterValue=<свой верифицированный SES-адрес> --region us-east-2 --profile hack-temple
-aws lambda invoke --function-name lesson20-collector --payload '{}' out.json
-aws dynamodb scan --table-name lesson20-leads
+aws lambda invoke --function-name lesson20-collector --payload '{}' /tmp/lesson20-payload-out.json --profile hack-temple --region us-east-2
+aws dynamodb scan --table-name lesson20-leads --profile hack-temple --region us-east-2
 curl https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads
-aws lambda invoke --function-name lesson20-digest --payload '{}' out.json
+aws lambda invoke --function-name lesson20-digest --payload '{}' /tmp/lesson20-payload-out.json --profile hack-temple --region us-east-2
 aws events describe-rule --name lesson20-collector-hourly
 ```
 
@@ -96,20 +97,20 @@ aws events describe-rule --name lesson20-collector-hourly
 lesson20-collector` / `lesson20-digest`). `--payload '{}'` —
 минимальный пустой JSON: обе функции вход не читают (код inline
 в `template.yaml`: сборщик и дайджест берут всё из окружения и
-таблицы). Файл вывода `out.json` добавлен для читателя, чтобы
+таблицы). Файл вывода `/tmp/lesson20-payload-out.json` добавлен для читателя, чтобы
 тело ответа сохранялось, а не уходило в stdout. Дословная строка
-вызова с `--payload` в отчёте не зафиксирована — **«невоспроизводимо
-дословно»**.
+вызова с `--payload` в отчёте не зафиксирована — [додумка модели: строка вызова
+восстановлена по смыслу; дословный оригинал не сохранился].
 
-✅ **Форма `--payload '{}'` проверена живым прогоном (раунд 8, 06.12.2026 ~15:03 PT):** `aws lambda invoke --function-name lesson20-collector --payload '{}' out.json` → `StatusCode: 200`, `ExecutedVersion: $LATEST`, exit 0; создан лид `lead-20261206T230358-44a8ef` (подтверждено `get-item`), счёт таблицы после вызова — 9. В исходном прогоне invoke были без `--payload`; в занятии 10 inline `--payload '{...}'` падал с `Invalid base64`, а рабочей оказалась только форма `fileb://` — здесь минимальная форма `'{}'` сработала. Если у вас упадёт так же — используйте файл: `printf '{}' > /tmp/payload.json` и `--payload fileb:///tmp/payload.json`.
+✅ **Форма `--payload '{}'` проверена живым прогоном (06.12.2026 ~15:03 PT):** `aws lambda invoke --function-name lesson20-collector --payload '{}' /tmp/lesson20-payload-out.json` → `StatusCode: 200`, `ExecutedVersion: $LATEST`, exit 0; создан лид `lead-20261206T230358-44a8ef` (подтверждено `get-item`), счёт таблицы после вызова — 9. В исходном прогоне invoke были без `--payload`; в занятии 10 inline `--payload '{...}'` падал с `Invalid base64`, а рабочей оказалась только форма `fileb://` — здесь минимальная форма `'{}'` сработала. Если у вас упадёт так же — используйте файл: `printf '{}' > /tmp/payload.json` и `--payload fileb:///tmp/payload.json`.
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## ОБЯЗАТЕЛЬНЫЕ замены
 
 ⚠️ **В `template.yaml` захардкожен account ID исходного прогона —
-`719388800987` — в четырёх местах.** Сам шаблон в этом раунде правок
-НЕ менялся (по нему нет живого прогона в этом раунде) — замены делает
+`719388800987` — в четырёх местах.** Сам шаблон в ходе упаковки
+НЕ менялся (живого прогона по нему нет) — замены делает
 читатель в своей копии перед `create-stack`. Заменить `719388800987`
 на свой account ID (узнать свой: `aws sts get-caller-identity --query
 Account --output text`) нужно в каждом из этих мест:

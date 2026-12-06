@@ -36,7 +36,7 @@
 Поэтому по условию задачи — CDK (TypeScript), а не голый YAML:
 `cdk init app --language typescript` — ~25 с. Синтезированный
 CloudFormation-шаблон приложен рядом как `template.yaml`
-(17 677 байт, побайтово эквивалентен синтезированному JSON
+(18 609 байт, побайтово эквивалентен синтезированному JSON
 20 707 байт — проверено roundtrip `json == yaml`).
 
 ⚠️ **`template.yaml` — синтезированный архив, не предназначен для прямого
@@ -95,7 +95,7 @@ npx cdk deploy --require-approval never --profile hack-temple
 npx cdk destroy --force
 ```
 
-Помета редактора (раунд 6): `--profile hack-temple` в `cdk deploy` —
+Помета редактора: `--profile hack-temple` в `cdk deploy` —
 уточнение редактора по образцу других занятий (профиль курса);
 в исходном прогоне deploy шёл без `--profile` (report-full.md §4.1:
 `npx cdk deploy --require-approval never`), сессия AWS была
@@ -159,7 +159,7 @@ $0. CloudFormation бесплатен; Lambda, API Gateway, DynamoDB и S3
 
 Впервые в программе сервисные скиллы **ЕСТЬ**: `aws-cdk` v2
 (91 строка), `aws-cloudformation` v3 (251 строка) и
-`aws-cdk-blocks` v1 (131 строка) — в каталоге скиллов OpenClaw
+`aws-cdk-blocks` v1 (131 строка) — во втором каталоге скиллов
 и в каталоге скиллов агента (28 записей в каждом). Подробное сравнение —
 в `report-full.md` (§5). Коротко: процедура совпала со скиллами
 (bootstrap → `synth --strict` → deploy → destroy, `removalPolicy:

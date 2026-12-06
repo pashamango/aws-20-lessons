@@ -67,8 +67,9 @@ AMI `ami-081aabab07ca5f9f3` — последний AL2023 по SSM-параме�
 прогоне использовался именно default VPC, но его literal ID в записи
 не зафиксирован (report-full.md §1: «VPC (default): <default VPC
 аккаунта>»). В отчёте нет и команды получения VPC — литеральная форма
-ниже «невоспроизводимо дословно» как запись прогона: это стандартный
-способ получить значение, а не зафиксированная строка из прогона.
+ниже [додумка модели: стандартная команда получения значения; дословный оригинал
+не сохранился]: это стандартный способ получить значение, а не зафиксированная
+строка из прогона.
 Выполняется первой, до `create-security-group`:
 
 ```bash
@@ -76,10 +77,22 @@ VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0
 ```
 
 Первая команда занятия без `$VPC` не запускается — определите
-переменную до `create-security-group`. Других неопределённых переменных
-перед первой выполняемой командой в занятии нет: дальше используются
-только literal ID прогона (`sg-…`, `i-…`, `ami-…`) и файл
-`lesson3-userdata.sh` рядом.
+переменную до `create-security-group`. Дальше в командах ниже стоят
+literal ID прогона (`sg-…`, `i-…`, `ami-…`) и файл
+`lesson3-userdata.sh` рядом; свои значения берутся механически
+командами ниже (выполнять после соответствующего шага: `SG` — после
+`create-security-group`, `IID` — после `run-instances`, `AMI` — после
+`create-image`, `BASE_AMI` — до `run-instances`, вместо литерала
+`ami-081aabab07ca5f9f3`):
+
+```bash
+SG=$(aws ec2 describe-security-groups --filters Name=group-name,Values=lesson3-ec2-sg --query 'SecurityGroups[0].GroupId' --output text --profile hack-temple --region us-east-2)
+IID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=lesson3-ec2" --query 'Reservations[].Instances[].InstanceId' --output text --profile hack-temple --region us-east-2)
+AMI=$(aws ec2 describe-images --owners self --filters Name=name,Values=lesson3-ec2-snapshot-20261205 --query 'Images[0].ImageId' --output text --profile hack-temple --region us-east-2)
+BASE_AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query 'Parameter.Value' --output text --profile hack-temple --region us-east-2)
+```
+
+[додумка модели: команда восстановлена по смыслу, дословный оригинал не сохранился] — в отчёте зафиксированы только короткие формы проверок (`describe-security-groups --group-names lesson3-ec2-sg`, `describe-instances`, `describe-images`, SSM-путь AMI — report-full.md §1–§3); полные строки с `--query`/`--output` собраны из зафиксированных параметров (имя группы `lesson3-ec2-sg`, тег `lesson3-ec2`, имя AMI `lesson3-ec2-snapshot-20261205`, SSM-путь, профиль `hack-temple`, регион `us-east-2`). Подставьте значения вместо литералов `sg-051333e4654b26d83`, `i-09e96ae58fcc372e0`, `ami-081aabab07ca5f9f3` в командах ниже (или используйте `$SG`, `$IID`, `$BASE_AMI` на их месте); `AMI` — для проверки, что `create-image` вернул именно этот ID.
 
 ```bash
 aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC --profile hack-temple --region us-east-2

@@ -109,8 +109,7 @@ Lesson 2: S3», «Version 2 — updated in lesson 2.». Три способа р
 
 ## 5. Сравнение со скиллом Agent Toolkit
 
-Каталог скиллов агента — 29 записей (28 + посторонняя
-`arc-studio-master`, как в уроке 5); в репо `skills/` — 28 скиллов.
+Каталог скиллов агента — 29 записей (28 + одна [посторонняя запись], как в уроке 5); в репо `skills/` — 28 скиллов.
 
 **Amplify — сервисный скилл ЕСТЬ: `aws-amplify` v3** (SKILL.md 125 строк
 + 98 файлов `references/`, итого 100 файлов), и в каталоге, и в репо
@@ -126,7 +125,7 @@ Lesson 2: S3», «Version 2 — updated in lesson 2.». Три способа р
 | Git-деплои и PR-деплои — только github.com/gitlab.com | Подтверждено как ограничение: другие git-хостинги не подключаются, превью-стенды из веток не делались |
 | Классический хостинг (Gen 2) — reference `gen2-hosting.md` (86 строк) | В самом SKILL.md процедуры классического manual deploy нет; шаги `create-app/create-branch/create-deployment/start-deployment` взяты из AWS CLI, а не из скилла — пробел скилла для этого сценария |
 | Build-сервис сам запускает install/build | Не применялось: ручной zip-деплой, сборки нет, 0 build-минут |
-| Firewall (WAF) включён по умолчанию, HTTPS из коробки | HTTPS — да (URL только https); WAF-правила отдельно не проверялись — долг, как в уроке 16 |
+| Firewall (WAF) включён по умолчанию, HTTPS из коробки | HTTPS — да (URL только https); WAF-правила — вне объёма занятия (долг, как в уроке 16) |
 
 **App Runner — сервисного скилла НЕТ** (как в занятиях 8–11, 13, 15, 16):
 ни `aws-apprunner`, ни раздела в `aws-compute` (только EC2, явно
@@ -157,9 +156,9 @@ App Runner **не создавался вообще**: ни одного выз�
   та же дата и та же рекомендация). Скилл `aws-containers`:
   «AWS App Runner is sunset as of April 30, 2026 — no new customers,
   no new features. Existing customers should migrate to ECS Express Mode.»
-  Аккаунт курса никогда не имел сервиса App Runner — считать ли его
-  «existing customer» для создания нового сервиса, не проверялось
-  (проверка потребовала бы платной попытки создания; не делалась).
+  Аккаунт курса никогда не имел сервиса App Runner; вопрос, считается ли он
+  «existing customer» для создания нового сервиса, — вне объёма занятия
+  (проверка потребовала бы платной попытки создания).
 - **Бесплатного тира у App Runner нет.** Pricing API
   (`get-products --service-code AWSAppRunner`): vCPU $0.064/vCPU-hour
   (пример us-west-2; память — отдельной строкой). Помета плана

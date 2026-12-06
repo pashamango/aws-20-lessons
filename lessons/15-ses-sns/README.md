@@ -78,7 +78,7 @@
    + 0 + 0 = **$0.00016 по прайсу**. Бюджет `zero-spend-alarm`
    ($0.01): ActualSpend **$0.0**.
 6. **Скиллы: сервисных скиллов SES/SNS в каталоге нет.**
-   В каталоге скиллов OpenClaw на локальной машине — 28 записей, ни
+   Во втором каталоге скиллов — 28 записей, ни
    `amazon-ses`, ни `amazon-sns`; в каталоге скиллов агента — 10
    записей, их тоже нет. Есть только маршрутизатор
    `aws-messaging-and-streaming` (139 строк): таблица ведёт
@@ -111,7 +111,9 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 не показывается и не записывается). JSON для `send-email`
 (поля `Source`/`Destination`/`Message`) — в report-full.md §3.
 
-Файл-артефакт: [ses15-send.json](ses15-send.json) — JSON отправки тестового письма дословно из report-full.md §3, кроме ID аккаунта в тексте письма: там плейсхолдер `<YOUR_ACCOUNT_ID>` (раунд 8; в исходном прогоне — наш ID).
+Файл-артефакт: [ses15-send.json](ses15-send.json) — JSON отправки тестового письма дословно из report-full.md §3, кроме ID аккаунта в тексте письма: там плейсхолдер `<YOUR_ACCOUNT_ID>` (при редактуре; в исходном прогоне — наш ID).
+
+**Перед отправкой:** откройте `ses15-send.json` и замените `owner@example.com` (2 места — в `Destination.ToAddresses` и в `Source`) на свой верифицированный SES-адрес. Тот же адрес подставьте вместо `owner@example.com` в команды `verify-email-identity`, `get-identity-verification-attributes` и `subscribe` ниже.
 
 ```bash
 aws sesv2 get-account --profile hack-temple --region us-east-2
@@ -183,7 +185,7 @@ email-доставка — внутри бесплатных лимитов).
 
 - Исполнитель — прямой CLI, а не Codex (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 - Подтверждение SES-верификации: первая попытка клика
-  провалилась по моей ошибке — я вставил в ссылку
+  провалилась из-за ошибки: в ссылку было вставлено
   поддельное значение ключа, потому что вывод Gmail скрыл
   настоящую часть `X-Amz-Credential` как `<redacted>`
   (страница `ses/verifyfail/`). Повтор — по настоящей ссылке,
