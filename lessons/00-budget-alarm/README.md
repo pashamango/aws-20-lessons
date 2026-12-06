@@ -1,0 +1,161 @@
+# Занятие 00 — Бюджет-сторож: zero-spend-alarm до начала курса
+
+**Шаг 0, выполняется до занятия 01. Аккаунт:** 719388800987,
+CLI-профиль `hack-temple`. **Цена: $0.00** (сам бюджет бесплатен;
+он только следит за тратами, а не тратит).
+
+## Что это
+
+Бюджет-сторож `zero-spend-alarm` — бюджет AWS Budgets на $0.01 в месяц
+с уведомлениями при фактических тратах 100% лимита и при прогнозе
+100% лимита. Это страховка курса: любой выход за $0.01 в месяц
+приходит письмом на адрес владельца аккаунта, пока суммы ещё
+копеечные. Без него занятия 01–03 шли бы без сторожа: аларм нужен
+до занятия 01, а не после.
+
+## Зачем до начала курса
+
+В первом проходе курса бюджет уже существовал до занятия 01
+(проверено в занятии 04: `describe-budget` до начала занятия
+вернул лимит $0.01 и ActualSpend $0.0). Круговая зависимость
+видна из текстов занятий: занятия 01–03 ссылаются на бюджет,
+который «ставится в занятии 04», а занятие 04 его только
+проверяет. Правильный порядок — этот шаг 0: бюджет создаётся
+здесь, а в занятии 04 только проверяется его состояние.
+
+## Параметры (сверены живым чтением 06.12.2026)
+
+Процедура ниже восстановлена по записанным параметрам
+существующего бюджета. Живая сверка в этом проходе проведена:
+`aws sts get-caller-identity --profile hack-temple` (root,
+аккаунт 719388800987) и `aws budgets describe-budget --account-id
+719388800987 --budget-name zero-spend-alarm --profile hack-temple`
+выполнены 06.12.2026 ~11:08 PT с живой сессии; уведомления —
+по записи отчёта занятия 04 от 05.12.2026
+(`describe-notifications-for-budget`).
+
+| Параметр | Значение |
+|---|---|
+| Имя бюджета (`BudgetName`) | `zero-spend-alarm` |
+| Тип (`BudgetType`) | `COST` |
+| Период (`TimeUnit`) | `MONTHLY` |
+| Лимит (`BudgetLimit`) | `0.01 USD` |
+| Период действия (`TimePeriod`) | начало `2026-11-30T16:00:00-08:00`, конец `2087-06-14T17:00:00-07:00` |
+| Типы затрат (`CostTypes`) | `IncludeTax`, `IncludeSubscription`, `IncludeRefund`, `IncludeCredit`, `IncludeUpfront`, `IncludeRecurring`, `IncludeOtherSubscription`, `IncludeSupport`, `IncludeDiscount` — `true`; `UseBlended`, `UseAmortized` — `false` |
+| Уведомление 1 | `ACTUAL`, порог `100.0` (% лимита), состояние `OK` |
+| Уведомление 2 | `FORECASTED`, порог `100.0` (% лимита), состояние `OK` |
+| Подписчик уведомлений | адрес электронной почты владельца аккаунта |
+| Регион вызова | `us-east-1` — бюджеты живут там, а не в `us-east-2` |
+| Фактические траты на момент сверки | `ActualSpend 0.0 USD`, состояние `HEALTHY` |
+
+## Процедура создания
+
+**В этом проходе команда не исполнялась: бюджет с именем
+`zero-spend-alarm` уже существует, создание было бы повторным.
+Процедура восстановлена по записанным параметрам существующего
+бюджета — выполняйте её только если бюджета с таким именем
+в вашем аккаунте нет (проверьте сначала командой проверки ниже).**
+
+1. Сохраните параметры бюджета в файл `zero-spend-alarm.json`
+   (значения — дословно из таблицы выше):
+
+```json
+{
+  "BudgetName": "zero-spend-alarm",
+  "BudgetLimit": { "Amount": "0.01", "Unit": "USD" },
+  "CostTypes": {
+    "IncludeTax": true,
+    "IncludeSubscription": true,
+    "UseBlended": false,
+    "IncludeRefund": true,
+    "IncludeCredit": true,
+    "IncludeUpfront": true,
+    "IncludeRecurring": true,
+    "IncludeOtherSubscription": true,
+    "IncludeSupport": true,
+    "IncludeDiscount": true,
+    "UseAmortized": false
+  },
+  "TimeUnit": "MONTHLY",
+  "TimePeriod": {
+    "Start": "2026-11-30T16:00:00-08:00",
+    "End": "2087-06-14T17:00:00-07:00"
+  },
+  "BudgetType": "COST"
+}
+```
+
+2. Создайте бюджет с двумя уведомлениями — ACTUAL 100% и
+   FORECASTED 100% — на адрес владельца аккаунта. Подставьте свой
+   адрес вместо `<email владельца аккаунта>`:
+
+```bash
+aws budgets create-budget --account-id 719388800987 \
+  --budget file://zero-spend-alarm.json \
+  --notifications-with-subscribers '[
+    {
+      "Notification": {
+        "NotificationType": "ACTUAL",
+        "ComparisonOperator": "GREATER_THAN",
+        "Threshold": 100.0,
+        "ThresholdType": "PERCENTAGE"
+      },
+      "Subscribers": [
+        { "SubscriptionType": "EMAIL", "Address": "<email владельца аккаунта>" }
+      ]
+    },
+    {
+      "Notification": {
+        "NotificationType": "FORECASTED",
+        "ComparisonOperator": "GREATER_THAN",
+        "Threshold": 100.0,
+        "ThresholdType": "PERCENTAGE"
+      },
+      "Subscribers": [
+        { "SubscriptionType": "EMAIL", "Address": "<email владельца аккаунта>" }
+      ]
+    }
+  ]' \
+  --region us-east-1 --profile hack-temple
+```
+
+Пометы честно:
+
+- `ComparisonOperator` (`GREATER_THAN`) и `ThresholdType`
+  (`PERCENTAGE`) в записях отчёта занятия 04 отдельно не
+  зафиксированы — это стандартная форма порога «100% лимита»
+  для API Budgets; зафиксированы тип уведомления (`ACTUAL` /
+  `FORECASTED`) и порог (`100.0`).
+- Конкретный адрес подписчика в записях репозитория не раскрыт:
+  в отчёте занятия 04 подписка Cost Anomaly Detection показана
+  с адресом `contact@example.com` — это значение из записи,
+  подставлять его в команду бюджета нельзя без проверки.
+  Подписчик уведомлений бюджета — адрес владельца аккаунта.
+- Регион `us-east-1` обязателен: вызовы Budgets вне `us-east-1`
+  падают (см. скилл `aws-billing-and-cost-management.md`).
+  Сами занятия курса идут в `us-east-2`.
+- `TimePeriod` приведён как в существующем бюджете. При создании
+  с нуля начало периода — первое число текущего месяца.
+
+3. Проверьте создание (только чтение, новых ресурсов не создаёт):
+
+```bash
+aws budgets describe-budget --account-id 719388800987 \
+  --budget-name zero-spend-alarm --region us-east-1 --profile hack-temple
+
+aws budgets describe-notifications-for-budget \
+  --account-id 719388800987 --budget-name zero-spend-alarm \
+  --region us-east-1 --profile hack-temple
+```
+
+Ожидаемо: `BudgetLimit.Amount` — `0.01`, `BudgetType` — `COST`,
+`TimeUnit` — `MONTHLY`, `HealthStatus.Status` — `HEALTHY`,
+два уведомления `ACTUAL 100.0` и `FORECASTED 100.0` в состоянии `OK`.
+
+## Что дальше
+
+После этого шага переходите к занятию 01. В занятии 04 бюджет
+только проверяется (`describe-budget` / `describe-notifications-for-budget`),
+а не создаётся. Дополнительно AWS сама включает на аккаунте
+Cost Anomaly Detection — вторую бесплатную страховку поверх
+бюджета $0.01 (проверяется в занятии 04).

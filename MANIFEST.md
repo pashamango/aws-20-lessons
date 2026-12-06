@@ -1,14 +1,12 @@
-# amazon.git — MANIFEST (без PII)
+# MANIFEST — опись репозитория
 
-Репозиторий-процессор, а не хранилище. PII здесь нет и не будет.
+Опись файлов репозитория: что где лежит, источники, счётчики и хэши
+(sha256). Секретов, ключей, телефонов, адресов и номеров карт в файлах
+репозитория нет.
 
-## Инвентарь аккаунта (без персональных данных)
+## Аккаунт курса
 
-Полный инвентарь аккаунта (адреса, платёжные средства, заказы, списки,
-подписки) хранится во внутреннем хранилище офиса и в репозиторий
-не публикуется.
-
-AWS-аккаунт курса: Hack Temple, ID 719388800987, регион us-east-2,
+AWS-аккаунт, на котором пройден курс: ID 719388800987, регион us-east-2,
 профиль CLI `hack-temple`; Agent Toolkit установлен 05.12.2026
 (AWS CLI 2.43.3, MCP `aws-mcp`, 28 скиллов); бюджет-аларм
 `zero-spend-alarm`: лимит $0.01/мес, траты $0.00 на 05.12.2026.
@@ -17,7 +15,7 @@ AWS-аккаунт курса: Hack Temple, ID 719388800987, регион us-eas
 
 ### Источники
 
-- 28 скиллов Agent Toolkit (локальная копия, `~/.agents/skills/`): 4981 строка SKILL.md
+- 28 скиллов Agent Toolkit (копия в `skills/` этого репозитория): 4981 строка SKILL.md
   + 744 файла references/assets/scripts — всего 772 файла, забраны 06.12.2026.
 - Доки Agent Toolkit (aws/agent-toolkit-for-aws, main), скачаны 06.12.2026:
   - setup.md (247 строк), setup-troubleshooting.md (107 строк), rules/aws-agent-rules.md (71 строка).
@@ -40,76 +38,85 @@ AWS-аккаунт курса: Hack Temple, ID 719388800987, регион us-eas
 
 | Файл | Байт | sha256 |
 |---|---|---|
-| `README.md` | 11777 | `b3e148cbeacf352e67c5ebf887f3a2177684c0f274ffe02830e2768c0106f82f` |
-| `aws-study-plan-20-lessons.md` | 18094 | `edd273a188a453e859abd833537bde41c66bcf87177ea0436f38806ddc81f1c8` |
+| `README.md` | 14653 | `0e31c050dee2eacf58aa648f77a3fc563b4fe4ac7eda72c37e8a12cf75e30e7f` |
+| `aws-study-plan-20-lessons.md` | 18106 | `edc4578ccd5e589b624d9abff83faedc2634388b1d30694f1cb700711d24e259` |
 | `docs/aws-agent-rules.md` | 4107 | `f7246069033679ebb1e04a17e83571cccb35d2a511891b452b523966973bc286` |
 | `docs/setup-troubleshooting.md` | 9248 | `4ba5ca83a857b7b23238c9bcde0ae894cbc4b547943a40b445b51bb6c50c6401` |
 | `docs/setup.md` | 14346 | `fc4d0ad783c7ccc6951651e0ce9e9f571a75c368b6b5e8087512487423cbbad7` |
 | `graph/INDEX.md` | 20252 | `543102bb5094d3d543f6dfda45190c3ee2ac9eb4bb34a3ef2b547f572edec42f` |
 | `graph/knowledge-graph.json` | 425422 | `474c05b8d1ef39b7916c1de3e6cfd6da949983e6c8212679a240167b37a2d1c1` |
-| `lessons/01-iam/README.md` | 21956 | `b0a4b7aa7d90c9d31a2052ee02f021640f179f35d11328a2b69216d8cc72480c` |
-| `lessons/01-iam/report-full.md` | 19676 | `aec23aa4a930a6fe8c207cc564f7d7fc929c4280334827941a56fe4fde0b3882` |
-| `lessons/02-s3/README.md` | 10111 | `1be9b8c4f64dc5553da339b8a68a0451203597243158f1f4eea889867f646944` |
-| `lessons/02-s3/report-full.md` | 7741 | `4cdc855200d670551db80ed86eeb84dba4bc82f491714307c6b043dae339f7ed` |
-| `lessons/03-ec2/README.md` | 6972 | `f37b4d809224fb7b73b629dbb8803ea59665641c3fa7aeb1f7d786c1b8abc2c4` |
-| `lessons/03-ec2/report-full.md` | 4887 | `d083a07257400722e796f41ddd5ccf63cd88de90d835868adf2aeaf4cb220f1f` |
-| `lessons/04-cloudwatch/README.md` | 10206 | `89eea0bcb283d16382e90c3f8eb05828b409d8abb884560ac1a9a9ced4598a3c` |
-| `lessons/04-cloudwatch/report-full.md` | 8657 | `40f3a28bbba461daf9a1e2769ac03d37b7ba9b1a4cd6232f396b106217131b30` |
-| `lessons/05-cli-toolkit/README.md` | 18544 | `40d9a4d976007fdaa53706dfa060130f49efa751422a9975a85067f641e27ab5` |
-| `lessons/05-cli-toolkit/report-full.md` | 11377 | `ae92cf2cb4eb179853a03c1e9c08efc5f73736d44929ef9508dd7ad3349735ce` |
-| `lessons/06-lambda/README.md` | 18547 | `35b4b9279dbb2cfce609c3a9b6f74f8940fad43fb1dda1c915fc6976e8c74b2c` |
+| `lessons/00-budget-alarm/README.md` | 8601 | `303494229603fc042984fb2c1d5be8dd771e0900325db17a2e617dfa606f4d82` |
+| `lessons/01-iam/README.md` | 25541 | `73f7ed457f09d2669d9531decaa72f79b9bbbd118f88f49c9acc71ed81aff61a` |
+| `lessons/01-iam/policy.json` | 374 | `c5d0e7985702cd6909ad3ba88093284d69a1491d6a3e648decaa9afb55a04e19` |
+| `lessons/01-iam/report-full.md` | 19590 | `270b13908017edb78723ee83b782c8201a85513ca98926632fda1185668275b9` |
+| `lessons/01-iam/trust.json` | 219 | `9127f51a8372d15c133961d889b99500aa12427baba9f1cb8838290cdfd77986` |
+| `lessons/02-s3/README.md` | 11329 | `eaf4c0b3dbcc5ae37316a161f3fc7dc97f834d1665c8a7bab3f91fed41a9c314` |
+| `lessons/02-s3/index-v1.html` | 303 | `56f87155feb3df8122e5b1edf6c486d90b29e096a1f5bcff475ee01c7d76e790` |
+| `lessons/02-s3/index-v2.html` | 327 | `b2a9868a051187fabd098a02f6e2964f56062bf2c121f573fe31e16ca16c3653` |
+| `lessons/02-s3/lifecycle.json` | 377 | `d98d1309d8b4f82281723a0d25f7dba483c1cd8c6adbe57ec53f4ad59f2a95a9` |
+| `lessons/02-s3/report-full.md` | 7703 | `4d27fb705c7f5503c791e4b41e6b4c1f91cde7439fb918303fa872b37be2f8cf` |
+| `lessons/03-ec2/README.md` | 7197 | `d90004759f998a302c1ab792020f263473e3fd7f172d72a3d9e100fcbff8ff8e` |
+| `lessons/03-ec2/lesson3-userdata.sh` | 470 | `7a243aba907c5f629c1a71857f219fc73778f1a1ac3d93dd18cd7d06461b7880` |
+| `lessons/03-ec2/report-full.md` | 4874 | `159d753ee08bf602b3708573c9106e48055bc50ce79e6fc01b2607ca217e6d08` |
+| `lessons/04-cloudwatch/README.md` | 10182 | `fa70baf0d18111808642003b62b2e1f8b7178f0259fee00019dd59b33c80aedc` |
+| `lessons/04-cloudwatch/report-full.md` | 8644 | `ce7d7678d754a3dbfb507621a7545602c82a373058e0d8a5463eb61f4258bd29` |
+| `lessons/05-cli-toolkit/README.md` | 18582 | `7ee39abb7fcc065a3ae6c9b8daddd7e6f251e77897b95da48b931ad7b95d15ff` |
+| `lessons/05-cli-toolkit/report-full.md` | 11003 | `6be7b5e22b97dade02f9850d5966098d964e167ad80bcf0ba768f59aa3f429da` |
+| `lessons/06-lambda/README.md` | 18603 | `e54dee0db3d3e38610a4d495a87aa3958b97aa55e558bc2cf3bc5291647494c0` |
 | `lessons/06-lambda/lambda_function.py` | 992 | `802c6438f1d308f29a71178ad0f103fa657c77a98b05109ccffa1a08299adb07` |
-| `lessons/06-lambda/report-full.md` | 16830 | `fbeb1659190c31e2a8a58aa495de008c1065c18383b4e4a03ca679392c963a11` |
-| `lessons/07-api-gateway/README.md` | 10268 | `13b8d5f2b66c55f3920fde608c2d1cacc45902853f9b679fd2b038235d07c319` |
+| `lessons/06-lambda/report-full.md` | 16817 | `b21cfcb64d82d5320064ccb9f25873e7e8cc4f90e929464da0ebd531664470b0` |
+| `lessons/07-api-gateway/README.md` | 11033 | `1c67a5a5e747d2ca44e9b2361b38eb87ad82b9f8fdcced527e64e3943abd2092` |
 | `lessons/07-api-gateway/lambda_function.py` | 222 | `fee86595e0bd6fa2daeef5b7c96f498e21d86e3e79c12281f05b7cb00372d356` |
-| `lessons/07-api-gateway/report-full.md` | 14052 | `0bcede66c365e2242b7a6078dbffff7be4132bb9066fdf8c72d89f758d4bffb5` |
-| `lessons/08-dynamodb/README.md` | 12980 | `a6a6a9806673b4bdf408a3ee568b5be20136ce103a3b0da3f16956fb3c4043c3` |
+| `lessons/07-api-gateway/report-full.md` | 13939 | `1fb8176a8f3e01093b305a60b05edd49aae3510b512605a19bdc78536eb0632f` |
+| `lessons/08-dynamodb/README.md` | 12966 | `4ff3a04e2b718c5394f1c487b30c5506ef11619dc2f4215a83b8938e8accfcea` |
 | `lessons/08-dynamodb/lambda_function.py` | 3152 | `7b2c8949dc7393dcb5593ddd495777743212f9bd16858c06ff510e15c5be9c34` |
-| `lessons/08-dynamodb/report-full.md` | 24901 | `63f901576d74b553c1ee44c736645175d72e299676af10555ca201c3a7cd9564` |
-| `lessons/09-sqs-eventbridge/README.md` | 15976 | `385bc65db699d2e672bbfadfa0f615dde871bc1d2c704c40626398aa93e678f0` |
+| `lessons/08-dynamodb/report-full.md` | 24783 | `466f43880500f3128b27c90e50b6d7f32fac23e29afa8372e33970a2969caf4d` |
+| `lessons/09-sqs-eventbridge/README.md` | 15979 | `018689f8d535eeaf38c1502a55b64dcfd883a5466830bc3f709d973779ef4fdd` |
 | `lessons/09-sqs-eventbridge/lambda_function.py` | 957 | `efe30dcf71c16dfca995f5ecb8769a2c1255d7f2805ed5657fa3d02272e46e49` |
-| `lessons/09-sqs-eventbridge/report-full.md` | 18921 | `85734467677c816f753d2328cf8448d935b6fceec65e7c76942630f4cdff9070` |
-| `lessons/10-step-functions/README.md` | 14945 | `a3979103520f5e9c9570a66db92edfe9ece7e4497095dc6eec984f15ec8326f7` |
+| `lessons/09-sqs-eventbridge/report-full.md` | 18908 | `648d0b0527c7b2177657751dbf3d841c22fa37a41995e2e266366b063c861acb` |
+| `lessons/10-step-functions/README.md` | 14948 | `17c882839068be6a41a27240fd60f8533f832ed8fb6f5d481e662cb15f6450be` |
 | `lessons/10-step-functions/lesson10-respond.py` | 1186 | `9da5a18b943f1fb88939645f731ad033723838f3462baa5ba5a0ab22260457b6` |
 | `lessons/10-step-functions/lesson10-score.py` | 871 | `1bcd2e556a16a252f5f1f6348d7e522f77da50c7c897d9a0ee75815f1ba103b1` |
 | `lessons/10-step-functions/lesson10-triage.py` | 951 | `2e120b4fee0437d6c841b70389cd8d7e3acec4beca7b31c6acab90cc9852bc69` |
-| `lessons/10-step-functions/report-full.md` | 27415 | `21e305e5fa68f4d8c0e73a3e30d2daa01889b9083dea1f2c50b4a77a51c8670e` |
+| `lessons/10-step-functions/report-full.md` | 27402 | `9e59f156376728fd71f53228b1e8b0ff7a054b81a30d2908119872629c836c35` |
 | `lessons/10-step-functions/state-machine.json` | 2635 | `a6a8f6ac5b1a62fcacdc73c759a2af21c00b8f6b4e36ed7ea31337b7e73c4503` |
-| `lessons/11-athena-glue/README.md` | 12894 | `835377d16eba15d16bba8ad232f74e2373dd319740eb56243010b8eb60b3ffc8` |
+| `lessons/11-athena-glue/README.md` | 15705 | `6b2d81dc06c09b49d3ac280412612faa1531f23a5da2ac13776a6ed63e42d3fa` |
 | `lessons/11-athena-glue/lesson-calls.csv` | 517 | `82b043e679820c167efb9fda61b21e900c190b3b616d6bb60d405798e83a33aa` |
-| `lessons/11-athena-glue/report-full.md` | 17107 | `719b1d6ff9b836514c5585871cfe6ea5a85de811370e793f6123d3a1cfa41468` |
-| `lessons/12-bedrock/README.md` | 10404 | `ae96956aa07169575efe39a0789aec36cc4f1509bc8cc28aa865e7baab7ff5f2` |
-| `lessons/12-bedrock/report-full.md` | 20634 | `8f4a213c39b8f287ba34b398f7539f9d7249c60790124e7d5a665017116dc692` |
-| `lessons/13-polly-transcribe/README.md` | 10444 | `257c9d32a6a7a64f476653e53bb81331ba5667918cb64e51fbbb01d61b0fff21` |
-| `lessons/13-polly-transcribe/report-full.md` | 19558 | `088997925836482005476bc590511e9a882cc17ca64f7695547dda658e1a8028` |
-| `lessons/14-rekognition-textract/README.md` | 12669 | `38c5a0ebaedb0c134273c9fba35cfee1813c3b3e164adba509f098c03faaf3bc` |
+| `lessons/11-athena-glue/report-full.md` | 17540 | `61813e16698e219edbbe2f9810e96ab025c414005ff9f68a1d471bb5a8afa62f` |
+| `lessons/12-bedrock/README.md` | 10470 | `42853eecb5af52634af42fd3e9100901c9e8632a48ccc6e82609d1ccb909e7ea` |
+| `lessons/12-bedrock/report-full.md` | 20653 | `7394764a56ab7798b03d9b489b4f0ff52f8c92b3223939357a34d8d11db9d1ff` |
+| `lessons/13-polly-transcribe/README.md` | 10421 | `520b2b35051d50d9f8c77a0196e7eb9eed3082df48d8a9028297c9c323545894` |
+| `lessons/13-polly-transcribe/report-full.md` | 19537 | `885aed42257e3ca5d2a07360d6d2c1a0d396ee2afadcd978c7714fabad4f52a5` |
+| `lessons/14-rekognition-textract/README.md` | 12638 | `974a57199502d5e50c11b5fd7d01b484fc52d770fd1f11cf1da161e1381b3111` |
 | `lessons/14-rekognition-textract/document.png` | 33309 | `c3a390ac6298468dcce43f3df97f218d5385bae7c7b9cb9bc330f55add83a4fb` |
 | `lessons/14-rekognition-textract/gen_images.py` | 1114 | `b34bc292a2d0655d28797540663f7d52cfe688f87a9c39d9fce566ab96f14d9c` |
 | `lessons/14-rekognition-textract/rekognition-labels.json` | 3950 | `0b8bedd52af5254aa20d4e9de24697ac86efb9ee827a35ab287e5a6d473f710d` |
-| `lessons/14-rekognition-textract/report-full.md` | 24207 | `ae135f77ae167aad90b53971b6f43acf38b8b44bd7b77007d771d9c1e86bd1c0` |
+| `lessons/14-rekognition-textract/report-full.md` | 24268 | `614828c23978d1c52873296fc5740c10d547004a9c4c4fd5b5dbab398f5d3e66` |
 | `lessons/14-rekognition-textract/shapes.png` | 4373 | `cb282ca10843168a6f888550d329bde49e5b6feecc5d04ecb589d79f0e877a98` |
 | `lessons/14-rekognition-textract/textract-raw.json` | 29579 | `2bb0aaa7f6dd878bb58b75a5ded4cd692a53269d7e6d7397ff3c365eb755de70` |
-| `lessons/15-ses-sns/README.md` | 14358 | `8333f66424fa6f6618b118de8fdd1ab626b96f44d4c5fb71d306944aa9666f43` |
-| `lessons/15-ses-sns/report-full.md` | 25653 | `9408720e9c9441635f978851d1c19ecb6ea575be73c046987321cee18a94a64d` |
-| `lessons/16-cloudfront/README.md` | 12021 | `cd282be02c8c444ea46986dfb7e7ad288e5895a988440379f0111baba524753b` |
-| `lessons/16-cloudfront/report-full.md` | 19345 | `d02d420f2ace888b7cf38baa85177af270ffa54dac14ead7414e1e9799839b50` |
-| `lessons/17-cognito/README.md` | 12074 | `b7a40cd13e292a252429f58c67f80d53ea9f210c1d640fb471bcdfe54453a775` |
-| `lessons/17-cognito/report-full.md` | 14358 | `6da60a8ea5856f5cafdb58d45c72fa6738edf9bb845a4a3d35a3adfe294fd9a3` |
-| `lessons/18-cdk-cloudformation/README.md` | 9283 | `e5c2b1fd3d4b79b22173595c4eedd60003e382a04af86f6d8adffa72802744c1` |
+| `lessons/15-ses-sns/README.md` | 14281 | `91c9f45006fff1dfd2657dc045a407dc0352946a6c2604be8437f31043c3a69e` |
+| `lessons/15-ses-sns/report-full.md` | 24627 | `6526d1387d99cd473b1e52de6f510b241be36a70e8e4882cddff3e364638d673` |
+| `lessons/16-cloudfront/README.md` | 12416 | `46fb78511fc367d4571e18b5a15e24ecddcfc90ab08af6da1b038af4ff4044bf` |
+| `lessons/16-cloudfront/cf-dist.json` | 2558 | `7f88dfe4719c22a54d677f9628f9e3bcf83294538fb1eb220347a047d705f1ed` |
+| `lessons/16-cloudfront/report-full.md` | 19334 | `67b8f94e7f8e95daacb0afd10e5c698feafedf8fcf8407f4bee31f11d8cc7e89` |
+| `lessons/17-cognito/README.md` | 13076 | `1c7740c3cc82131b996ee1ac50c8f4ade84af53038eb0d1d1926f50dd412edeb` |
+| `lessons/17-cognito/report-full.md` | 14300 | `d73131e8b7734c6506501cf01dce2865d46cdbfb29d8d5c86f97dff1c463cd31` |
+| `lessons/18-cdk-cloudformation/README.md` | 9319 | `98b05492e4c467bb58db4059e1522f3cdaaf9e6f7b5395f71ba9c9aae27ffdb9` |
 | `lessons/18-cdk-cloudformation/cdk-app/Lesson18CdkStack.template.json` | 20707 | `c65101f6bc6dda1be345b6e20e008314f419a2a7a751896649b1930397f1e285` |
 | `lessons/18-cdk-cloudformation/cdk-app/bin/lesson18-cdk.ts` | 286 | `1a73aa9d712ef1373278fbda63884168c3571cdaa486ce34f172e780f267e26f` |
 | `lessons/18-cdk-cloudformation/cdk-app/cdk.json` | 6198 | `77d5a3b37431bdb32a40bbf674a509d4c5d8858b89325a0ef311ad794c53274c` |
 | `lessons/18-cdk-cloudformation/cdk-app/lib/lambda/index.py` | 1568 | `d507e8a067315ced662d3b4f27358620761d6b2d55487a04b2da9c9b645d8f4b` |
 | `lessons/18-cdk-cloudformation/cdk-app/lib/lesson18-cdk-stack.ts` | 2344 | `e7468ddf0b7c533e53f900f517d626ad3cd6e37f45d053e8bd9d780fb0fc7b28` |
 | `lessons/18-cdk-cloudformation/cdk-app/package.json` | 471 | `e1ba8e64dade7b9451895760734355c22566d9494e4483f2b10cf7fc1c5312d1` |
-| `lessons/18-cdk-cloudformation/report-full.md` | 17845 | `6f3844f60f5041bc975bcf9d0790dbc30c0d5e4649f3b0dabd1d13d0b6cfa2e5` |
+| `lessons/18-cdk-cloudformation/report-full.md` | 17807 | `d3b536e05574fb72616c4e367c4b94cf650dbbc5bdc00ed0ad8d0d91a684beef` |
 | `lessons/18-cdk-cloudformation/template.yaml` | 17677 | `4312a920f213d80e6c682085467da3ec030841dadc0329d39026f28a4c498a4a` |
-| `lessons/19-amplify-apprunner/README.md` | 9482 | `51d3e4d2fd2a87b13e349145f252f5f52bc75089dd0c4d82494719c6c2db28d5` |
-| `lessons/19-amplify-apprunner/report-full.md` | 18605 | `2e04334ffb164eacad146716a7a5593d66b11b96a5e850cabd802129a0dde3e6` |
-| `lessons/20-capstone/README.md` | 9950 | `49546b0d886abb33d08e8cdab550c98a8ed957e3b2610cabb98e7f9a9be7808d` |
-| `lessons/20-capstone/report-full.md` | 12025 | `63add44b764a7d4ee1b427e08fa6174929b73a2db3d466198304ee2ec74be910` |
+| `lessons/19-amplify-apprunner/README.md` | 11106 | `4788970632889c76428680deaadd78bd9093c0f8947a02d099c2cc11a2bd9a1d` |
+| `lessons/19-amplify-apprunner/report-full.md` | 18585 | `060545487df0cbc2ef2b209851fcc5ddc043a10e293186510de9de624563508f` |
+| `lessons/20-capstone/README.md` | 12362 | `8b3c6ae73b70b705feec52b50a18bc695561635ef929552ebf08c799fd929f52` |
+| `lessons/20-capstone/report-full.md` | 12178 | `f3673b6bcec4ec72aa9f0ac49c1cc716ceda1fba8645db09baca9014fb41f5bb` |
 | `lessons/20-capstone/template.yaml` | 9606 | `f9bb185a4c5b9c3a889f2eb7ea7d00bed754b9262f9f5cb842c71d4c704c468c` |
-| `lessons/INDEX.md` | 38814 | `c9cc426e1a264d763a555a1100614f4e7ed2777655af602d54effb8289ab5298` |
+| `lessons/INDEX.md` | 39658 | `5bfd89220d386e193277bdbd898fccad9b5193e4927652ead61c260cee58720a` |
+| `skills/README.md` | 1018 | `55e57ff6c45e479601a46634c8cca29384445f51c3d085ebe6e6ce5d8b15126c` |
 | `skills/amazon-bedrock.md` | 47963 | `2ee266f52998c378e5ee08c6dd09772512c7ecfbf5d02cc52837a12db5851a95` |
 | `skills/aws-ai-ml.md` | 106009 | `4ef6d3b201f1c33ca5cdcd911b8ecc410d05e13544f09e28b69f55e6987364b5` |
 | `skills/aws-amplify.md` | 43107 | `6c04a4053e5abba345be0859e4f03c302e079e1d75c3d42603b0599355597b6e` |
@@ -121,7 +128,7 @@ AWS-аккаунт курса: Hack Temple, ID 719388800987, регион us-eas
 | `skills/aws-cloudformation.md` | 33508 | `22df6da22f428531c01c99df32fb04ddf7cb2bd1129860462a784316eb362dae` |
 | `skills/aws-compute.md` | 15296 | `235fbfd7c3007e95788cceea007a33d885dd4588d4ee998ce97992583b22f1b5` |
 | `skills/aws-containers.md` | 19931 | `ec3b9fcb1c223d71f4c804afdd9a0e40c22d35b8eec64ec8b092265af518ebf3` |
-| `skills/aws-database.md` | 30343 | `b2fb6c6c6fffcf8ba35bb11b0a5b48d1fae8783f381e2d427732726023b8f41f` |
+| `skills/aws-database.md` | 30273 | `2f18c373e23687ab47a6250934de3ed553059a704fa6a7ee42f17850e22a0bad` |
 | `skills/aws-deployment.md` | 17408 | `e9f2302e7c4b6993512c881be6b575bab4bd66868455a2f1a480968c99c95956` |
 | `skills/aws-iam.md` | 19160 | `98fa45abc85dbdd9c06d0904ef76e074f363392772225ed6dcd0cc2a1e1d5f49` |
 | `skills/aws-investigation.md` | 46314 | `c24c2c1b4aa73c131fb4aff425a8b3b492ac741eab95d2be6532ed131e90cdd1` |
@@ -144,12 +151,5 @@ AWS-аккаунт курса: Hack Temple, ID 719388800987, регион us-eas
 - `graph/knowledge-graph.json` парсится, нет дублей id, нет висячих рёбер, нет пустых summary.
 - Каждый скилл содержится ровно в одном домене (28/28).
 - 2–3 страницы скиллов сверены с исходниками выборочно.
-- PII-скан: секретов, ключей, телефонов, адресов, номеров карт в файлах репо нет.
-
-## Следующий шаг процессора
-
-1. Официальный экспорт истории Amazon (Privacy Central / Request Your Data)
-   — файл во внутреннем хранилище, парсер в репозитории курса.
-2. Сроки карт, Login & security, подписки, Subscribe & Save, Digital Orders.
-3. Занятия по плану изучения AWS (20 занятий) — исполнение hello-world агентами.
+- Скан на секреты и персональные данные: секретов, ключей, телефонов, адресов, номеров карт в файлах репо нет.
 
