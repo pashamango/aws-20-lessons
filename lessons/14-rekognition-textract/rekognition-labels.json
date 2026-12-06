@@ -1,0 +1,160 @@
+{
+    "Labels": [
+        {
+            "Name": "Triangle",
+            "Confidence": 99.57418823242188,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Patterns and Shapes"
+                }
+            ]
+        },
+        {
+            "Name": "Logo",
+            "Confidence": 57.724796295166016,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Symbols and Flags"
+                }
+            ]
+        },
+        {
+            "Name": "Alcohol",
+            "Confidence": 54.493553161621094,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Beverage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Food and Beverage"
+                }
+            ]
+        },
+        {
+            "Name": "Beverage",
+            "Confidence": 54.493553161621094,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Drink"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Food and Beverage"
+                }
+            ]
+        },
+        {
+            "Name": "Cocktail",
+            "Confidence": 54.493553161621094,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Alcohol"
+                },
+                {
+                    "Name": "Beverage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Food and Beverage"
+                }
+            ]
+        },
+        {
+            "Name": "Symbol",
+            "Confidence": 54.16604995727539,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Symbols and Flags"
+                }
+            ]
+        },
+        {
+            "Name": "Light",
+            "Confidence": 53.22320556640625,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Colors and Visual Composition"
+                }
+            ]
+        },
+        {
+            "Name": "Traffic Light",
+            "Confidence": 53.22320556640625,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Light"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Flag",
+            "Confidence": 52.30580520629883,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Symbols and Flags"
+                }
+            ]
+        },
+        {
+            "Name": "File",
+            "Confidence": 52.201290130615234,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Text and Documents"
+                }
+            ]
+        },
+        {
+            "Name": "Sign",
+            "Confidence": 51.98512268066406,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Symbol"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Symbols and Flags"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}
