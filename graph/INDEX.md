@@ -1,0 +1,264 @@
+# Ёлка знаний AWS — индекс графа
+
+Корень — AWS, дальше домены, скиллы, примеры и hello-world. 
+Полный граф — `graph/knowledge-graph.json`. Страницы скиллов — `skills/<имя>.md`.
+
+## Дерево
+
+- **AWS — ресурсы для разработчиков**
+  - **ИИ и машинное обучение** (`domain:ai-ml`, скиллов: 3)
+    - [amazon-bedrock](skills/amazon-bedrock.md) — примеров: 9, hello-world: 1, доков: 10
+      - пример: ThrottlingException на Bedrock
+      - пример: RAG для PDF-документов
+      - пример: Агент, проверяющий статус заказа
+      - пример: Вызов Claude на Bedrock
+      - пример: Развёртывание агента в production
+      - пример: Prompt caching для приложения на Claude
+      - пример: ThrottlingException при малом числе запросов
+      - пример: Учёт затрат Bedrock по командам
+      - пример: Апгрейд с Claude 4.5 на 4.6
+      - hello-world: Минимальный вызов Claude через Converse API
+    - [AWS AI/ML Model Customization (aws-ai-ml)](skills/aws-ai-ml.md) — примеров: 8, hello-world: 0, доков: 296
+      - пример: Dataset Quality Spec Examples — Answer Correctness (примеры 1–8)
+      - пример: Dataset Quality Spec Examples — Keep/Drop (примеры 9–16)
+      - пример: Dataset Quality Spec Examples — Measurements and Inventory (примеры 17–20)
+      - пример: Sample Labeling Spec — Customer Support Intent Classification
+      - пример: SDG Sample Spec — Restaurant Reviews
+      - пример: SDG Sample Spec — Review Classification
+      - пример: SDG Sample Spec — Tabular Augmentation
+      - пример: Human-in-the-Loop — Setup Example
+    - [ocr-document-processing-skill](skills/ocr-document-processing-skill.md) — примеров: 12, hello-world: 1, доков: 5
+      - пример: NDA → текст в порядке чтения
+      - пример: Рукописный PNG → сырой текст, флаг низкой уверенности
+      - пример: Счёт → таблицы и пары key-value форм
+      - пример: Каждая таблица → Markdown
+      - пример: Чек → vendor, дата, итог, line items
+      - пример: Водительские права → поля и уверенность
+      - пример: Вопрос документу (QUERIES) — счёт за коммуналку
+      - пример: Вопрос документу (QUERIES) — кредитное дело
+      - пример: 40-страничный пакет → линеаризованный
+      - пример: Batch по N ключам → per-file сводка успеха
+      - пример: Маршрутизация по уверенности (production-паттерн)
+      - пример: Многостраничный PDF → async, линеаризация по страницам
+      - hello-world: Минимальный sync-вызов: одностраничное изображение → сырой текст
+  - **Приложения и монетизация** (`domain:app`, скиллов: 2)
+    - [AWS Amplify Gen 3 and Gen 2](skills/aws-amplify.md) — примеров: 3, hello-world: 1, доков: 0
+      - пример: Страница со входом — полный рецепт
+      - пример: Постепенный rollout (canary/linear)
+      - пример: PR-деплои для GitHub/GitLab
+      - hello-world: Первый деплой приложения на Amplify Gen 3
+    - [AWS App Monetization](skills/aws-app-monetization.md) — примеров: 3, hello-world: 0, доков: 1
+      - пример: Полный цикл монетизации нового приложения
+      - пример: Правка существующего приложения — изменение цены
+      - пример: Sandbox mode — тест без списаний
+  - **Архитектура (Well-Architected)** (`domain:architecture`, скиллов: 1)
+    - [Well-Architected Review](skills/aws-well-architected-review.md) — примеров: 3, hello-world: 0, доков: 2
+      - пример: Полное ревью workload (шаги 1–8)
+      - пример: Быстрое ревью (quick mode)
+      - пример: Guardrails из находок ревью
+  - **Биллинг и управление затратами** (`domain:billing`, скиллов: 1)
+    - [Billing and Cost Management](skills/aws-billing-and-cost-management.md) — примеров: 4, hello-world: 0, доков: 4
+      - пример: Анализ затрат по сервисам (Cost Explorer)
+      - пример: Аудит затрат — 7 шагов
+      - пример: Right-sizing EC2 через Compute Optimizer
+      - пример: Бюджет команды с алертом на billing view
+  - **Вычисления** (`domain:compute`, скиллов: 3)
+    - [Amazon EC2 Compute](skills/aws-compute.md) — примеров: 4, hello-world: 0, доков: 1
+      - пример: Автомасштабируемый веб-флот
+      - пример: Раскатка нового AMI по флоту
+      - пример: Подключение к приватному инстансу без бастиона
+      - пример: Снижение стоимости EC2
+    - [AWS Containers](skills/aws-containers.md) — примеров: 5, hello-world: 0, доков: 2
+      - пример: ECR: репозиторий, аутентификация и push образа
+      - пример: ECS: task definitions, роли и сервисы
+      - пример: EKS Auto Mode: делегирование инфраструктуры AWS
+      - пример: Beanstalk Cluster Mode: жизненный цикл Beanstalk на EKS compute
+      - пример: ECS Action Logs: включение и чтение
+    - [aws-serverless](skills/aws-serverless.md) — примеров: 12, hello-world: 0, доков: 11
+      - пример: Web Function control-plane API + MicroVM session workers
+      - пример: S3 upload → EventBridge → Step Functions → Lambda/Fargate
+      - пример: Lambda + API Gateway
+      - пример: Lambda + DynamoDB
+      - пример: VPC Lambda без интернета
+      - пример: Диагностика таймаутящей Lambda
+      - пример: Regional REST API с custom domain
+      - пример: Durable Functions: saga как код
+      - пример: React frontend + Python FastAPI backend — отдельные решения
+      - пример: SQS consumer, который не должен перегружать базу
+      - пример: Function URL 403 при AuthType=NONE
+      - пример: CORS под proxy-интеграцией
+  - **Базы данных** (`domain:database`, скиллов: 1)
+    - [AWS Database](skills/aws-database.md) — примеров: 5, hello-world: 0, доков: 0
+      - пример: Select: новое приложение
+      - пример: Select: миграция
+      - пример: Select: рефактор
+      - пример: Handoff: операционный вопрос по названному сервису
+      - пример: Report-issue: возражение пользователя
+  - **Инструменты разработчика и деплой** (`domain:devtools`, скиллов: 5)
+    - [AWS CDK](skills/aws-cdk.md) — примеров: 6, hello-world: 0, доков: 3
+      - пример: Bootstrap окружения CDK
+      - пример: Новый TypeScript-проект CDK
+      - пример: Новый Python-проект CDK
+      - пример: Deploy по цепочке synth, diff, deploy
+      - пример: Комплаенс через cdk-nag
+      - пример: Импорт существующего ресурса в CDK
+    - [AWS CDK Blocks](skills/aws-cdk-blocks.md) — примеров: 6, hello-world: 1, доков: 2
+      - пример: Создание приложения из шаблона
+      - пример: Документация Block перед написанием кода
+      - пример: Добавление CDK Blocks в существующий проект
+      - пример: Встраивание Blocks в существующее CDK-приложение
+      - пример: Нативные клиенты Swift, Kotlin, Dart
+      - пример: Авторство собственного Block
+      - hello-world: Минимальное приложение CDK Blocks (bare, greet())
+    - [AWS CloudFormation](skills/aws-cloudformation.md) — примеров: 6, hello-world: 0, доков: 4
+      - пример: Авторство шаблона с secure defaults
+      - пример: Объяснение существующего шаблона
+      - пример: Валидация шаблона через cfn-lint
+      - пример: Проверки комплаенса через cfn-guard
+      - пример: Pre-deployment валидация сервиса CloudFormation
+      - пример: Диагностика упавшего стека
+    - [AWS Deploy (CI/CD)](skills/aws-deployment.md) — примеров: 5, hello-world: 0, доков: 2
+      - пример: Пайплайн GitHub — ECS blue/green
+      - пример: Lambda canary deployment
+      - пример: Cross-account деплой
+      - пример: CodeBuild с Docker
+      - пример: CodeArtifact как кэш зависимостей
+    - [Launch with AWS](skills/launch-with-aws.md) — примеров: 6, hello-world: 0, доков: 1
+      - пример: Аутентификация Launch with AWS
+      - пример: Создание launch из локальной директории
+      - пример: Создание launch из GitHub URL
+      - пример: План миграции и оценка стоимости
+      - пример: Выполнение миграции и скачивание снапшота
+      - пример: Применение миграции локально (3-way merge)
+  - **Идентификация и доступ** (`domain:identity`, скиллов: 3)
+    - [AWS Auth (Amazon Cognito)](skills/aws-auth.md) — примеров: 4, hello-world: 1, доков: 5
+      - пример: Cognito: sign-up и login в React-приложении
+      - пример: Cognito: Google social login
+      - пример: Cognito: защита API Gateway authorizer
+      - пример: Cognito: S3 из браузера через identity pool
+      - hello-world: Cognito: первый user pool и первый вход
+    - [AWS IAM — Common Pitfalls](skills/aws-iam.md) — примеров: 3, hello-world: 0, доков: 3
+      - пример: IAM: политика из исходного кода (Autopilot)
+      - пример: IAM: политика из Terraform plan JSON
+      - пример: IAM: service role с confused deputy protection
+    - [Sign In — Get CLI/SDK Credentials](skills/signing-in-to-aws.md) — примеров: 3, hello-world: 1, доков: 4
+      - пример: aws login: первый вход без credentials
+      - пример: aws login --profile: второй профиль
+      - пример: aws signup: создание аккаунта
+      - hello-world: aws login: первый успешный вход
+  - **Сообщения и стриминг** (`domain:messaging`, скиллов: 1)
+    - [AWS Messaging & Streaming Services](skills/aws-messaging-and-streaming.md) — примеров: 6, hello-world: 0, доков: 2
+      - пример: SQS: очередь задач с конкурирующими потребителями
+      - пример: SNS: fan-out уведомлений
+      - пример: EventBridge: маршрутизация событий
+      - пример: Kinesis Data Streams: real-time инжест
+      - пример: Data Firehose: zero-admin доставка
+      - пример: MSK / Flink: Kafka-нативные и stateful-потоки
+  - **Сети** (`domain:networking`, скиллов: 1)
+    - [AWS Networking](skills/aws-networking.md) — примеров: 4, hello-world: 0, доков: 2
+      - пример: Интернет-сайт: CloudFront + WAF + Shield Advanced
+      - пример: Мульти-VPC хаб: Transit Gateway
+      - пример: Гибридный линк: Direct Connect с MACsec
+      - пример: Диагностика: block traffic против unreachable
+  - **Наблюдаемость** (`domain:observability`, скиллов: 1)
+    - [aws-observability](skills/aws-observability.md) — примеров: 15, hello-world: 0, доков: 15
+      - пример: Самые медленные / упавшие spans (Omni SQL)
+      - пример: Omni alert: authoring
+      - пример: Omni dashboard: authoring
+      - пример: On-demand agent evaluation
+      - пример: Experiment verdict
+      - пример: CloudWatch alarm
+      - пример: Dynamic Instrumentation: breakpoint на живом сервисе
+      - пример: Context graph: blast radius
+      - пример: vLLM inference diagnosis
+      - пример: Log Insights query
+      - пример: CloudWatch Profiles: hotspot
+      - пример: Omni Intelligence: триаж инцидента
+      - пример: AgentCore: медленный Gateway tool
+      - пример: CDK Lambda-мониторинг
+      - пример: ADOT collector
+  - **SDK (JavaScript / Python / Swift)** (`domain:sdk`, скиллов: 3)
+    - [AWS SDK for JavaScript v3](skills/aws-sdk-js-v3-usage.md) — примеров: 18, hello-world: 0, доков: 12
+      - пример: Импорт из корня пакета
+      - пример: Bare-bones клиент
+      - пример: Aggregated клиент
+      - пример: Конфигурация клиента
+      - пример: Credentials: default chain
+      - пример: Credentials: AssumeRole
+      - пример: Credentials: именованный профиль
+      - пример: Мультирегиональные клиенты
+      - пример: Стримы S3 GetObject Body
+      - пример: Пагинаторы
+      - пример: DynamoDB DocumentClient
+      - пример: S3: presigned URL, multipart, waiters
+      - пример: Обработка ошибок
+      - пример: Производительность: параллельные нагрузки
+      - пример: Middleware
+      - пример: AbortController
+      - пример: Lambda best practices
+      - пример: SigV4a (S3 MRAP)
+    - [AWS SDK for Python (boto3)](skills/aws-sdk-python-usage.md) — примеров: 11, hello-world: 0, доков: 7
+      - пример: Client vs resource
+      - пример: Сессия и создание клиента
+      - пример: Вызовы API
+      - пример: Ошибки: типизированные исключения
+      - пример: Ошибки: ClientError только в top-level
+      - пример: Структура скрипта
+      - пример: Пагинация: пагинатор + JMESPath search
+      - пример: Пагинация: итерация страниц напрямую
+      - пример: Waiters
+      - пример: Конфигурация клиента
+      - пример: Логирование
+    - [AWS SDK for Swift](skills/aws-sdk-swift-usage.md) — примеров: 12, hello-world: 0, доков: 0
+      - пример: Async entry point
+      - пример: Struct-конфиг — правильно
+      - пример: Создание клиента: простое и с регионом
+      - пример: Создание клиента: с конфигом
+      - пример: Создание клиента: endpoint и credentials
+      - пример: Кастомный HTTP-клиент
+      - пример: Credential resolver: static credentials
+      - пример: Credential resolver: AssumeRole
+      - пример: Waiters
+      - пример: Пагинация
+      - пример: Presigned URL
+      - пример: Базовые операции
+  - **Безопасность** (`domain:security`, скиллов: 2)
+    - [aws-investigation](skills/aws-investigation.md) — примеров: 7, hello-world: 0, доков: 0
+      - пример: Живая версия AppConfig
+      - пример: Какой код реально исполняет Lambda
+      - пример: Что реально крутит стек CloudFormation
+      - пример: Граница потери события между сервисами
+      - пример: Уникальные failed requests в окне аларма
+      - пример: Почему записи failed/unmatched
+      - пример: Воспроизведение запроса кодового пути дословно
+    - [AWS Security](skills/aws-security.md) — примеров: 8, hello-world: 0, доков: 4
+      - пример: GuardDuty: сводка находок аккаунта
+      - пример: Security Hub V2: exposure-находки первыми
+      - пример: CSPM: failed controls по стандартам
+      - пример: Inspector: CVE-сводка по агрегациям
+      - пример: Macie: чувствительные данные в S3
+      - пример: Detective: сводка расследований
+      - пример: Security Lake: здоровье источников
+      - пример: Organization Policies: ревью политик
+  - **Хранилище** (`domain:storage`, скиллов: 1)
+    - [AWS Storage](skills/aws-storage.md) — примеров: 5, hello-world: 0, доков: 3
+      - пример: SELECT: выбор хранилища для новой нагрузки
+      - пример: INVESTIGATE: миграция NFS on-premises в EFS через DataSync
+      - пример: S3 Files вместо EFS, когда данные уже в S3
+      - пример: FSx for NetApp ONTAP для enterprise NAS-миграции
+      - пример: EBS gp3 для баз данных на EC2
+
+## Документы Agent Toolkit
+
+- [Set up AWS credentials for AI tools (setup.md)](docs/setup.md) — Инструкция Agent Toolkit: установка AWS CLI, вход через aws login/signup, проверка sts get-caller-identity, установка Agent Toolkit (MCP-сервер и скиллы), правила опыта AWS.
+- [Set up AWS credentials — Troubleshooting](docs/setup-troubleshooting.md) — Разбор ошибок по шагам setup.md: установка CLI, вход, верификация, мастер Agent Toolkit, список скиллов, правила опыта.
+- [AWS Guidance (aws-agent-rules.md, advanced experience)](docs/aws-agent-rules.md) — Правила опыта AWS для агента: предпочитать MCP-сервер, сначала грузить скиллы через поиск документации, проверять детали по докам, IaC вместо прямых команд, безопасность секретов.
+
+## Покрытие
+
+- Скиллов: 28 / 28
+- Доменов: 14 (+ корень AWS)
+- Примеров: 193
+- Hello-world: 6 (явных в скиллах мало — см. страницы скиллов, раздел «Hello-world»)
+- Документов (doc-узлов): 402
+- Всего узлов: 644, рёбер: 683
