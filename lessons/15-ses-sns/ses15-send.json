@@ -1,0 +1,20 @@
+{
+  "Destination": {
+    "ToAddresses": [
+      "owner@example.com"
+    ]
+  },
+  "Message": {
+    "Body": {
+      "Text": {
+        "Charset": "UTF-8",
+        "Data": "Hello from Amazon SES, lesson 15 (SES + SNS). Sent from the Hack Temple account 719388800987, region us-east-2, sandbox mode. This is the lesson 15 hello-world test email."
+      }
+    },
+    "Subject": {
+      "Charset": "UTF-8",
+      "Data": "Lesson 15 SES hello-world"
+    }
+  },
+  "Source": "owner@example.com"
+}

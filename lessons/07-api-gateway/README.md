@@ -58,6 +58,28 @@ REST API, маршруты, авторизация, троттлинг. Любо
 (подтверждено resource policy функции в report-full.md §3).
 У читателя будут свои ID.
 
+### Создание роли и функции (как в занятии 06)
+
+Дословных строк `create-role` / `create-function` в
+[report-full.md](report-full.md) нет: в отчёте §1–§2 — только
+trust/policy JSON и квитанции (ARN роли
+`arn:aws:iam::719388800987:role/lesson7-lambda-role`, ARN функции
+`arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello`) —
+**«невоспроизводимо дословно»**. Команды ниже — по образцу
+занятия 06 (там они дословны из отчёта занятия 06), с подставленными
+именами этого занятия; файлы `trust.json` / `policy.json` — рядом
+с этим README (JSON — дословно из report-full.md §1). Имя zip-архива
+в отчёте занятия 7 не зафиксировано — здесь оно дано по образцу
+занятия 06 (`<имя-функции>.zip`).
+
+```bash
+aws iam create-role --role-name lesson7-lambda-role --assume-role-policy-document file://trust.json
+aws iam put-role-policy --role-name lesson7-lambda-role --policy-name lesson7-lambda-policy --policy-document file://policy.json
+aws lambda create-function --function-name lesson7-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson7-lambda-role --handler lambda_function.handler --zip-file fileb://lesson7-hello.zip --memory-size 128 --timeout 30
+```
+
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson7-lambda-role` дословно из report-full.md §1.
+
 ```bash
 aws apigateway create-rest-api --name lesson7-api
 aws apigateway create-resource --rest-api-id pwjyhl76p0 --parent-id iaic8njz70 --path-part hello
@@ -181,4 +203,4 @@ API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель — Codex,
-но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.
+но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.

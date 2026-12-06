@@ -106,6 +106,8 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 не показывается и не записывается). JSON для `send-email`
 (поля `Source`/`Destination`/`Message`) — в report-full.md §3.
 
+Файл-артефакт: [ses15-send.json](ses15-send.json) — JSON отправки тестового письма дословно из report-full.md §3.
+
 ```bash
 aws sesv2 get-account --profile hack-temple --region us-east-2
 aws ses verify-email-identity --email-address owner@example.com --profile hack-temple --region us-east-2

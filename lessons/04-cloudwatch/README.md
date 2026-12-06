@@ -84,6 +84,8 @@
 дашборда — в report-full.md §4; user-data (nginx + CPU-нагрузка) —
 в report-full.md §2.
 
+Файлы-артефакты: [lesson4-userdata.sh](lesson4-userdata.sh) — user-data дословно из report-full.md §2; [lesson4-dashboard.json](lesson4-dashboard.json) — JSON дашборда дословно из report-full.md §4.
+
 ```bash
 aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://./lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple

@@ -78,8 +78,33 @@
 ```bash
 aws cloudfront list-distributions --profile hack-temple
 aws cloudfront create-origin-access-control --origin-access-control-config Name=lesson16-oac,SigningBehavior=always,SigningProtocol=sigv4,OriginAccessControlOriginType=s3 --profile hack-temple
-aws cloudfront create-distribution --distribution-config file:///tmp/cf-dist.json --profile hack-temple
+aws cloudfront create-distribution --distribution-config file://lessons/16-cloudfront/cf-dist.json --profile hack-temple
 ```
+
+Команда `create-distribution` — с путём к файлу в репо
+(`lessons/16-cloudfront/cf-dist.json`, запуск из корня репо),
+а не `/tmp/...`.
+
+Повторный прогон 06.12.2026 ~11:32 PT (раунд правок, тап Павла
+11:27): создание из `cf-dist.json` упало — дословно:
+`An error occurred (DistributionAlreadyExists) when calling the
+CreateDistribution operation: The caller reference that you are
+using to create a distribution is associated with another
+distribution. Already exists: ECTGZWAXOFSA8` (exit 254).
+Причина: `CallerReference` файла (`lesson16-landing-20261206`)
+уже привязан к живому distribution занятия `ECTGZWAXOFSA8`
+(`dmi05oyu9ntuc.cloudfront.net`, `Deployed`). Ничего не создано
+и не удалено, исходный distribution не тронут (проверено
+`list-distributions` после попытки: только `ECTGZWAXOFSA8`,
+`Deployed`). Для повторного прогона в `cf-dist.json` нужен новый
+уникальный `CallerReference` (например, с суффиксом даты/номера
+попытки). Непроверенный риск при этом остался непроверенным:
+пустая строка `"OriginAccessIdentity": ""` при заданном
+`OriginAccessControlId` — запрос был отклонён по
+`CallerReference` раньше, чем дошёл до проверки этого поля;
+при исправлении `CallerReference` стоит также рассмотреть
+удаление пустого `"OriginAccessIdentity": ""` (OAC — современный
+путь, legacy OAI здесь пуст) и проверить прогоном заново.
 
 Проверки — `curl` CloudFront-домена (см. «Что сделано», п. 4) и
 `get-bucket-policy` после дополнения политики. Полный протокол команд

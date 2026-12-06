@@ -1,0 +1,25 @@
+{
+  "widgets": [
+    {
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "InstanceId",
+            "i-0a68895aba04e02a5"
+          ]
+        ],
+        "period": 300,
+        "region": "us-east-2",
+        "stat": "Average",
+        "title": "Lesson 4 - CPUUtilization"
+      },
+      "type": "metric",
+      "width": 24,
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

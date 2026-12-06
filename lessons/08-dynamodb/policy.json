@@ -1,0 +1,27 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:logs:us-east-2:719388800987:log-group:/aws/lambda/lesson8-leads:*"
+    },
+    {
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:dynamodb:us-east-2:719388800987:table/lesson8-leads",
+        "arn:aws:dynamodb:us-east-2:719388800987:table/lesson8-leads/index/email-index"
+      ]
+    }
+  ],
+  "Version": "2012-10-17"
+}

@@ -73,6 +73,28 @@
 ресурсов API (`iaic8njz70`, `d9m790`) — из нашего прогона; у читателя
 будут свои (возвращаются `create-resource`).
 
+### Создание роли и функции (как в занятии 06)
+
+Дословных строк `create-role` / `create-function` в
+[report-full.md](report-full.md) нет: в отчёте §2–§3 — только
+trust/policy JSON и квитанции (ARN роли
+`arn:aws:iam::719388800987:role/lesson8-lambda-role`, ARN функции
+`arn:aws:lambda:us-east-2:719388800987:function:lesson8-leads`) —
+**«невоспроизводимо дословно»**. Команды ниже — по образцу
+занятия 06 (там они дословны из отчёта занятия 06), с подставленными
+именами этого занятия; файлы `trust.json` / `policy.json` — рядом
+с этим README (JSON — дословно из report-full.md §2). Имя zip-архива
+в отчёте занятия 8 не зафиксировано — здесь оно дано по образцу
+занятия 06 (`<имя-функции>.zip`).
+
+```bash
+aws iam create-role --role-name lesson8-lambda-role --assume-role-policy-document file://trust.json
+aws iam put-role-policy --role-name lesson8-lambda-role --policy-name lesson8-lambda-policy --policy-document file://policy.json
+aws lambda create-function --function-name lesson8-leads --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson8-lambda-role --handler lambda_function.handler --zip-file fileb://lesson8-leads.zip --memory-size 128 --timeout 30
+```
+
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли занятия 08 дословно из report-full.md §2.
+
 ```bash
 aws dynamodb create-table --table-name lesson8-leads --attribute-definitions AttributeName=lead_id,AttributeType=S AttributeName=email,AttributeType=S --key-schema AttributeName=lead_id,KeyType=HASH --billing-mode PAY_PER_REQUEST --global-secondary-indexes '[{"IndexName":"email-index","KeySchema":[{"AttributeName":"email","KeyType":"HASH"}],"Projection":{"ProjectionType":"ALL"}}]'
 aws apigateway create-resource --rest-api-id pwjyhl76p0 --parent-id iaic8njz70 --path-part leads
@@ -202,4 +224,4 @@ SES-дайджест (занятие 15) и капстоун 20. Ядро уже
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.
+Codex, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.
