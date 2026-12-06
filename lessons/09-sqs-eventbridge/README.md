@@ -1,0 +1,237 @@
+# Занятие 9. SQS + EventBridge: очереди и события
+
+Дата: 05.12.2026 (~23:19–23:27 PT). Аккаунт: Hack Temple, 719388800987,
+регион us-east-2, CLI-профиль `hack-temple`.
+
+## Что изучали
+
+Очереди, dead-letter, событийная шина, ретраи. Надёжность —
+сообщение не теряется, даже если обработчик упал: очередь
+возвращает его на повторную обработку, а после исчерпания
+попыток — в dead-letter очередь для разбора человеком.
+
+## Что сделано
+
+1. **Очередь `lesson9-queue`** (standard). URL:
+   `https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue`,
+   ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue`.
+   `VisibilityTimeout` — 60 с (осознанно выше таймаута Lambda
+   30 с: иначе сообщение могло бы вернуться в очередь раньше,
+   чем обработчик закончит, и обработаться дважды).
+2. **DLQ `lesson9-queue-dlq`**. URL:
+   `https://sqs.us-east-2.amazonaws.com/719388800987/lesson9-queue-dlq`,
+   ARN: `arn:aws:sqs:us-east-2:719388800987:lesson9-queue-dlq`.
+   Redrive policy основной очереди:
+   `{"deadLetterTargetArn": "<DLQ>", "maxReceiveCount": 3}` —
+   после 3 неудачных получений сообщение уходит в DLQ.
+3. **IAM-роль `lesson9-lambda-role`** (trust — только
+   `lambda.amazonaws.com`) + политика `lesson9-lambda-policy`:
+   только `logs:CreateLogGroup/CreateLogStream/PutLogEvents`
+   на лог-группу `/aws/lambda/lesson9-processor` и
+   `sqs:ReceiveMessage/DeleteMessage/GetQueueAttributes`
+   только на эти две очереди.
+4. **Функция `lesson9-processor`** (Python 3.12, 128 МБ, timeout 30 с),
+   ARN: `arn:aws:lambda:us-east-2:719388800987:function:lesson9-processor`.
+   Код — в `lambda_function.py` рядом (тот же файл, что в zip;
+   sha256 `efe30dcf71c16dfca995f5ecb8769a2c1255d7f2805ed5657fa3d02272e46e49`,
+   zip sha256 `1bc3743dd90d578740b35f95249c2c7bd19918310f08a1b52e3ba2120528ac87`).
+   Обычное сообщение обрабатывает и логирует; сообщение
+   с `{"poison": true}` намеренно падает с
+   `RuntimeError("poison message: intentional failure")`.
+   Event source mapping (UUID `e25dbcbf-6948-4f2b-aedf-5b03c4350d9c`,
+   batch size 1, state `Enabled`) связывает очередь и функцию.
+5. **Правило EventBridge `lesson9-test-rule`** на default bus,
+   ARN: `arn:aws:events:us-east-2:719388800987:rule/lesson9-test-rule`,
+   state `ENABLED`. Event pattern:
+   `{"source": ["lesson9.test"], "detail-type": ["lesson9-test"]}`.
+   Цель — `lesson9-queue` (target Id 1, без роли: доступ дан
+   политикой самой очереди, см. п. 6).
+6. **Политика очереди `lesson9-queue`** (Sid `AllowEventBridgeLesson9`):
+   `Allow sqs:SendMessage` для `Service: events.amazonaws.com`
+   с условиями `ArnEquals aws:SourceArn = <ARN правила>`
+   и `StringEquals aws:SourceAccount = 719388800987` —
+   защита от confused deputy по скиллу (см. «Сравнение со скиллом»).
+
+## Проверка hello-world
+
+Обычное сообщение:
+
+```
+$ aws sqs send-message --queue-url .../lesson9-queue \
+    --message-body '{"hello": "lesson9", "n": 1}'
+551226f2-9518-41fe-a10f-09b603180ecd
+```
+
+Логи функции (`/aws/lambda/lesson9-processor`):
+
+```
+START RequestId: fd877c79-e298-565c-b948-1ff6ec47e9d3
+Received message: {"hello": "lesson9", "n": 1}
+Processed OK: {'hello': 'lesson9', 'n': 1}
+END RequestId: fd877c79-e298-565c-b948-1ff6ec47e9d3
+REPORT ... Duration: 1.74 ms  Billed Duration: 86 ms  Memory Size: 128 MB  Max Memory Used: 32 MB
+```
+
+Атрибуты очереди после обработки:
+`ApproximateNumberOfMessages: 0`,
+`ApproximateNumberOfMessagesNotVisible: 0` — сообщение
+обработано и удалено.
+
+Отравленное сообщение:
+
+```
+$ aws sqs send-message --queue-url .../lesson9-queue \
+    --message-body '{"poison": true, "n": 2}'
+2abb4f45-287a-4bd6-82f6-2b577b2422e7
+```
+
+Опрос атрибутов каждые 20 с: `main=0 dlq=0` до t+160с
+(сообщение в полёте — невидимо во время ретраев),
+на t+180с — `main=0 dlq=1`. В логах ровно 3 строки
+`POISON message detected, failing intentionally` и 3
+`[ERROR] RuntimeError: poison message: intentional failure`
+с трейсбеком — три попытки, как задумано
+(maxReceiveCount 3, цикл ~60 с на visibility timeout).
+
+Чтение из DLQ:
+
+```
+$ aws sqs receive-message --queue-url .../lesson9-queue-dlq ...
+{"poison": true, "n": 2}    ApproximateReceiveCount: 4
+```
+
+ReceiveCount 4 = 3 попытки Lambda + 1 моё чтение из DLQ.
+Основная очередь при этом пуста (`receive-message` → `None`).
+Отравленное сообщение **оставлено в DLQ** как живое
+доказательство — это и есть назначение dead-letter очереди.
+
+EventBridge (первая попытка — честный провал, см. «Заминка»):
+
+```
+$ aws events put-events --entries '[{"Source": "lesson9.test",
+    "DetailType": "lesson9-test",
+    "Detail": "{\"hello\": \"eventbridge\", \"n\": 4}"}]'
+95be4325-f90b-020d-e56e-2d5595b81c1b
+```
+
+Логи функции:
+
+```
+Received message: {"version":"0","id":"95be4325-f90b-020d-e56e-2d5595b81c1b",
+  "detail-type":"lesson9-test","source":"lesson9.test",
+  "account":"719388800987","time":"2026-12-06T07:25:35Z","region":"us-east-2",
+  "resources":[],"detail":{"hello":"eventbridge","n":4}}
+Processed OK: {...}
+```
+
+Очередь после события: `ApproximateNumberOfMessages: 0`.
+Метрика правила: `Invocations` — 2 вызова суммарно
+(два put-events), `FailedInvocations` — 1.0 (первая
+попытка без политики очереди, см. «Заминка»).
+
+**Заминка (честно):** первый `put-events` (EventId
+`3aa52899-08ac-ac2a-dcca-ac853122fbf6`) до очереди не дошёл:
+в логах функции — ни строки, метрика `FailedInvocations`
+правила — 1.0. Причина: политика очереди ещё не была
+выставлена — первый `set-queue-attributes` упал с
+`ParamValidation` (CLI не парсит многострочный JSON в
+`--attributes Policy={...}`), а второй — с той же ошибкой
+на однострочном JSON. Сработало только
+`--cli-input-json file://...` (политика готовится через
+python `json.dumps`). Вывод: `set-queue-attributes`
+с JSON-политикой — только через `--cli-input-json`;
+без политики очереди EventBridge молча роняет доставку
+(нет DLQ у цели — сообщение просто теряется, виден
+только счётчик `FailedInvocations`). Это ровно тот
+кейс, о котором предупреждает скилл (см. ниже).
+
+## Цена
+
+Траты занятия: **$0.00** (бюджет `zero-spend-alarm` $0.01,
+ActualSpend 0.0 — проверено после всех тестов). Математика:
+SQS — 1 млн запросов/мес бесплатно, наших — десятки
+(отправки + опросы атрибутов + чтения); Lambda — 1 млн
+вызовов/мес бесплатно, наших — 5 (1 обычное + 3 poison +
+1 событие); EventBridge custom events — $1,00 за 1 млн,
+наших 2 события ≈ $0,000002 → $0.00 в счёте. Итог по факту:
+ActualSpend 0.0.
+
+## Живой hello-world
+
+Очереди, функция, event source mapping и правило EventBridge
+**ОСТАВЛЕНЫ задеплоенными** (как таблица и функция занятия 8,
+API занятия 7 и функция занятия 6). В DLQ лежит отравленное
+сообщение `{"poison": true, "n": 2}` — живое доказательство
+работы redrive. Retention логов функции — 7 дней
+(выставлен `put-retention-policy`, проверено: `7`).
+
+## Сравнение со скиллом Agent Toolkit
+
+Скилл-маршрутизатор `aws-messaging-and-streaming` (v4) —
+обзорно-маршрутизирующий, 139 строк в `skills-src/`
+(см. `report-full.md`). Отдельных сервисных скиллов
+`amazon-sqs` и `amazon-eventbridge` в каталоге НЕТ —
+маршрутизатор на них не ссылается (в отличие от
+`aws-database`, который ссылается на несуществующий
+`amazon-dynamodb`). Поэтому сравнение — с маршрутизатором
+и его разделом «Common Integration Gotchas».
+
+Совпало: модель messaging vs streaming (сообщение
+потребляется один раз и удаляется, реплея нет, кроме
+DLQ redrive), SQS — task queues и decoupling,
+EventBridge — маршрутизация событий с content-based
+фильтрацией, роль DLQ в надёжности. Ключевое совпадение —
+ловушка про DLQ/политику: «EventBridge rule target DLQ…
+нужна политика очереди, иначе сообщения молча теряются»
+и требование `aws:SourceArn` + `aws:SourceAccount`
+против confused deputy — мы это прожили на практике:
+первый put-events упал именно из-за отсутствующей
+политики очереди, а итоговая политика выставлена
+ровно по рецепту скилла (SourceArn правила +
+SourceAccount). Расхождение: скилл — обзорный, пошаговой
+процедуры создания очередей/правил в каталоге нет;
+команды брались из прямого CLI. Дополнительно скилл
+советует production-дефолты (long polling 20 с,
+customer-managed KMS) — мы их не применяли: hello-world,
+short-poll и SSE-SQS по умолчанию, это зафиксировано
+как долг. Процедура прямым CLI дословно воспроизводит
+модель скилла, но скилл как исполнительный инструмент
+для SQS/EventBridge в каталоге отсутствует — как и для
+DynamoDB в занятии 8.
+
+## Долги
+
+- Long polling не включён (`ReceiveMessageWaitTimeSeconds=0`,
+  дефолт short-poll); для production — 20 с по совету скилла.
+- Шифрование — SSE-SQS по умолчанию; для production —
+  customer-managed KMS key.
+- У цели правила EventBridge нет собственного DLQ
+  (`DeadLetterConfig`): при сбое доставки событие теряется,
+  виден только счётчик `FailedInvocations` — добавить DLQ
+  цели при боевом использовании.
+- Отрицательный контроль прав роли не делался (права узкие:
+  только логи своей группы + 3 SQS-операции на две очереди;
+  позитивная проверка есть — функция пишет только в свою
+  лог-группу и читает только свои очереди).
+- `put-function-event-invoke-config --maximum-retry-attempts 0`
+  был выставлен и тут же снят: он управляет только
+  async-вызовами Lambda и не влияет на SQS event source
+  mapping (ретраи там — от redrive policy очереди).
+  В итоговой конфигурации его нет.
+
+## Идея продукта (в бэклог)
+
+**«Надёжная обработка вебхуков (формы, платежи, почта)»** —
+форма на лендинге → API Gateway → SQS → Lambda-обработчик
+с DLQ; платёжный вебхук → EventBridge-правило → очередь →
+обработчик; недоставленное не теряется, а лежит в DLQ
+с алертом. Ядро уже живое: очередь принимает, функция
+обрабатывает, poison ловится в DLQ, события EventBridge
+доходят до очереди.
+
+## Исполнитель
+
+Прямой CLI. **Отклонение от плана:** по плану исполнитель —
+agy, но он занят очередью флота (queue-5 ночной смены).
+Codex закрыт решением Павла 05.12.2026 ~21:10 (никакого
+`codex exec` от нас). Бинарь `codex` не запускался вообще.
