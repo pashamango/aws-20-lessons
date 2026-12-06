@@ -1,7 +1,7 @@
 # Занятие 14. Rekognition + Textract: зрение и OCR — полный отчёт
 
 Дата: 06.12.2026 00:03–00:08 PT (06.12.2026 08:03–08:08 UTC).
-Аккаунт: Hack Temple, 719388800987, регион us-east-2,
+Аккаунт: 719388800987, регион us-east-2,
 CLI-профиль `hack-temple`, исполнитель — прямой CLI
 (исполнители Codex/agy недоступны).
 
@@ -185,7 +185,7 @@ Arial 48 без шума работает идеально.
 Независимая проверка парсером скилла (см. §4):
 
 ```text
-$ lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py \
+$ venv/bin/python <каталог скилла>/ocr-document-processing-skill/scripts/parse.py \
     --mode raw-text --flag-below 80 -i textract-raw.json
 --- TEXT TYPE: PRINTED x19 ---
 
@@ -244,14 +244,14 @@ us-east-2). DetectDocumentText — sync:
 внутри обоих тиров: 1 изображение из 5000, 1 страница из 1000.
 Оговорка — как в занятии 13: для аккаунтов, созданных после
 15.07.2025, часть посервисных тиров заменена кредитами до $200;
-дата создания аккаунта Hack Temple не установлена, поэтому
+дата создания аккаунта курса не установлена, поэтому
 $0.00 в записи опирается на бюджет (см. §5), а не на
 предположение о тире. Даже в худшем случае (без тира
 и без кредитов) $0.0025 в 4 раза ниже порога аларма $0.01.
 
 ## §5. Скилл: Textract — есть и совпал, Rekognition — нет
 
-Проверено живьём на локальной машине. Каталог `~/.agents/skills/` —
+Проверено живьём на локальной машине. Каталог скиллов агента —
 29 записей (28 скиллов + симлинк `arc-studio-master`):
 
 ```text
@@ -281,7 +281,7 @@ ocr-document-processing-skill  signing-in-to-aws
 - Зависимости скилла (Step 0): `amazon-textract-textractor==1.10.0`
   + `pandas==2.2.3` (точные пины). На локальной машине их не было ни
   в одном python (проверено `importlib.metadata` на 3.12).
-  Установка — в venv `lesson14/venv` (`python3.12 -m venv`,
+  Установка — в venv папки занятия (`python3.12 -m venv`,
   pip install по пинам скилла, обе версии подтверждены:
   textractor 1.10.0, pandas 2.2.3). Homebrew python3.12 —
   externally managed (PEP 668): прямой `pip install --user`
@@ -328,7 +328,7 @@ Rekognition, ни Textract не упоминает.
   polly/transcribe — для голосовых сервисов скилла как не было,
   так и нет; находка Textract-скилла — впервые в занятии 14.
 - **MCP:** как и в занятиях 1–13, AWS MCP недоступен
-  (Codex закрыт); работали прямым CLI. Для Textract это не
+  (модель Codex недоступна для ChatGPT-аккаунта); работали прямым CLI. Для Textract это не
   потеря: скилл прямо разрешает CLI без MCP («every step is
   plain `aws textract …`»).
 

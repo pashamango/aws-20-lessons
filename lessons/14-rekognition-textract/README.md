@@ -1,7 +1,7 @@
 # Занятие 14. Rekognition + Textract: зрение и OCR
 
 Дата: 06.12.2026 00:03–00:08 PT (06.12.2026 08:03–08:08 UTC).
-Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
+Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
 Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
@@ -14,7 +14,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
   изображения в префикс `vision/`), 04 (бюджет) и 05 (CLI/профиль).
 - Python с PIL для генерации тестовых изображений (скрипт
@@ -72,14 +72,13 @@
    опирается на бюджет, а не на предположение о тире. Даже
    в худшем случае (без тира) $0.0025 в 4 раза ниже порога $0.01.
 5. **Скилл: по Textract сервисный скилл ЕСТЬ, по Rekognition —
-   нет.** В каталоге 29 записей (`~/.agents/skills/` на локальной машине)
+   нет.** В каталоге скиллов агента 29 записей (на локальной машине)
    есть `ocr-document-processing-skill` v1 — полный скилл по
    Textract (SKILL.md 335 строк + 3 references + `parse.py`
    910 строк); его таблица маршрутизации предписывает ровно
    то, что сделано: `detect-document-text` + `--mode raw-text
    --flag-below 80`. Зависимости скилла (`textractor 1.10.0`,
-   `pandas 2.2.3`, точные пины) установлены в venv
-   `lesson14/venv` — Homebrew python3.12 externally managed
+   `pandas 2.2.3`, точные пины) установлены в venv папки занятия — Homebrew python3.12 externally managed
    (PEP 668), `--break-system-packages` не применялся.
    Сервисного скилла по Rekognition нет: только упоминания
    вскользь (Amplify Face Liveness — IAM-грант, Bedrock —
@@ -98,11 +97,10 @@ aws rekognition detect-labels --image "S3Object={Bucket=hack-temple-lesson2-s3-2
 aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/document.png}"
 ```
 
-Независимая проверка парсером скилла (путь — с машины исполнителя;
-сырой ответ — `textract-raw.json` рядом):
+Независимая проверка парсером скилла (сырой ответ — `textract-raw.json` рядом):
 
 ```bash
-lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
+venv/bin/python <каталог скилла>/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).

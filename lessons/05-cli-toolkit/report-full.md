@@ -1,7 +1,7 @@
 # Занятие 05 — AWS CLI и Agent Toolkit (MCP): полный отчёт
 
 - **Дата:** 05.12.2026, ~22:20–22:40 PT
-- **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
+- **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** прямой CLI + чтение конфигов на локальной машине. Бинарь `codex`
   не запускался ни разу.
 - **Цена:** $0.00
@@ -54,7 +54,7 @@ $ aws sts get-caller-identity --profile hack-temple
 
 ### 2.3 MCP-сервер `aws-mcp` (только чтение конфига)
 
-`~/.codex/config.toml`, 233 строки. Секция `[mcp_servers.aws-mcp]`,
+Файл конфигурации Codex (`config.toml`), 233 строки. Секция `[mcp_servers.aws-mcp]`,
 строки 227–230:
 
 ```toml
@@ -78,14 +78,14 @@ env = { AWS_MCP_PROXY_PROFILES = "hack-temple" }
 05.12.2026 `codex mcp list` показывал `aws-mcp enabled` — с конфигом
 это согласуется.
 
-### 2.4 Правила AWS в `~/.codex/AGENTS.md`
+### 2.4 Правила AWS в файле инструкций агента (`AGENTS.md`)
 
-`~/.codex/AGENTS.md` — 112 строк. Маркеры:
+Файл инструкций агента (`AGENTS.md`) — 112 строк. Маркеры:
 
 - строка 40: `<!-- BEGIN AWS Agent Toolkit rules -->`
 - строка 112: `<!-- END AWS Agent Toolkit rules -->`
 
-Блок строк 41–111 (71 строка) выгружен на VM и сравнён `diff` с
+Блок строк 41–111 (71 строка) выгружен и сравнён `diff` с
 `docs/aws-agent-rules.md` в этом репо (71 строка) — **побайтово
 идентичен**.
 
@@ -101,9 +101,9 @@ env = { AWS_MCP_PROXY_PROFILES = "hack-temple" }
 
 ### 2.5 Скиллы локально: 28/28
 
-- `~/.agents/skills/` — 28 директорий Agent Toolkit + 1 посторонняя
+- Каталог скиллов агента — 28 директорий Agent Toolkit + 1 посторонняя
   `arc-studio-master` (не из тулкита, в установке не участвовала).
-- `~/.openclaw/skills/` — те же 28.
+- Каталог скиллов OpenClaw — те же 28.
 
 Список (совпал с 28 страницами `skills/` этого репо полностью):
 `amazon-bedrock`, `aws-ai-ml`, `aws-amplify`, `aws-app-monetization`,
@@ -167,7 +167,7 @@ $ aws budgets describe-budget --account-id 719388800987 \
 ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
 ```
 
-Плюс исполнители Codex/agy недоступны: путь Codex через CLI закрыт.
+Плюс исполнители Codex/agy недоступны: путь Codex через CLI недоступен.
 Следствие: `codex mcp list` тоже не запускался, `codex --version`
 не проверялся (версия 0.153.4 — только из записи установки, не
 перепроверена, потому что запуск бинаря недоступен).
@@ -196,13 +196,7 @@ MCP рекомендует проверять актуальные специф�
   говорит. Hello-world занятия 5 по плану — выдумка плана, а не
   процедура скилла.
 
-## 5. Релей и сдача
+## 5. Файлы занятия
 
-- Локальная копия репо синхронизирована с репозиторием курса
-  (HEAD `0368383`, занятие 4) до начала работы.
 - Файлы: `lessons/05-cli-toolkit/README.md`, `report-full.md`;
   обновлены `lessons/INDEX.md` (строка 05 + бэклог).
-- Коммит + push — в репозиторий курса
-  (не путать с копией другого репозитория — урок занятия 3).
-- Проверка свежим клоном — после пуша (см. квитанцию в отчёте
-  сопровождающему курса).

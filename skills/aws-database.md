@@ -136,7 +136,7 @@ AWS Databases — 15+ полностью управляемых движков, 
 - Keyspaces — Docs: https://docs.aws.amazon.com/keyspaces/ ; llms.txt: https://docs.aws.amazon.com/keyspaces/latest/devguide/llms.txt
 - MemoryDB — Docs: https://docs.aws.amazon.com/memorydb/ ; llms.txt: https://docs.aws.amazon.com/memorydb/latest/devguide/llms.txt
 - Neptune — Docs: https://docs.aws.amazon.com/neptune/ ; llms.txt: https://docs.aws.amazon.com/neptune/latest/userguide/llms.txt
-- Oracle Database@AWS — Docs: https://docs.aws.amazon.com/odb/ ; llms.txt: https://docs.aws.amazon.com/odb/latest/userguide/llms.txt
+- Oracle Database@AWS — Docs: https://docs.aws.amazon.com/odb/
 - RDS for Db2 — Docs: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Db2.html ; llms.txt: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/llms.txt
 - RDS for MariaDB — Docs: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_MariaDB.html ; llms.txt: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/llms.txt
 - RDS for MySQL — Docs: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_MySQL.html ; llms.txt: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/llms.txt

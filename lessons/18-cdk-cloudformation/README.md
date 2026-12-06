@@ -1,6 +1,6 @@
 # Занятие 18. CDK / CloudFormation: инфраструктура как код
 
-Дата: 06.12.2026 (~06:50–07:00 PT). Аккаунт: Hack Temple, 719388800987,
+Дата: 06.12.2026 (~06:50–07:00 PT). Аккаунт: 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
 ## Предусловия
@@ -13,7 +13,7 @@
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
-- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — создан на шаге 00, до занятия 01.
 - Пройдены занятия 06–08 (стек воспроизводит их: S3 + Lambda + API +
   DynamoDB), 04 (бюджет) и 05 (CLI/профиль).
 - Node.js + npm для CDK (у нас — Node v25.9.0, `aws-cdk` 2.1149.0).
@@ -133,8 +133,8 @@ $0. CloudFormation бесплатен; Lambda, API Gateway, DynamoDB и S3
 
 Впервые в программе сервисные скиллы **ЕСТЬ**: `aws-cdk` v2
 (91 строка), `aws-cloudformation` v3 (251 строка) и
-`aws-cdk-blocks` v1 (131 строка) — в `~/.openclaw/skills/`
-(28 записей) и `~/.agents/skills/`. Подробное сравнение —
+`aws-cdk-blocks` v1 (131 строка) — в каталоге скиллов OpenClaw
+и в каталоге скиллов агента (28 записей в каждом). Подробное сравнение —
 в `report-full.md` (§5). Коротко: процедура совпала со скиллами
 (bootstrap → `synth --strict` → deploy → destroy, `removalPolicy:
 DESTROY` + `autoDeleteObjects`, secure defaults S3, least
@@ -155,9 +155,9 @@ CDK-шаблон стенда (S3 + Lambda + API + DynamoDB) разворачи�
 
 ## Заминки (честно)
 
-1. Первый `synth` упал с TS1003: heredoc через ssh съел кавычки
+1. Первый `synth` упал с TS1003: heredoc съел кавычки
    в import'ах (`from ../lib/...` без кавычек). Исправлено:
-   файлы написаны локально и перекинуты `scp`, повторный
+   файлы записаны напрямую без heredoc, повторный
    `synth --strict` — OK.
 2. `delete-bucket` staging-бакета упал `BucketNotEmpty`: бакет
    версионированный, `s3 rm --recursive` версии не трогает.
