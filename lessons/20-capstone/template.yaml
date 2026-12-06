@@ -3,8 +3,7 @@ Description: 'Lesson 20 capstone — Leads Monitor: collector Lambda (hourly Eve
 Parameters:
   DigestEmail:
     Type: String
-    Default: minutta@gmail.com
-    Description: Verified SES identity (sandbox) for digest sender and recipient.
+    Description: Your own verified SES identity (sandbox) for digest sender and recipient. No default — pass your own address via --parameters.
 Resources:
   Lesson20LeadsTable:
     Type: AWS::DynamoDB::Table
