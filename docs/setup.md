@@ -1,94 +1,81 @@
-# Set up AWS credentials for AI tools
+# Подготовка к курсу: установка и настройка (инструкция для человека)
 
-## Overview
+> **О файле.** Раньше здесь был промпт для ИИ-агента (документ AWS Agent
+> Toolkit «Set up AWS credentials for AI tools» — шаги для агента, который
+> сам спрашивает вас про профиль и регион и сам выполняет команды).
+> В раунде 4 правок файл переписан как инструкция для человека: все шаги
+> ниже выполняете вы сами, своими руками. Номера шагов 1–7 сохранены как
+> в исходном документе, чтобы работали ссылки на разбор ошибок в
+> [setup-troubleshooting.md](setup-troubleshooting.md). Копия правил AWS
+> для агентов уже лежит в репозитории: [aws-agent-rules.md](aws-agent-rules.md).
 
-This set up file sets up AWS credentials for an AI coding tool by installing the AWS CLI, authenticating the user, and configuring the Agent Toolkit.
+Что вы сделаете по этой инструкции: установите AWS CLI, войдёте в свой
+AWS-аккаунт через браузер, проверите доступ, а затем поставите
+бюджет-сторож (занятие 00) — до занятия 01. На всё — около 30 минут.
+Подробнее о предусловиях — в корневом [README.md](../README.md)
+(раздел «Предусловия»), про установку и проверку по факту —
+в [занятии 05](../lessons/05-cli-toolkit/README.md).
 
-The workflow includes:
+## Шаг 0. Что понадобится
 
-- Detecting the user's operating system (macOS, Linux, or Windows)
-- Installing the AWS CLI v2 via the appropriate platform installer
-- Authenticating the user via `aws login`, or `aws signup` when the user says they have no AWS account. Both open a browser flow that also lets a new customer create an account
-- Verifying credentials with `aws sts get-caller-identity`
-- Installing the Agent Toolkit which bundles AWS MCP server configuration and agent skills
-- Verifying the Agent Toolkit installation
+- **Свой AWS-аккаунт** с включённым Free Tier (регистрация завершена).
+  Если аккаунта нет — вы создадите его на шаге 3, в браузере.
+- **Адрес электронной почты** — на него будут приходить письма
+  бюджет-сторожа (занятие 00).
+- **Компьютер с интернетом** — macOS, Linux или Windows.
+- **Имя профиля и регион — придумайте сами:**
+  - *Имя профиля* — любое, например `my-aws` (в исходном прогоне курса
+    профиль назывался `hack-temple` — это имя чужого прогона, не требование;
+    везде ниже вместо `<имя профиля>` подставляйте своё).
+  - *Регион* — для занятий курса `us-east-2` (в исходном прогоне; подойдёт
+    и свой — указывайте его в командах вместо `us-east-2`). Внимание:
+    бюджеты и Agent Toolkit живут в `us-east-1`, а занятия — в `us-east-2`.
+- **Никаких ключей доступа заранее не нужно.** Вход делается через
+  браузер (`aws login`), а не вставкой access key / secret key куда-либо.
+  Никому не сообщайте и никуда не вставляйте ключи и секреты — в этом
+  репозитории их нет и быть не должно.
 
-Per-step error handling lives in [setup-troubleshooting.md](setup-troubleshooting.md). If a step fails, open the matching section there, apply the resolution, then resume at that step.
+<a id="step-1-determine-operating-system"></a>
 
-## Before you start
+## Шаг 1. Узнайте свою операционную систему
 
-Gather the following inputs and confirm prerequisites **before** running any step. Ask for all required inputs in a single message, then proceed autonomously.
+Это нужно, чтобы выбрать установщик на шаге 2.
 
-### Required inputs
+- На macOS/Linux выполните в терминале: `uname -s`
+- На Windows в PowerShell выполните: `$env:OS`
 
-- **profile_name** (required): The AWS CLI profile name to use for all commands. You MUST ask the user: "What profile name do you want to use for your AWS CLI credentials?"
-- **AWS experience** (required): The user has access to either our new AWS experience or our advanced AWS experience. If not provided in the prompt, you MUST ask the user: "Did you sign up recently for AWS using a social provider like Google or GitHub, and did you create a project?" If they say yes, they are using our new AWS experience. If they say no, they are using our advanced AWS experience.
-- **Region** (required): The default AWS Region for the user's account. If not provided in the prompt, you MUST ask for it before proceeding:
-  - If the AWS experience parameter is our advanced AWS experience, ask: "What AWS Region do you want to use as your default Region?"
-  - If the AWS experience parameter is our new AWS experience, ask: "What AWS Region was your project created in?" They can find this value in the additional info tab of their project in AWS Settings.
-- **operating_system** (optional): macOS, Linux, or Windows. If not provided, Step 1 detects it automatically. You MUST detect the OS automatically before asking the user.
+Если что-то пошло не так — см.
+[Troubleshooting: Step 1](setup-troubleshooting.md#step-1-determine-operating-system).
 
-### Input constraints
+## Шаг 2. Установите AWS CLI v2
 
-- You MUST NOT ask the user for AWS credentials, access keys, or secret keys — authentication is handled entirely through the `aws login` or `aws signup` browser flow.
-- You MUST inform the user that credentials are valid for 12 hours and can be renewed for 90 days without re-authenticating in the browser.
-- IF the AWS experience parameter is "our new AWS experience" THEN the user's account is part of a "project". Always use the term "project" when talking to the user.
-
-### Prerequisites
-
-- You MUST verify the following tools are available: curl (macOS/Linux) or PowerShell (Windows), and uv (all platforms).
-- If uv is not installed, install it before proceeding:
-  - macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-  - Windows: `irm https://astral.sh/uv/install.ps1 | iex`
-- You MUST verify internet connectivity to `https://awscli.amazonaws.com`.
-- You MUST inform the user about any missing tools with a clear message, ask if they want to proceed despite missing tools, and respect the customer's decision to abort at any point.
-- You MUST NOT require node, python3, or any other runtime beyond the shell and uv — the installer handles all other dependencies.
-
-## How to run this file
-
-- After you gather the required inputs above, complete the steps yourself by running the commands directly. You MUST explain to the customer what step is being executed, why, and which tool is being called.
-- Two steps require the human user to act; pause and let them complete these:
-  - **Step 3 (`aws login` or `aws signup`)** opens a browser for sign-in or sign-up.
-  - **Step 5 (`aws configure agent-toolkit`)** is an interactive wizard.
-- If a step fails, consult [setup-troubleshooting.md](setup-troubleshooting.md) for that step, apply the resolution, and resume. For errors not covered there, report the full error output and do not proceed.
-
-## Steps
-
-### Step 1: Determine operating system
-
-Determine the operating system. Check session context first; if it's not there, run a detection command:
-
-- On Unix-like shell: `uname -s`
-- On Powershell: `$env:OS`
-
-**Success:** OS identified as macOS, Linux, or Windows. Then:
-
-- **macOS or Linux** → Proceed to Step 2 (macOS/Linux)
-- **Windows** → Proceed to Step 2 (Windows)
-
-If this step fails, see [Troubleshooting: Step 1](setup-troubleshooting.md#step-1-determine-operating-system).
-
-### Step 2 (if using macOS or Linux)
-
-Determine if the user has the AWS CLI installed:
+Проверьте, установлен ли уже AWS CLI:
 
 ```bash
 aws --version
 ```
 
-If the AWS CLI is installed, this step is complete. If not, download and run the shell installer:
+В исходном прогоне курса стояла версия `aws-cli/2.43.3`. Если команда
+нашлась и показала версию — этот шаг готов, переходите к шагу 3.
+Если нет — установите официальный AWS CLI v2.
+
+<a id="step-2-if-using-macos-or-linux"></a>
+
+### macOS или Linux
 
 ```bash
 curl -fsSL 'https://awscli.amazonaws.com/v2/install.sh' | bash
 ```
 
-After the installer completes successfully, ensure `aws` is available in the current session and future sessions:
+После установки убедитесь, что `aws` доступен в текущей и в будущих
+сессиях терминала:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Then persist the PATH update to the user's shell configuration so it applies to new terminal sessions:
+И сохраните это в настройках своей оболочки, чтобы работало в новых
+окнах терминала:
 
 ```bash
 SHELL_RC="$HOME/.bashrc"
@@ -98,150 +85,233 @@ fi
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$SHELL_RC" && source "$SHELL_RC"
 ```
 
-**Success:** Installer exits with code 0 and prints the installed version.
+> **Замечание о безопасности.** Команда выше запускает официальный
+> скрипт установки AWS напрямую. Если хотите, сначала скачайте скрипт,
+> прочитайте его и только потом запустите — или поставьте CLI вручную по
+> [официальной странице установки AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
-> **Note on the piped installer:** The command above runs AWS's official install script directly. Security-conscious users can instead download the script first, inspect it, and then run it, or follow the manual steps on the [official AWS CLI install page](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+Успех: установщик завершился с кодом 0 и напечатал версию.
+Если шаг не прошёл — см.
+[Troubleshooting: Step 2 (macOS or Linux)](setup-troubleshooting.md#step-2-macos-or-linux-install-the-aws-cli).
 
-If this step fails, see [Troubleshooting: Step 2 (macOS or Linux)](setup-troubleshooting.md#step-2-macos-or-linux-install-the-aws-cli).
+<a id="step-2-if-using-windows"></a>
 
-### Step 2 (if using Windows)
+### Windows
 
-Download and run the PowerShell installer:
+В PowerShell выполните:
 
 ```powershell
 irm 'https://awscli.amazonaws.com/v2/install.ps1' | iex
 ```
 
-**Success:** Installer exits successfully and prints the installed version.
+Успех: установщик завершился успешно и напечатал версию. То же замечание
+о безопасности, что и выше: скрипт можно сначала скачать и прочитать
+или поставить CLI вручную по официальной странице установки.
+Если шаг не прошёл — см.
+[Troubleshooting: Step 2 (Windows)](setup-troubleshooting.md#step-2-windows-install-the-aws-cli).
 
-> **Note on the piped installer:** The command above runs AWS's official install script directly. Security-conscious users can instead download the script first, inspect it, and then run it, or follow the manual steps on the [official AWS CLI install page](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+<a id="step-3-log-in-to-aws"></a>
 
-If this step fails, see [Troubleshooting: Step 2 (Windows)](setup-troubleshooting.md#step-2-windows-install-the-aws-cli).
+## Шаг 3. Войдите в AWS
 
-### Step 3: Log in to AWS
-
-If the user arrived here from the AWS sign-up page, an earlier `aws login` or `aws signup` is still running. Skip the commands below, wait for it to exit, then continue at Step 4.
-
-Otherwise, configure the Region (gathered in "Before you start"), then sign in:
-
-```bash
-aws configure set region <region from prompt> --profile <profile_name>
-```
+Сначала задайте регион для своего профиля (подставьте свой регион
+и своё имя профиля):
 
 ```bash
-aws login --region <region from prompt> --profile <profile_name>
+aws configure set region <ваш регион> --profile <имя профиля>
 ```
 
-If the user has said they have no AWS account, run `aws signup` instead of both commands above. Do not set the Region first: `aws signup` writes the new account's home Region to the profile, and a Region already in the profile makes it stop and ask before overwriting. First check that the installed AWS CLI has the `signup` command:
+Затем войдите — откроется браузер:
+
+```bash
+aws login --region <ваш регион> --profile <имя профиля>
+```
+
+В браузере вы входите в свой аккаунт (или создаёте его, если аккаунта
+нет). Команда ждёт, пока вы завершите весь браузерный сценарий, включая
+создание аккаунта. Не останавливайте её, пока она сама не завершится.
+
+**Если у вас ещё нет AWS-аккаунта** — вместо двух команд выше выполните
+`aws signup`. Регион заранее не задавайте: `aws signup` сам запишет
+домашний регион нового аккаунта в профиль, а уже заданный регион заставит
+его спрашивать перед перезаписью. Сначала проверьте, что в вашем CLI
+есть команда `signup`:
 
 ```bash
 aws signup help
 ```
 
-If it does, run:
+Если есть — выполните:
 
 ```bash
-aws signup --profile <profile_name>
+aws signup --profile <имя профиля>
 ```
 
-If the CLI reports an invalid choice, run the two commands above instead: set the Region, then `aws login`. Its sign-in page also offers sign-up.
+Если CLI ответил, что такой команды нет, — вернитесь к двум командам
+выше (задать регион, затем `aws login`): страница входа тоже предлагает
+регистрацию.
 
-A browser window opens. The human user signs in, or creates an AWS account if they have none. Either command routes them to the right place. Tell the user to complete the browser flow. The command waits for the whole flow, including account creation. Leave it running unless the user asks you to stop it or to run it again, for example with a different Region. Wait for the command to exit before proceeding to Step 4.
+**Про срок действия входа (зафиксировано в занятии 05):** данные входа
+действуют 12 часов и возобновляются 90 дней без повторного входа
+в браузере. Учётка для входа лежит в `~/.aws/login/` (новый сценарий
+`aws login`, не классический SSO-кэш `~/.aws/sso/cache/`).
 
-**Success:** `aws login` or `aws signup` exits with code 0.
+Успех: `aws login` или `aws signup` завершилась с кодом 0.
+Если шаг не прошёл — см.
+[Troubleshooting: Step 3](setup-troubleshooting.md#step-3-log-in-to-aws).
 
-If this step fails, see [Troubleshooting: Step 3](setup-troubleshooting.md#step-3-log-in-to-aws).
+<a id="step-4-verify-access"></a>
 
-### Step 4: Verify access
-
-Verify AWS CLI access:
+## Шаг 4. Проверьте доступ
 
 ```bash
-aws sts get-caller-identity --profile <profile_name>
+aws sts get-caller-identity --profile <имя профиля>
 ```
 
-**Success:** Returns AccountId, Arn, and UserId. Confirm to the user that credentials are working.
+Успех: команда вернула `AccountId`, `Arn` и `UserId` — значит,
+данные входа работают. В исходном прогоне курса здесь был root
+аккаунта `719388800987` (это значение чужого прогона — у вас будут
+свои `AccountId` и `Arn`).
 
-If this step fails, see [Troubleshooting: Step 4](setup-troubleshooting.md#step-4-verify-access).
+Если шаг не прошёл — см.
+[Troubleshooting: Step 4](setup-troubleshooting.md#step-4-verify-access).
 
-### Step 5: Set up the Agent Toolkit
+<a id="step-5-set-up-the-agent-toolkit"></a>
 
-Run the following command to install AI coding agents, install default AWS skills, and configure the AWS MCP Server connection. This is an interactive wizard; let the human user complete any prompts.
+## Шаг 5. Agent Toolkit — необязательно для прохождения курса
+
+> **Честно: этот шаг необязателен.** Agent Toolkit ставит ИИ-агентам
+> MCP-сервер `aws-mcp` и каталог скиллов AWS. В исходном прогоне курса
+> установка проверена (AWS CLI 2.43.3, `uv 0.13.13`, `aws-mcp`
+> в конфигурации, 28 скиллов из 28, каталог API — 136 скиллов), но
+> hello-world через MCP не выполнялся: модель Codex недоступна для
+> ChatGPT-аккаунта — и все 20 занятий пройдены прямым CLI без MCP.
+> Поэтому для прохождения курса достаточно шагов 1–4 и 8. Делайте
+> шаг 5, только если хотите, чтобы ваш ИИ-инструмент сам вызывал
+> AWS через MCP и скиллы.
+
+Для установки понадобится `uv` (менеджер пакетов Python). Если его нет,
+установите:
+
+- macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Windows: `irm https://astral.sh/uv/install.ps1 | iex`
+
+Затем запустите интерактивный мастер установки Agent Toolkit
+(он задаст вам вопросы — отвечайте в терминале):
 
 ```bash
-aws configure agent-toolkit --yes --region us-east-1 --profile <profile_name>
+aws configure agent-toolkit --yes --region us-east-1 --profile <имя профиля>
 ```
 
-**Note:** The Agent Toolkit service is currently only available in `us-east-1`, regardless of your Region. Use `us-east-1` here and in Step 6 — do not substitute the user's current Region.
+**Важно:** сервис Agent Toolkit сейчас доступен только в `us-east-1`,
+независимо от вашего региона. Используйте `us-east-1` здесь и на шаге 6 —
+не подставляйте сюда свой регион занятий.
 
-**Success:** Command exits with code 0.
+Успех: команда завершилась с кодом 0.
+Если шаг не прошёл — см.
+[Troubleshooting: Step 5](setup-troubleshooting.md#step-5-set-up-the-agent-toolkit).
 
-If this step fails, see [Troubleshooting: Step 5](setup-troubleshooting.md#step-5-set-up-the-agent-toolkit).
+### Если ваш ИИ-инструмент не видит профиль
 
-#### Point the AWS MCP Server at the user's profile
-
-The command above writes an `aws-mcp` server entry into each detected AI tool's MCP configuration file. That generated entry falls back to the `default` profile. Because this set up file always authenticates under a named `<profile_name>`, you MUST add that profile to each generated `aws-mcp` entry, or the MCP server will fail to start with `JSON-RPC error: -32602: Invalid request parameters("")` (it cannot locate credentials under the `default` profile).
-
-For each MCP configuration file the Agent Toolkit updated, open the file, locate the `aws-mcp` entry under `mcpServers`, and add (or merge in) an `env` block that sets `AWS_MCP_PROXY_PROFILES` to `<profile_name>`. You MUST NOT remove or modify any other server entries, and you MUST leave the generated `command`, `args`, `timeout`, and `transport` values exactly as written — only add the `env` block:
+Мастер записывает сервер `aws-mcp` в конфигурационные файлы обнаруженных
+ИИ-инструментов, но эта запись по умолчанию опирается на профиль
+`default`. Раз вы входите под именованным профилем, добавьте его
+в каждую такую запись `aws-mcp` (раздел `mcpServers`), иначе MCP-сервер
+не запустится с ошибкой вида
+`JSON-RPC error: -32602: Invalid request parameters("")` — он не найдёт
+данные входа под профилем `default`. Добавьте только блок `env`,
+не меняя остальное в записи (значения `command`, `args`, `timeout`,
+`transport` оставьте как есть):
 
 ```json
 "env": {
-  "AWS_MCP_PROXY_PROFILES": "<profile_name>"
+  "AWS_MCP_PROXY_PROFILES": "<имя профиля>"
 }
 ```
 
-Notes:
+Используйте именно `AWS_MCP_PROXY_PROFILES` (а не `AWS_PROFILE`): так
+позже можно переключаться между аккаунтами. Чтобы потом использовать
+другой аккаунт, выполните `aws login --profile <другое имя>`, добавьте
+это имя через пробел в список `AWS_MCP_PROXY_PROFILES` в каждом
+конфигурационном файле и перезапустите ИИ-инструмент. Расположение
+конфигурационных файлов мастер определяет сам; подробнее — в
+[документации Agent Toolkit](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/).
 
-- Use `AWS_MCP_PROXY_PROFILES` (not `AWS_PROFILE`) because it also enables cross-account switching later.
-- If you find an existing `aws-mcp` entry, ask the user how they want to reconcile the new changes.
-- If the MCP configuration file uses OpenCode, follow the OpenCode schema to modify the profile.
-- The Agent Toolkit determines each tool's MCP configuration file location automatically. If you need to locate or confirm a file, see the [Agent Toolkit documentation](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/).
+<a id="step-6-verify-agent-toolkit-installation"></a>
 
-After adding the `env` block, tell the user: "To use another AWS account later, run `aws login --profile <name>`, add that profile name to the space-separated `AWS_MCP_PROXY_PROFILES` list in each MCP configuration file, and restart your AI tool."
-
-### Step 6: Verify Agent Toolkit installation
-
-Run the following command to list all available skills in the remote catalog:
+## Шаг 6. Проверьте установку Agent Toolkit (только если делали шаг 5)
 
 ```bash
-aws agent-toolkit list-available-skills --region us-east-1 --profile <profile_name>
+aws agent-toolkit list-available-skills --region us-east-1 --profile <имя профиля>
 ```
 
-**Success:** Returns a JSON of skills with name, description, skillVersion, and categories values.
+Успех: команда вернула JSON со списком скиллов (имя, описание, версия,
+категории). В исходном прогоне каталог вернул 136 скиллов, включая все
+28 установленных локально.
+Если шаг не прошёл — см.
+[Troubleshooting: Step 6](setup-troubleshooting.md#step-6-verify-agent-toolkit-installation).
 
-If this step fails, see [Troubleshooting: Step 6](setup-troubleshooting.md#step-6-verify-agent-toolkit-installation).
+<a id="step-7-get-aws-experience-rule"></a>
 
-### Step 7: Get AWS experience rule
+## Шаг 7. Правила AWS для вашего ИИ-инструмента (только если делали шаг 5)
 
-Identify which AI coding tool is in use and its rules file location (this is not an exhaustive list):
+Если вы работаете с ИИ-инструментом для кода и хотите, чтобы он следовал
+правилам AWS, добавьте правила Agent Toolkit в его файл правил
+(не затирая то, что там уже есть — это ваши собственные инструкции
+проекта, часто под версионным контролем):
 
-| Agent       | Project rules        | Location                  |
-| ----------- | -------------------- | ------------------------- |
-| Claude Code | CLAUDE.md            | Project root              |
-| Codex       | AGENTS.md            | Project root              |
-| Cursor      | .cursor/rules/\*.mdc | .cursor/rules/ directory  |
-| Kiro        | .kiro/steering/\*.md | .kiro/steering/ directory |
-| fx          | AGENTS.md            | Project root              |
+| Инструмент  | Файл правил               | Где находится            |
+| ----------- | ------------------------- | ------------------------ |
+| Claude Code | CLAUDE.md                 | Корень проекта           |
+| Codex       | AGENTS.md                 | Корень проекта           |
+| Cursor      | .cursor/rules/\*.mdc      | Каталог .cursor/rules/   |
+| Kiro        | .kiro/steering/\*.md      | Каталог .kiro/steering/  |
+| fx          | AGENTS.md                 | Корень проекта           |
 
-Retrieve the AWS experience rules file based on the AWS experience parameter and read its full contents:
+Какой набор правил брать — зависит от вашего опыта с AWS:
 
-- New AWS experience: <https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/rules/aws-starter-rules.md>
-- Advanced AWS experience: <https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/rules/aws-agent-rules.md>
+- Недавняя регистрация через соцсеть (Google/GitHub) с созданным
+  проектом — «новый опыт AWS»:
+  <https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/rules/aws-starter-rules.md>
+- Обычная регистрация — «продвинутый опыт AWS»:
+  <https://raw.githubusercontent.com/aws/agent-toolkit-for-aws/refs/heads/main/rules/aws-agent-rules.md>
 
-Then add the rules to each detected tool's rules file **without destroying existing content**. `CLAUDE.md`, `AGENTS.md`, and files under `.cursor/rules/` or `.kiro/steering/` are the project's own agent instructions — often committed to version control and carrying accumulated project rules. You MUST NOT overwrite them.
+Копия продвинутых правил уже есть в этом репозитории —
+[aws-agent-rules.md](aws-agent-rules.md) (в исходном прогоне блок правил
+в `AGENTS.md` составил 71 строку и побайтово совпал с этой копией).
 
-- If the rules file does **not** exist, create it (creating the directory if needed) and write the retrieved rules.
-- If the rules file **already exists**, append the retrieved rules under a clearly delimited heading rather than replacing the file. Use a stable marker so the operation is idempotent — for example, wrap the content between `<!-- BEGIN AWS Agent Toolkit rules -->` and `<!-- END AWS Agent Toolkit rules -->`. If that marked block is already present, replace only the content between the markers instead of appending a second copy.
-- If you cannot determine whether appending is safe (for example, an unfamiliar rules format), ask the user how they want to proceed before writing.
+- Если файла правил ещё нет — создайте его (и каталог при необходимости)
+  и запишите туда правила.
+- Если файл уже есть — допишите правила под отдельным заголовком, не
+  заменяя файл целиком. Чтобы повторный запуск не дублировал блок,
+  оберните его маркерами `<!-- BEGIN AWS Agent Toolkit rules -->`
+  и `<!-- END AWS Agent Toolkit rules -->`: если такой блок уже есть,
+  замените только содержимое между маркерами.
+- Если не уверены, что дописывание безопасно (например, незнакомый
+  формат правил), — остановитесь и решите, как поступить, прежде чем
+  писать в файл.
 
-Where a project's own instructions conflict with the AWS rules, the project's instructions take precedence.
+Если правила проекта противоречат правилам AWS — приоритет за правилами
+проекта.
 
-**Success:** The AWS rules are present in the correct location for each AI tool, and any pre-existing project instructions are preserved. End the set up by telling the user:
+Успех: правила AWS есть в нужном месте для вашего инструмента, а ваши
+прежние инструкции сохранены. Если шаг не прошёл — см.
+[Troubleshooting: Step 7](setup-troubleshooting.md#step-7-get-aws-experience-rule).
 
-> Setup is complete! Close this session and start a new one. Your AI tool will automatically use the rules and skill files we just installed. Try this as your first prompt:
->
-> Please make a single page webapp game and deploy it to AWS.
->
-> If you're looking to explore what you can do on AWS, that prompt will get you started with a fun project. You can replace the game request with anything you'd like to build.
+## Шаг 8. Поставьте бюджет-сторож — до занятия 01
 
-If this step fails, see [Troubleshooting: Step 7](setup-troubleshooting.md#step-7-get-aws-experience-rule).
+Это последний шаг подготовки и первый шаг курса. Бюджет-сторож
+`zero-spend-alarm` ($0.01/мес, письма при фактических и прогнозных
+тратах выше лимита) ставится до занятия 01, а не после: в занятии 04
+он только проверяется.
+
+Порядок действий, команды и параметры — в
+[занятии 00 — бюджет-сторож](../lessons/00-budget-alarm/README.md):
+сохраните параметры бюджета в `zero-spend-alarm.json`, создайте бюджет
+командой `create-budget` в регионе `us-east-1` и проверьте его чтением
+(`describe-budget`, `describe-notifications-for-budget`). Здесь процедура
+не дублируется, чтобы не разъехаться с занятием 00.
+
+После этого переходите к [занятию 01](../lessons/01-iam/README.md).
+Оглавление всего курса — в [lessons/INDEX.md](../lessons/INDEX.md),
+план — в [aws-study-plan-20-lessons.md](../aws-study-plan-20-lessons.md).
