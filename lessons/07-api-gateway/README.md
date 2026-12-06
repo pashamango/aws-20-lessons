@@ -1,0 +1,145 @@
+# Занятие 7. API Gateway + Lambda: свой API
+
+Дата: 05.12.2026 (~23:00–23:10 PT). Аккаунт: Hack Temple, 719388800987,
+регион us-east-2, CLI-профиль `hack-temple`.
+
+## Что изучали
+
+REST API, маршруты, авторизация, троттлинг. Любой сервис начинается
+с API: один публичный HTTPS-эндпоинт, за которым стоит Lambda, без
+единого сервера.
+
+## Что сделано
+
+1. **IAM-роль `lesson7-lambda-role`** (trust — только
+   `lambda.amazonaws.com`) + политика `lesson7-lambda-policy`: только
+   `logs:CreateLogGroup/CreateLogStream/PutLogEvents` на лог-группу
+   `/aws/lambda/lesson7-hello`. ARN роли:
+   `arn:aws:iam::719388800987:role/lesson7-lambda-role`.
+2. **Функция `lesson7-hello`** (Python 3.12, 128 МБ, timeout 30 с):
+   возвращает JSON `{"message": "hello from lesson 7", "lesson": 7}`
+   через Lambda proxy integration — `statusCode: 200`, `body` как
+   JSON-строка. ARN:
+   `arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello`.
+   Код — в `lambda_function.py` рядом.
+3. **REST API `lesson7-api`**, id `pwjyhl76p0`: ресурс `/hello`,
+   метод `GET`, authorization-type `NONE`, Lambda proxy integration
+   (POST на `.../functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations`).
+   Разрешение на вызов функции — только от этого API и только метод
+   `GET /hello` (`lesson7-apigw-invoke`, `source-arn .../pwjyhl76p0/*/GET/hello`).
+4. **Деплой в stage `prod`** (deployment `uks5h8`).
+
+## Проверка hello-world
+
+Endpoint:
+
+```
+https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/hello
+```
+
+curl из Wolfram:
+
+```
+$ curl https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/hello
+{"message": "hello from lesson 7", "lesson": 7}
+HTTP_CODE:200
+```
+
+Отрицательный контроль — неверный путь:
+
+```
+$ curl https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/goodbye
+{"message":"Missing Authentication Token"}
+HTTP_CODE:403
+```
+
+То же на корне `/` — 403 `Missing Authentication Token`. В логах
+функции (`/aws/lambda/lesson7-hello`) — `START`/`END` вызова через
+API Gateway: интеграция работает end-to-end, а не только curl.
+Проверка «из браузера» — за Павлом/координатором (прямой переход по
+URL работает; см. долг про CORS ниже).
+
+## Троттлинг (по факту, не по умолчанию из головы)
+
+- `methodSettings` stage `prod` — пусто (`{}`): переопределений
+  на метод нет, действуют лимиты уровня аккаунта.
+- Лимиты аккаунта подтверждены вызовом `get-account` (а не взяты
+  из документации): **rateLimit 10000 RPS, burstLimit 5000**.
+  Порядок применения: per-client/method (usage plan + API key,
+  только REST) → per-method → account-level → региональный
+  (жёсткий). Пустой bucket → `429 Too Many Requests`.
+
+## Авторизация
+
+Публичный endpoint намеренно без авторизации — это hello-world.
+Варианты, изученные письменно (подробно — в `report-full.md`):
+
+- **IAM-авторизация** — подпись SigV4 ключами AWS, для
+  service-to-service; новых ресурсов не требует, нужна политика
+  `execute-api:Invoke` у вызывающего.
+- **Lambda authorizer** — TOKEN (legacy, один заголовок) или
+  REQUEST (предпочтителен: заголовки, query, stage vars; отсутствующий
+  identity source → 401 без вызова Lambda); возвращает IAM-политику;
+  кэш по умолчанию 300 с, действует на все методы/ресурсы.
+- **API key + usage plan** (только REST) — per-client троттлинг
+  и квоты; ключ — идентификация, а не аутентификация, для настоящей
+  защиты сочетать с authorizer.
+- **Cognito / JWT** — у REST API нет нативного generic JWT
+  (нужен Cognito authorizer или Lambda authorizer); нативный JWT —
+  у HTTP API.
+
+Ни один вариант денег при нашем масштабе не стоит; каждый требует
+передеплоя stage.
+
+## Цена
+
+Траты занятия: **$0.00** (бюджет `zero-spend-alarm` $0.01,
+ActualSpend 0.0 — проверено после всех тестов). REST API без
+месячной платы за сам API; оплата — за вызовы: Free Tier 1 млн
+вызовов/мес (первые 12 мес), наши тесты — единицы вызовов.
+Lambda-вызовы через API — единицы, в пределах Free Tier
+(1 млн вызовов + 400 000 ГБ-с в месяц).
+
+## Живой hello-world
+
+API, функция и роль **ОСТАВЛЕНЫ задеплоенными** (как функция
+занятия 6). Retention логов функции — 7 дней.
+
+## Сравнение со скиллом Agent Toolkit
+
+Скилл `aws-serverless` (v8) + референс `api-gateway.md` (см.
+`report-full.md`): совпало — форма proxy-ответа
+`{statusCode, headers, body}` с JSON-строкой (главный gotcha 502
+обойдён); троттлинг проверять по факту, а не предполагать.
+Расхождение: скилл по умолчанию рекомендует **HTTP API**
+(до ~70% дешевле за запрос, ниже latency), а REST — только ради
+его эксклюзивных фич (API keys/usage plans, валидация, кэширование,
+canary, WAF). Мы сделали REST по плану — занятие именно про
+авторизацию и троттлинг, то есть про фичи REST. Для будущего
+лендинг-бэкенда без этих фич дешевле будет HTTP API.
+
+## Долги
+
+- CORS: функция возвращает только `Content-Type`. Прямой переход
+  в браузере работает, но `fetch()` с другого сайта будет
+  заблокирован, пока Lambda не вернёт `Access-Control-Allow-Origin`
+  (при proxy-интеграции CORS-заголовки — обязанность Lambda,
+  кнопка «Enable CORS» в консоли не применяется).
+- Access logging stage не включён (`accessLogSettings` нет).
+- Per-method троттлинг не задан — действуют только лимиты аккаунта.
+- Авторизация отсутствует намеренно (hello-world).
+- Отрицательный контроль прав роли не делался (права узкие,
+  позитивная проверка есть: функция пишет только в свою лог-группу).
+
+## Идея продукта (в бэклог)
+
+**«Бэкенд для лендинга без единого сервера»** — форма на лендинге →
+API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
+(занятие 15, капстоун 20). Ядро уже живое: публичный endpoint
+отвечает 200.
+
+## Исполнитель
+
+Прямой CLI. **Отклонение от плана:** по плану исполнитель — Codex,
+но он закрыт решением Павла 05.12.2026 ~21:10 (никакого
+`codex exec` от нас). Бинарь `codex` не запускался вообще.
