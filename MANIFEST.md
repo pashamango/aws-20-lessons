@@ -84,15 +84,15 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 
 | Файл | Байт | sha256 |
 |---|---|---|
-| `README.md` | 15978 | `cf06073f1d58e8a2a1212a2a1883fe193667f73d2072ab398df2ae94be27b20e` |
+| `README.md` | 16449 | `d1d9661f4538104aeb73ab1f03da86fe8732e8432001846321c1faee3cff8a02` |
 | `aws-study-plan-20-lessons.md` | 18623 | `7f5ed4d54c0ad05a879b69abd23d38d5e006a943ce60b49cebe54f92cbcaf01c` |
 | `docs/aws-agent-rules.md` | 4107 | `f7246069033679ebb1e04a17e83571cccb35d2a511891b452b523966973bc286` |
 | `docs/setup-troubleshooting.md` | 9248 | `4ba5ca83a857b7b23238c9bcde0ae894cbc4b547943a40b445b51bb6c50c6401` |
 | `docs/setup.md` | 18803 | `4d21834580ef18cb50fae854456b8448a1951e1ca8d446643b738aec8e9c2fb7` |
 | `graph/INDEX.md` | 20252 | `543102bb5094d3d543f6dfda45190c3ee2ac9eb4bb34a3ef2b547f572edec42f` |
 | `graph/knowledge-graph.json` | 425422 | `474c05b8d1ef39b7916c1de3e6cfd6da949983e6c8212679a240167b37a2d1c1` |
-| `lessons/00-budget-alarm/README.md` | 13883 | `3ef99cd6b2903db4eac76a9b293119484d313edead8db3ae3060f6044e5a1fed` |
-| `lessons/01-iam/README.md` | 34534 | `08d6e28694003076b8e39ddc9828a478a73bdbd4304f1cc6dfee6aba9e4fb23d` |
+| `lessons/00-budget-alarm/README.md` | 14615 | `6107659fdbdda687f1f4566ef13fa06f43c051aea42951ab27f9feaeaabd9ffa` |
+| `lessons/01-iam/README.md` | 36986 | `ccaa6baa1e5793a0b0132c71ef9104ff211e56e9535e0724020c023a9765aae2` |
 | `lessons/01-iam/lesson01.sh` | 29027 | `b5bb18215f1e9fbfb71dc5a8f625232345c9dde98dfffd4dcc9fe9593a5d7037` |
 | `lessons/01-iam/policy.json` | 366 | `db82b3f6723424ea9f6e1984e3ca9987b922be054d9657c242e7b48b393fb97a` |
 | `lessons/01-iam/report-full.md` | 19727 | `b0a0ac49df9d3a377a5307be953e2c5c9dbf67f863c683b9546e0036d93355a5` |
@@ -109,7 +109,7 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/04-cloudwatch/lesson4-dashboard.json` | 447 | `df6ffc80b829879a65ddd56089f11b3a8684a88d3d83d8378a6b4da947c852c1` |
 | `lessons/04-cloudwatch/lesson4-userdata.sh` | 1128 | `c2afbb71236fd9b127777e0c20d13ac3c33e443e95574f935d6d4d6c93d7ba9a` |
 | `lessons/04-cloudwatch/report-full.md` | 10291 | `d4caa9e159a7b2637d9134fb21451c11ee9f785c0140f6d83cb2d08d740bb8f9` |
-| `lessons/05-cli-toolkit/README.md` | 19359 | `06dcb5996aa868d310d6b6b1f660c996b4d2bc04bc18702bf2546788b3e895cb` |
+| `lessons/05-cli-toolkit/README.md` | 19666 | `f4bc3f300a2af3c0a85a78604d017f13b4a82afeacf690c51edf6812e0ca02fb` |
 | `lessons/05-cli-toolkit/report-full.md` | 11177 | `c39289219d0c0e694fd26a03e6d445187321cd229847adc4befbb23439307f62` |
 | `lessons/06-lambda/README.md` | 22475 | `9d50846197a5bcea63147ade646f7e73d4e2fced86de830b93796bc03888b75f` |
 | `lessons/06-lambda/lambda_function.py` | 979 | `ba0cda0fd88164a49f535600a4c1fede609f96bc303b88d4f7caabd08fbf77ed` |
@@ -138,14 +138,14 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/10-step-functions/payload.json` | 127 | `0da3bf50d92e811328dbd3ea5dbcd7220c461d2e762c87c6c08f25453797553b` |
 | `lessons/10-step-functions/report-full.md` | 29489 | `fe91888188d9d6ff4236cbdb14527c288b44228b26165584e43035a703be2827` |
 | `lessons/10-step-functions/state-machine.json` | 2650 | `85833042ca7567900942360f5cc44c63cfc116fd4c6eaf3ad03ae68fb05bfe56` |
-| `lessons/11-athena-glue/README.md` | 19030 | `7b487549e027b6922bfd8e9a12b604a48bfcc64d0b15202eb918e9a130171b77` |
+| `lessons/11-athena-glue/README.md` | 19294 | `2f6a95c8ae65f06e6ab233925bab7eaa98f2875aa0bbe9171982cb10641b8b87` |
 | `lessons/11-athena-glue/lesson-calls.csv` | 517 | `82b043e679820c167efb9fda61b21e900c190b3b616d6bb60d405798e83a33aa` |
 | `lessons/11-athena-glue/report-full.md` | 18285 | `34ec9da93cea1e1f65d365583e5eab304a3ec16bc5b78e57dc81d0caee2f7cd1` |
-| `lessons/12-bedrock/README.md` | 11134 | `a99f68454251f2e675ae0805396d6d691b0a4a094ba1df5128073b9b1d2392ec` |
+| `lessons/12-bedrock/README.md` | 11668 | `15a6be543982abe57ec00615c7783be88517abf2e8e210b6cbeefdd322ca88c6` |
 | `lessons/12-bedrock/report-full.md` | 21064 | `980381313f7866d91319468ce36e992b353a5f3c78372a4e1911b3c469c47908` |
-| `lessons/13-polly-transcribe/README.md` | 10869 | `51dcfe361c7a0d7973f54dd9b035e68d81e9b6cb5a3a19d84c3184667c53f8d4` |
+| `lessons/13-polly-transcribe/README.md` | 11133 | `5dfd72bd3642132695cb428b6acf90274661e6ed8fa47dd8f18c7d26707e8950` |
 | `lessons/13-polly-transcribe/report-full.md` | 19811 | `0a6f6dc6f3d2c03cd7ec82f5c8fe1be93ee723a9ed8788c0e18a66c1f205e851` |
-| `lessons/14-rekognition-textract/README.md` | 15072 | `347199f09e953db72be82a04df971b623138de08629b8e2b714b27043d058d90` |
+| `lessons/14-rekognition-textract/README.md` | 15783 | `a1b9b30ec556663c192761b570721ca89c8cb8b70213706c2379d9bbd4e4703c` |
 | `lessons/14-rekognition-textract/document.png` | 33309 | `c3a390ac6298468dcce43f3df97f218d5385bae7c7b9cb9bc330f55add83a4fb` |
 | `lessons/14-rekognition-textract/gen_images.py` | 1551 | `760e46274bcfe5dba3b6adf7f2753cfe371fa724d13d512a1b4e4a00267b3727` |
 | `lessons/14-rekognition-textract/rekognition-labels.json` | 3950 | `0b8bedd52af5254aa20d4e9de24697ac86efb9ee827a35ab287e5a6d473f710d` |
@@ -169,12 +169,12 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/18-cdk-cloudformation/cdk-app/package.json` | 471 | `e1ba8e64dade7b9451895760734355c22566d9494e4483f2b10cf7fc1c5312d1` |
 | `lessons/18-cdk-cloudformation/report-full.md` | 17981 | `502d3b09a87446a4b41626a6e5b5137e978d2776b659c6c6c5a38e6a694e336d` |
 | `lessons/18-cdk-cloudformation/template.yaml` | 18609 | `736a40fdd32f98f32efc4794c85a3eab8cc6eb3075e4c7128d8df31168bf1855` |
-| `lessons/19-amplify-apprunner/README.md` | 11960 | `3dc23e5902259e9c2feb66934e17e79b0fc8a0b703b615b23538090708ab217e` |
+| `lessons/19-amplify-apprunner/README.md` | 12438 | `ffe720b78b66ed588e35a5ac647585642853a12d05004a038f75573f26c9eca7` |
 | `lessons/19-amplify-apprunner/report-full.md` | 18736 | `d7be182798b043534c38e9e42008ebdbb575aee5f066ed2be6ef016c870c569f` |
 | `lessons/20-capstone/README.md` | 16843 | `698fa75d399c9ec5933a75e074990288e4c608c0cbf9c00112827fc4a6679ad7` |
 | `lessons/20-capstone/report-full.md` | 14196 | `4716c7ecd9d5856dbdac7eec0282790a43c7fa268f9e2c51f42a46c1103f3d97` |
 | `lessons/20-capstone/template.yaml` | 9639 | `46dd626649991c242516f4716e9f36740fd904aedda9067446009215bebc0ac7` |
-| `lessons/INDEX.md` | 46641 | `867f2fac747901d40fee6995d99dd538e6a57ba74f89998a4b94c7949e89d606` |
+| `lessons/INDEX.md` | 47279 | `3215a43d74cd9ebee74a8bde7eeb5a4c82ad5540883349e48f3537f57d171aee` |
 | `skills/README.md` | 1018 | `55e57ff6c45e479601a46634c8cca29384445f51c3d085ebe6e6ce5d8b15126c` |
 | `skills/amazon-bedrock.md` | 47963 | `2ee266f52998c378e5ee08c6dd09772512c7ecfbf5d02cc52837a12db5851a95` |
 | `skills/aws-ai-ml.md` | 106009 | `4ef6d3b201f1c33ca5cdcd911b8ecc410d05e13544f09e28b69f55e6987364b5` |
