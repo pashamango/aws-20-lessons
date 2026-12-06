@@ -21,7 +21,7 @@
 | 05 | AWS CLI и Agent Toolkit (MCP) | прямой CLI + чтение конфигов (отклонение: Codex закрыт решением Павла 05.12 ~21:10, бинарь codex не запускался вообще) | $0 | зафиксировано 05.12.2026 — AWS CLI 2.43.3, uv 0.13.13, identity root 719388800987 (сессия `aws login` жива), `aws-mcp` в config.toml с `AWS_MCP_PROXY_PROFILES=hack-temple` (enabled по умолчанию; `enabled=false` относится к соседней секции computer-use), правила AWS в AGENTS.md 71 строка (побайтово = docs/aws-agent-rules.md; запись установки «137 строк» неверна), скиллы 28/28 в обоих местах (+arc-studio-master посторонняя), API-каталог 136 скиллов; MCP hello-world заблокирован (модель + запрет Павла, не повторялся); сравнение aws-storage vs CLI письменно; аккаунт не изменился, траты $0.00 |
 | 06 | Lambda: функции без серверов | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — функция lesson6-hello (Python 3.12, 128 МБ, timeout 30 с) + роль lesson6-lambda-role (только logs на свою группу + PutObject в lesson6/) + правило lesson6-hourly: ручной вызов 200, срабатывание по расписанию проверено дважды на rate(5 minutes) (06:35:57Z и 06:40:57Z, source=aws.events), затем переведено на rate(1 hour); retention логов 7 дней; ОСТАВЛЕНО включённым (живой hello-world); цена ~720 вызовов/мес, ~72 ГБ-с худший случай — запас ×5500 к Free Tier; траты $0.00 |
 | 07 | API Gateway + Lambda: свой API | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — REST API lesson7-api (pwjyhl76p0), stage prod, GET /hello → 200 {"message": "hello from lesson 7", "lesson": 7}, /goodbye → 403; троттлинг по факту 10000 RPS / 5000 burst; retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world); траты $0.00 |
-| 08 | DynamoDB: NoSQL-база | Codex | $0 | не начато |
+| 08 | DynamoDB: NoSQL-база | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 05.12.2026 — таблица lesson8-leads (on-demand, partition key lead_id) + GSI email-index (выбор email, а не status: высокая кардинальность; status — hot-partition антипаттерн), функция lesson8-leads (Python 3.12, 128 МБ, 30 с) + роль lesson8-lambda-role (только логи + PutItem/GetItem/Query/Scan на таблицу и её GSI), маршруты POST /leads, GET /leads/{id}, GET /leads/search?email= в API lesson7-api (pwjyhl76p0, stage prod, deployment pcuuhy); проверки: POST → 200, GET → тот же лид, поиск по GSI → count 1, несуществующий id → 404, дубль lead_id → 409, /hello → 200; заминка: сразу после деплоя новые маршруты ~2 мин отвечали 403 (распространение деплоя), повтор — 200; сервисный скилл amazon-dynamodb в каталоге отсутствует (только маршрутизатор aws-database + карта dynamodb.md); retention логов 7 дней; ОСТАВЛЕНО задеплоенным (живой hello-world); траты $0.00 |
 | 09 | SQS + EventBridge: очереди и события | agy | $0 | не начато |
 | 10 | Step Functions: оркестрация | Codex | $0 | не начато |
 | 11 | Athena + Glue: SQL по файлам | Codex | $0 | не начато |
@@ -59,6 +59,11 @@
 - **«Бэкенд для лендинга без единого сервера»** (занятие 07): форма на
   лендинге → API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
   (занятие 15, капстоун 20).
+- **«Каталог проектов и лидов Mindrock Capital с API»** (занятие 08):
+  таблица лидов + таблица проектов, поиск по email и по статусу, API
+  для лендинга и для агентов офиса; дальше — SES-дайджест (занятие 15)
+  и капстоун 20. Ядро уже живое: `POST /leads` пишет,
+  `GET /leads/{id}` читает, `GET /leads/search?email=` находит.
 
 ## Блокеры и решения, нужные от Павла (из занятия 01, 05.12.2026)
 
