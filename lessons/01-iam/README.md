@@ -4,9 +4,10 @@
 - **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
 - **Исполнитель:** Codex — не запустился; все шаги выполнены напрямую AWS CLI (отклонение, см. ниже)
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
-- **Статус занятия: ЗАВЕРШЕНО ПОЛНОСТЬЮ (добор 2 — Put/Get, 05.12.2026 ~21:14 PT)** —
+- **Статус занятия: завершено с зафиксированным отступлением (добор 2 — Put/Get, 05.12.2026 ~21:14 PT)** —
   assume-role от IAM-пользователя выполнен, дословный AccessDenied получен,
   Put/Get объекта от имени роли выполнены после завершения регистрации S3.
+  Бакет занятия 01 не создан (шаг 1, `NotSignedUp`) — отступление зафиксировано честно.
   Полный отчёт исполнителя:
   `lessons/01-iam/report-full.md`. Логи команд — на локальной машине
   (эфемерны, `/tmp` очищен после добора 2).
@@ -40,8 +41,8 @@ general knowledge», только read-only API.
 
 ## Путь выполнения (отклонение от плана)
 
-План требовал Codex через MCP `aws-mcp`. Codex CLI 0.153.4 не запустился вообще —
-умер до вызова инструментов:
+План требовал Codex через MCP `aws-mcp`. В занятии 01 был запуск
+`codex exec` с ошибкой — Codex CLI 0.153.4 умер до вызова инструментов:
 
 ```
 ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
@@ -50,8 +51,8 @@ ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","mes
 `aws-mcp` в `codex mcp list` показан как `enabled`, но проверить его не удалось.
 Перезапуск не пробовался: причина — недоступность модели для ChatGPT-аккаунта,
 а не зависший MCP. **Отклонение: все 7 шагов выполнены напрямую AWS CLI,
-профиль `hack-temple`, регион us-east-2.** Это та же ошибка модели, из-за которой Codex не запускался
-и раньше; исправляется доступом к ChatGPT / API-ключом (платное
+профиль `hack-temple`, регион us-east-2.** Это та же ошибка модели, из-за которой запуски Codex
+завершались ошибкой и раньше; исправляется доступом к ChatGPT / API-ключом (платное
 решение) — см. «Требующие решения».
 
 ## Шаги и квитанции
@@ -109,20 +110,29 @@ aws iam create-access-key --user-name lesson1-iam-tester --profile hack-temple
 aws iam create-role --role-name lesson1-iam-agent-role --assume-role-policy-document file://trust.json --profile hack-temple
 aws iam create-policy --policy-name lesson1-iam-agent-policy --policy-document file://policy.json --profile hack-temple
 aws iam attach-role-policy --role-name lesson1-iam-agent-role --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple
-aws sts assume-role --role-arn arn:aws:iam::719388800987:role/lesson1-iam-agent-role --role-session-name lesson1-test --profile hack-temple
+aws sts assume-role --role-arn arn:aws:iam::719388800987:role/lesson1-iam-agent-role --role-session-name lesson1-test --profile lesson1-iam-tester
 ```
 
 Помета к inline-политике пользователя (`lesson1-iam-assume`): в
 отчёте зафиксировано только её содержание — «только `sts:AssumeRole`
 на роль»; дословный JSON не записан, поэтому документ выше —
 реконструкция (**«невоспроизводимо дословно»**). Помета к
-`assume-role`: команда выполняется от имени пользователя
-`lesson1-iam-tester` (его программный ключ, созданный предыдущей
-командой), а не от root-профиля `hack-temple` — root принимать роли
-не может (`Roles may not be assumed by root accounts`, см. шаг 3).
-Вариант добора 2 (пользователь `lesson1-iam-tester-2`, scope — бакет
-занятия 2 `hack-temple-lesson2-s3-20261205`) — тот же набор команд
-с другими именами; см. `report-full.md`, «Добор 2».
+`assume-role`: команда выполняется с профилем пользователя
+(`--profile lesson1-iam-tester`, его программный ключ создан предыдущей
+командой), а не с `hack-temple`: профиль `hack-temple` — это root, а
+root принимать роли не может — с ним команда падает с
+`Roles may not be assumed by root accounts` (см. шаг 3, первый проход).
+Literal имя профиля в report-full.md не зафиксировано (команды шли
+эфемерным скриптом) — здесь имя профиля дано по имени пользователя,
+**«невоспроизводимо дословно»**. Вариант добора 2 (пользователь
+`lesson1-iam-tester-2`, scope — бакет занятия 2
+`hack-temple-lesson2-s3-20261205`) — тот же набор команд с другими
+именами; см. `report-full.md`, «Добор 2». Смена scope в доборе 2:
+политика пересоздана на бакет занятия 2 — `s3:GetObject` /
+`s3:PutObject` / `s3:ListBucket` на
+`arn:aws:s3:::hack-temple-lesson2-s3-20261205` и
+`arn:aws:s3:::hack-temple-lesson2-s3-20261205/*`
+(report-full.md, «Добор 2»).
 
 Проверки удаления (дословно из отчёта):
 

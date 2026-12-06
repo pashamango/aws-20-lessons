@@ -67,9 +67,14 @@ aws s3api create-bucket --bucket hack-temple-lesson2-s3-20261205 --region us-eas
 aws s3api put-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --versioning-configuration Status=Enabled --profile hack-temple
 aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body /tmp/lesson2-index-v1.html --content-type text/html --profile hack-temple
 aws s3api put-bucket-website --bucket hack-temple-lesson2-s3-20261205 --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' --profile hack-temple
-aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file:///tmp/lesson2-lifecycle.json --profile hack-temple
+aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file://lessons/02-s3/lifecycle.json --profile hack-temple
 aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
 ```
+
+Отличие от отчёта в одной строке выше: в report-full.md §4 команда
+put-lifecycle указывает `file:///tmp/lesson2-lifecycle.json` — временный
+файл исходного прогона, его больше нет; здесь путь заменён на файл
+в репо (`lessons/02-s3/lifecycle.json`, путь от корня репо).
 
 Имя бакета должно быть глобально уникальным — читатель придумывает
 своё (у нас — `hack-temple-lesson2-s3-20261205`). Артефакты занятия —
@@ -91,7 +96,9 @@ aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profi
   В выводе чтения есть служебное поле
   `TransitionDefaultMinimumObjectSize` (`all_storage_classes_128K`) —
   его добавил сам S3 при чтении; в исходном файле, которым правило
-  ставилось (report-full.md §4), этого поля не было.
+  ставилось (report-full.md §4), этого поля не было. Файл в репо
+  приведён к put-входу: служебное поле убрано, правило
+  `to-glacier-after-30-days` (GLACIER через 30 дней) не менялось.
 
 ## Живой результат
 

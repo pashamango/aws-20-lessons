@@ -70,8 +70,11 @@ Presto/Trino-диалект).
 Дословно из [report-full.md](report-full.md) того же занятия.
 DDL таблицы — SQL, выполняется через Athena (workgroup `primary`,
 результаты — `s3://hack-temple-lesson2-s3-20261205/athena-results/`).
-Дословной команды `aws athena start-query-execution` в report-full.md
-нет (там только QID и опрос статуса), поэтому здесь — сам SQL дословно.
+Дословной команды `aws athena start-query-execution` для DDL в
+report-full.md нет (там только QID `9ccec2df-49ed-4371-95a3-00d6d4bf419d`
+и опрос статуса) — команда запуска ниже собрана из зафиксированных
+параметров (та же честная помета, что у Q2–Q4), а SQL — дословно
+из report-full.md §3.
 
 ```bash
 aws s3 cp /tmp/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
@@ -91,6 +94,21 @@ WITH SERDEPROPERTIES (
 STORED AS TEXTFILE
 LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/'
 TBLPROPERTIES ('skip.header.line.count'='1')
+```
+
+### Команда запуска DDL (`start-query-execution`)
+
+Дословной строки запуска в report-full.md нет — команда собрана
+из зафиксированных параметров: workgroup `primary` (по умолчанию),
+результаты — `s3://hack-temple-lesson2-s3-20261205/athena-results/`,
+SQL — дословно из report-full.md §3 (проверено: строка `--query-string`
+передаёт SQL побайтово). Ожидаемый QID —
+`9ccec2df-49ed-4371-95a3-00d6d4bf419d`. Экранирование: двойные кавычки
+внутри SQL — `\"`, обратные слэши в `'escapeChar'` — `\\\\`
+в команде, что даёт `\\` в SQL.
+
+```bash
+aws athena start-query-execution --query-string "CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls ( date string, lesson int, service string, duration_ms int ) ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.OpenCSVSerde' WITH SERDEPROPERTIES ( 'separatorChar' = ',', 'quoteChar' = '\"', 'escapeChar' = '\\\\' ) STORED AS TEXTFILE LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/' TBLPROPERTIES ('skip.header.line.count'='1')" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
 ```
 
 ### Три SQL-запроса (Q2–Q4): тексты и команды запуска
@@ -242,4 +260,4 @@ $0.00 — следствие минимума 10 МБ и килобайтных 
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.
+Codex, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.
