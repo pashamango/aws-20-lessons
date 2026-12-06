@@ -85,6 +85,8 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика `lesson9-lambda-policy` роли `lesson9-lambda-role` дословно из report-full.md §2.
+
 ## Проверка hello-world
 
 Обычное сообщение:
@@ -265,4 +267,4 @@ DynamoDB в занятии 8.
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-agy, но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.
+agy, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.

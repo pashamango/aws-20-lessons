@@ -127,6 +127,8 @@ aws cloudformation delete-stack --stack-name lesson20-stack --region us-east-2 -
 6. **Расписание живо:** правило `lesson20-collector-hourly` — `ENABLED`, `rate(1 hour)`.
 7. **Траты:** бюджет `zero-spend-alarm` ($0.01) — **ActualSpend $0.0**,
    проверено после всех вызовов. Математика цены — в `report-full.md`.
+   По прайсу без тиров: правило `lesson20-collector-hourly` (`rate(1 hour)`)
+   даёт 720 событий EventBridge в месяц — 720 × $1/1 000 000 = **$0.00072/мес**.
 8. **Живые hello-world не тронуты:** CloudFront занятия 16 `ECTGZWAXOFSA8`
    Deployed, curl 200; user pool занятия 17 `us-east-2_uN9MTfh2C`
    (`lesson17-users`) на месте; Amplify занятия 19 `d1f1f9tftdbhda`

@@ -98,6 +98,8 @@ aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:7
 (см. report-full.md §2). Полный протокол команд и выводов —
 в [report-full.md](report-full.md).
 
+Файл-артефакт: [payload.json](payload.json) — входной payload запуска ветки A (`exec-a-1796542322`) дословно из report-full.md §4.
+
 ## Проверка hello-world
 
 Два запуска — по одному на каждую ветку, оба `SUCCEEDED`:
@@ -236,4 +238,4 @@ SDK-интеграции и JSONata вместо Lambda-посредников �
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.
+Codex, но исполнители Codex/agy недоступны. Бинарь `codex` в этом занятии не запускался.

@@ -2,8 +2,8 @@
 
 - **Дата:** 05.12.2026, ~22:34–22:50 PT
 - **Аккаунт:** ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
-- **Исполнитель:** прямой CLI (отклонение, см. ниже). Бинарь `codex` не
-  запускался ни разу — ни `codex exec`, ни `codex mcp list`, ни `codex --version`.
+- **Исполнитель:** прямой CLI (отклонение, см. ниже). Бинарь `codex` в
+  этом занятии не запускался — ни `codex exec`, ни `codex mcp list`, ни `codex --version`.
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
 - **Статус занятия: ЗАВЕРШЕНО (живой hello-world)** — функция
   `lesson6-hello` + роль `lesson6-lambda-role` + правило `lesson6-hourly`
@@ -62,6 +62,8 @@ Trust policy и inline-политика роли — в report-full.md §1
 (файлы `trust.json`, `policy.json`); zip собирается из
 `lambda_function.py` рядом.
 
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson6-lambda-role` дословно из report-full.md §1.
+
 ```bash
 aws iam create-role --role-name lesson6-lambda-role --assume-role-policy-document file://trust.json
 aws iam put-role-policy --role-name lesson6-lambda-role --policy-name lesson6-lambda-policy --policy-document file://policy.json
@@ -107,6 +109,17 @@ aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --reten
 
 Вывод: занятие укладывается в Free Tier с запасом в три порядка и
 больше. Платных вызовов нет, апгрейда плана не требуется.
+
+Почасовое правило и события EventBridge — честно. Правило
+`lesson6-hourly` (`rate(1 hour)`, ENABLED, оставлено включённым)
+даёт 720 событий/мес. По прайсу EventBridge $1.00 за 1 000 000
+событий ($0.000001 за событие): 720 событий правила занятия 06
+плюс 720 событий сборщика капстоуна (занятие 20,
+`lesson20-collector-hourly`) — всего 1440 событий/мес, то есть
+**$0.00144/мес**, если события тарифицируются сверх тира.
+В итоговой цене курса в корневом README ($0.00144/мес) учтены
+и 720 событий капстоуна, и 720 событий правила занятия 06. По биллингу на этом аккаунте — $0.00: правило тикает
+раз в час и оставлено включённым, списаний нет.
 
 Замечание: lifecycle-правило бакета занятия 2 (`to-glacier-after-30-days`)
 действует и на `lesson6/` — отметки старше 30 дней уйдут в Glacier.
