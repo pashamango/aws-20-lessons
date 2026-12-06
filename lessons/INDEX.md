@@ -32,11 +32,24 @@
 | 16 | CloudFront: CDN | прямой CLI (отклонение: Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 06.12.2026 — distribution ECTGZWAXOFSA8 (dmi05oyu9ntuc.cloudfront.net, Deployed за ~3 мин), OAC E3MR02ZHK08VIM, origin — REST-эндпоинт бакета занятия 2, DefaultRootObject index.html, redirect-to-https, PriceClass_100, Compress true; bucket policy дополнена statement AllowCloudFrontOAC (SourceArn = ARN distribution), публичный доступ сохранён сознательно (S3-website URL занятия 2 продолжает отвечать 200); проверки: первый запрос Miss 0.284 с, второй Hit 0.075 с, тело побайтово = index.html из S3 (sha256 b2a9868a…, 327 байт), HTTP → 301 на HTTPS; скорость с Wolfram: CloudFront с кэшем 0.070 с среднее против S3-website 0.203 с — ускорение 2.9× (базовый замер до занятия 0.219 с — 3.1×), замеры из одной точки (США); сервисный скилл amazon-cloudfront в каталоге отсутствует (только маршрутизатор aws-networking, 111 строк: OAC, SourceArn и TLS совпали, команд и параметров нет, маршрут ведёт в никуда); WAF/Shield Advanced/SecurityHeadersPolicy/signed URL не делались (долги, причины в отчёте); поправка к плану: Free Tier CloudFront — Always Free (1 ТБ + 10M запросов/мес), не «первый год»; Pricing API: фильтры usagetype не подошли, цена сверх тира не сверена по API; ОСТАВЛЕНЫ distribution и OAC; траты $0.00 |
 | 17 | Cognito: вход пользователей | Codex | $0 | не начато |
 | 18 | CDK / CloudFormation: инфраструктура как код | прямой CLI (отклонение: agy занят очередью флота, Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 06.12.2026 — CDK CLI 2.1149.0 встал за ~2 с (Node v25.9.0), `cdk init app --language typescript` ~25 с; стек lesson18-stack (S3 lesson18-stack-bucket-719388800987 + Lambda lesson18-hello Python 3.12 + REST API lesson18-api ezytvjs4dc stage prod + DynamoDB lesson18-leads PAY_PER_REQUEST, 26 ресурсов, 15 типов, synth --strict OK); bootstrap CDKToolkit CREATE_COMPLETE 06:53:21; deploy 67.13 с CREATE_COMPLETE 06:54:52 (ARN .../stack/lesson18-stack/d30715b0-f184-11f1-afd6-0affe74d2787); проверки: GET /hello → 200, POST /leads l18-001 → 200, GET /leads/l18-001 → 200, missing → 404, все ресурсы поименно живы; `cdk destroy --force` — 26/26 DELETE_COMPLETE ~06:55:49, describe → Stack does not exist, бакет 404, функция/таблица ResourceNotFound, API пуст, curl → 403; bootstrap убран тоже (CDKToolkit DELETE_COMPLETE, staging-бакет: 3 объекта + 3 версии + 3 маркера удалены, head-bucket 404); сервисные скиллы aws-cdk v2 + aws-cloudformation v3 + aws-cdk-blocks v1 В КАТАЛОГЕ ЕСТЬ (впервые в программе) и совпали с процедурой (bootstrap → synth --strict → deploy/destroy, DESTROY + autoDeleteObjects, grant*()); сознательное отступление — DeletionPolicy Delete вместо Retain (учебный стек); не применялись cfn-lint/cfn-guard, cdk-nag, drift; заминки: heredoc съел кавычки в import (TS1003, исправлено scp), версионированный staging-бакет (BucketNotEmpty, чистить версии); траты $0.00 |
-| 19 | Amplify / App Runner: деплой приложений | agy | $0 | не начато |
+| 19 | Amplify / App Runner: деплой приложений | прямой CLI (отклонение: agy занят очередью флота, Codex закрыт решением Павла 05.12 ~21:10) | $0 | завершено 06.12.2026 — приложение lesson19-amplify (d1f1f9tftdbhda, d1f1f9tftdbhda.amplifyapp.com), ветка main, ручной zip-деплой index.html v2 из бакета урока 2, job 1 SUCCEED за ~1.7 с; живой URL https://main.d1f1f9tftdbhda.amplifyapp.com/ — HTTP 200, 327 байт, sha256 b2a9868a… = index.html из S3, diff identical; App Runner НЕ запускался (Amplify не заблокирован) — по факту: закрыт для новых клиентов с 30.04.2026, бесплатного тира нет ($0.064/vCPU-hour по Pricing API), помета плана «Free Tier App Runner» неверна, замена — ECS Express Mode; скилл aws-amplify v3 ЕСТЬ (Gen 3), деплой сделан классикой сознательно (статика без фреймворка и без git — Forgejo не подключается, только github/gitlab), сервисного скилла App Runner нет (только упоминание в aws-containers + sunset); расход: 0 build-минут, 327 байт хранения, ~654 байта отдачи — $0 в тире (1000 мин / 5 ГБ / 15 ГБ); ОСТАВЛЕНО жить; траты $0.00 |
 | 20 | Капстоун: «Монитор лидов» целиком | Codex + agy | $0 | не начато |
 
 ## Бэклог идей продуктов (из занятий)
 
+- **«Хостинг демо и витрин продуктов флота»**
+  (занятие 19): Amplify Hosting — лендинг или демо любого проекта
+  флота за минуты: zip или git-push → живая HTTPS-ссылка,
+  превью-ветки под каждую фичу, $0 в пределах тира (1000
+  build-минут, 5 ГБ хранения, 15 ГБ отдачи в месяц). Ядро уже
+  живое: лендинг урока 2 на
+  https://main.d1f1f9tftdbhda.amplifyapp.com/ (HTTP 200,
+  sha256 = S3). Дальше — git-деплои из GitHub-зеркала, кастомный
+  домен через ACM, инвалидация кэша при обновлении, связка с
+  CloudFront (занятие 16) для тяжёлых витрин, SSR через Amplify
+  Compute для интерактивных демо. Поправка к плану: App Runner
+  закрыт для новых клиентов с 30.04.2026, бесплатного тира у него
+  нет — для контейнеров смотреть ECS Express Mode.
 - **«Инфраструктура одной кнопкой»**
   (занятие 18): CDK-шаблон стенда (S3 + Lambda + API + DynamoDB)
   разворачивается за ~1 минуту одной командой и удаляется одной
