@@ -43,7 +43,7 @@
 
 | Файл | Байт | sha256 |
 |---|---|---|
-| `README.md` | 4960 | `0f1cfdd02bc19b4aab1ed620e2bc8bf028944a2188550abc24e0da81b6041a22` |
+| `README.md` | 11804 | `9f92da870e69efb938ca9ee1f2f729af093cba5fcb7a5c83a6fbcffba724d18b` |
 | `docs/aws-agent-rules.md` | 4107 | `f7246069033679ebb1e04a17e83571cccb35d2a511891b452b523966973bc286` |
 | `docs/setup-troubleshooting.md` | 9248 | `4ba5ca83a857b7b23238c9bcde0ae894cbc4b547943a40b445b51bb6c50c6401` |
 | `docs/setup.md` | 14346 | `fc4d0ad783c7ccc6951651e0ce9e9f571a75c368b6b5e8087512487423cbbad7` |
