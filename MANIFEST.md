@@ -1,8 +1,10 @@
 # MANIFEST — опись репозитория
 
 Опись файлов репозитория: что где лежит, источники, счётчики и хэши
-(sha256). Секретов, ключей, телефонов, адресов и номеров карт в файлах
-репозитория нет.
+(sha256). Личных адресов электронной почты, телефонов, домашних
+адресов и номеров карт в файлах репозитория нет; что именно из
+идентификаторов осталось — см. раздел «Персональные данные
+и идентификаторы» ниже.
 
 ## Аккаунт курса
 
@@ -10,6 +12,50 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 профиль CLI `hack-temple`; Agent Toolkit установлен 05.12.2026
 (AWS CLI 2.43.3, MCP `aws-mcp`, 28 скиллов); бюджет-аларм
 `zero-spend-alarm`: лимит $0.01/мес, траты $0.00 на 05.12.2026.
+
+## Персональные данные и идентификаторы
+
+Проверено grep'ом по всему дереву (раунд 4 правок): личных
+адресов электронной почты в репозитории нет. Бывший default
+с личным адресом владельца исходного прогона в
+`lessons/20-capstone/template.yaml` убран хотфиксом: параметр
+`DigestEmail` — без default, свой адрес передаётся через
+`--parameters` (проверено в дереве: значения адреса в шаблоне нет).
+
+Что осталось в репозитории из идентификаторов:
+
+- Имена исходного прогона — оставлены намеренно (раунд 2):
+  CLI-профиль `hack-temple` и ID аккаунта `719388800987`.
+- Служебные адреса отправителей AWS (не личные): адрес
+  Cost Anomaly Detection (`lessons/04-cloudwatch/README.md`)
+  и адрес отправителя писем SES (`lessons/15-ses-sns/README.md`,
+  `lessons/15-ses-sns/report-full.md`).
+- Выдуманные тестовые адреса на `example.com` (не PII):
+  адрес подписки Cost Anomaly Detection (занятие 04),
+  адрес SES-идентичности и SNS-подписки (занятие 15),
+  тестовый лид (занятие 08), тестовый лид (занятие 18),
+  тестовый пользователь Cognito (занятие 17 — в тексте
+  помечен «выдуманный, не PII»), тестовые лиды и поиск
+  по несуществующему адресу (занятие 10).
+- Упоминания адреса без значения: «адрес владельца аккаунта»
+  (подписчик бюджета `zero-spend-alarm`, занятие 00 и
+  `lessons/INDEX.md`) и «верифицированный адрес»
+  (SES-идентичность, занятия 15 и 20) — само значение адреса
+  в репозитории не раскрыто.
+- Выдуманные тестовые имена (не реальные люди): тестовый лид
+  (занятия 08, 18), два тестовых лида с приоритетами
+  (занятие 10).
+- Имена реальных людей, телефоны, домашние адреса — отсутствуют
+  (grep по всему дереву: ноль совпадений).
+- Настоящих секретов, ключей доступа AWS и токенов нет.
+  Единственное значение пароля в репозитории — пример для
+  читателя в `lessons/17-cognito/README.md`, помеченный в тексте
+  как пример (не пароль исходного прогона; тот не раскрывается
+  и хранится только локально). Пароли и токены исходного
+  прогона в git не попадают.
+- Технические идентификаторы исходного прогона (не PII):
+  ID API, пулов и клиентов Cognito, MessageId писем, эфемерные
+  публичные IP удалённых EC2-инстансов занятий 03–04.
 
 ## Индекс ресурсов AWS для разработчиков — сборка 06.12.2026
 
@@ -31,50 +77,51 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 - Документов (doc-узлов): 402
 - Всего узлов: 644, рёбер: 683
 - Рёбра по типам: contains 42, example-of 199, related 54, requires 3, uses 385
-- Файлов в репо: 119 (+ сам MANIFEST.md — итого 120; себя манифест не хэширует,
+- Файлов в репо: 120 (+ сам MANIFEST.md — итого 121; себя манифест не хэширует,
   хэш самого себя посчитать нельзя).
 
 ### Файлы и хэши (sha256)
 
 | Файл | Байт | sha256 |
 |---|---|---|
-| `README.md` | 14620 | `564aba2c0e6bf7d3c6926cf9f0bcdca1f644a8a4949aa0b0f2fcc410eb9d8856` |
-| `aws-study-plan-20-lessons.md` | 18153 | `b9acb6d69a2731edd961555296dc3e40d64a86ea7806c284db4686a4ca9855dd` |
+| `README.md` | 15546 | `3b6b2aede845e8390f7cc489904e6d30fee4b854d98ba41126d615adbf9a3cd3` |
+| `aws-study-plan-20-lessons.md` | 18506 | `40b4f2d2f5555dfb642569b49872b697965275d3db22c0f4e78f5976ee22c276` |
 | `docs/aws-agent-rules.md` | 4107 | `f7246069033679ebb1e04a17e83571cccb35d2a511891b452b523966973bc286` |
 | `docs/setup-troubleshooting.md` | 9248 | `4ba5ca83a857b7b23238c9bcde0ae894cbc4b547943a40b445b51bb6c50c6401` |
-| `docs/setup.md` | 14346 | `fc4d0ad783c7ccc6951651e0ce9e9f571a75c368b6b5e8087512487423cbbad7` |
+| `docs/setup.md` | 18803 | `4d21834580ef18cb50fae854456b8448a1951e1ca8d446643b738aec8e9c2fb7` |
 | `graph/INDEX.md` | 20252 | `543102bb5094d3d543f6dfda45190c3ee2ac9eb4bb34a3ef2b547f572edec42f` |
 | `graph/knowledge-graph.json` | 425422 | `474c05b8d1ef39b7916c1de3e6cfd6da949983e6c8212679a240167b37a2d1c1` |
-| `lessons/00-budget-alarm/README.md` | 9769 | `a6e753b022426cc069c792210093ca6c8044dd09bbdb764c7cf996f9ba06e5ec` |
-| `lessons/01-iam/README.md` | 26484 | `709566949ebeac8c92217654ded9a3b96a5dc60dcbefa20eed36ea3e9e3eef5d` |
+| `lessons/00-budget-alarm/README.md` | 11213 | `2d510df05a4a8ce41fad06f36ca38ca58e6f8281011802805e9d7448a7326682` |
+| `lessons/01-iam/README.md` | 29376 | `8469018c13e332f92c5d5dc0bcf61332636ba01e19b09fd19ba2a1e418da9176` |
+| `lessons/01-iam/lesson01.sh` | 15879 | `c473dee29e9ff9dcd6e2088e6a40bb6d43971a3701e0a15a927145a06321b57a` |
 | `lessons/01-iam/policy.json` | 374 | `c5d0e7985702cd6909ad3ba88093284d69a1491d6a3e648decaa9afb55a04e19` |
 | `lessons/01-iam/report-full.md` | 19590 | `270b13908017edb78723ee83b782c8201a85513ca98926632fda1185668275b9` |
 | `lessons/01-iam/trust.json` | 219 | `9127f51a8372d15c133961d889b99500aa12427baba9f1cb8838290cdfd77986` |
-| `lessons/02-s3/README.md` | 11934 | `446ec137f0ab1ce0c86728dcc0cff76adcda2436692ae1cfabeff4e20a68c091` |
+| `lessons/02-s3/README.md` | 12097 | `c879b2d9722b1532ba29a5db51901eafee02c1a899962f22087f380a43cb3808` |
 | `lessons/02-s3/index-v1.html` | 303 | `56f87155feb3df8122e5b1edf6c486d90b29e096a1f5bcff475ee01c7d76e790` |
 | `lessons/02-s3/index-v2.html` | 327 | `b2a9868a051187fabd098a02f6e2964f56062bf2c121f573fe31e16ca16c3653` |
 | `lessons/02-s3/lifecycle.json` | 307 | `ea6706363ca93c01398d4b3d48a84eefcdfd0a8143e69d4145eab76645a2ca80` |
-| `lessons/02-s3/report-full.md` | 7703 | `4d27fb705c7f5503c791e4b41e6b4c1f91cde7439fb918303fa872b37be2f8cf` |
-| `lessons/03-ec2/README.md` | 7970 | `4de3e74b877566e31e1b00cab8cf57989a4048f3743c2d5672aba08a26b8d96c` |
+| `lessons/02-s3/report-full.md` | 8175 | `a36b733c4df54f126a9b3e8e70ee9ea14e2f10d8594b570f5356cc74f766688d` |
+| `lessons/03-ec2/README.md` | 8507 | `a7973a456d1bb0000cba77b678992bbbfda62cceede46df2c85d264d34dfafb6` |
 | `lessons/03-ec2/lesson3-userdata.sh` | 470 | `7a243aba907c5f629c1a71857f219fc73778f1a1ac3d93dd18cd7d06461b7880` |
 | `lessons/03-ec2/report-full.md` | 4874 | `159d753ee08bf602b3708573c9106e48055bc50ce79e6fc01b2607ca217e6d08` |
-| `lessons/04-cloudwatch/README.md` | 10430 | `f1f277516daad06f8e85590fbee46bf02947c8cf303d8be35ae7ded07285a0b0` |
+| `lessons/04-cloudwatch/README.md` | 10467 | `a06004030a97f2a5b08c1b70110b1a99fc1ae09ad97f7cf4b7f4c34d31c7183a` |
 | `lessons/04-cloudwatch/lesson4-dashboard.json` | 450 | `55f9306a2bd96b56fb91a815325571c92bef8e750908c7aedafc2a703a0685d5` |
 | `lessons/04-cloudwatch/lesson4-userdata.sh` | 1128 | `c2afbb71236fd9b127777e0c20d13ac3c33e443e95574f935d6d4d6c93d7ba9a` |
-| `lessons/04-cloudwatch/report-full.md` | 8644 | `ce7d7678d754a3dbfb507621a7545602c82a373058e0d8a5463eb61f4258bd29` |
+| `lessons/04-cloudwatch/report-full.md` | 9322 | `85afde2c7c3a50ddf693f2d34e8567680e222104f8211babfd35708d4505ab1b` |
 | `lessons/05-cli-toolkit/README.md` | 19054 | `487324d4db6a6a297c5cc6af059649e077ca9996ed2725ec96162e78e2875e2b` |
 | `lessons/05-cli-toolkit/report-full.md` | 11016 | `8ef0047d399fc43bc0a480821596858eaf5662b59c9001779973f0d175c17e2b` |
-| `lessons/06-lambda/README.md` | 19828 | `9fe992e8686e55daeccbc9ed2b665a3d24f734259f4bb8e3dadd79576a92260b` |
+| `lessons/06-lambda/README.md` | 20185 | `f8234ed1947e26c1a3d4cd2c67531cc2a5a0c61f3cd80974d422df22e363505a` |
 | `lessons/06-lambda/lambda_function.py` | 992 | `802c6438f1d308f29a71178ad0f103fa657c77a98b05109ccffa1a08299adb07` |
 | `lessons/06-lambda/policy.json` | 565 | `14a050dc3402e5174c558965468f98cba831f93a19888edceb32b3a5f82504ac` |
 | `lessons/06-lambda/report-full.md` | 16817 | `b21cfcb64d82d5320064ccb9f25873e7e8cc4f90e929464da0ebd531664470b0` |
 | `lessons/06-lambda/trust.json` | 194 | `337e225055e7f11b332ddbbf9b00d2e34b69ebcdceffaa7bffcb21297692dede` |
-| `lessons/07-api-gateway/README.md` | 12744 | `76447b1ff9f157ac13222036ae44fd4336e0e520adbd88a56709ac86cb8bb67c` |
+| `lessons/07-api-gateway/README.md` | 13336 | `8e255334826263097085ff16b2b8c53337c6f6cabf5bf3b204634f92ef90b1b5` |
 | `lessons/07-api-gateway/lambda_function.py` | 222 | `fee86595e0bd6fa2daeef5b7c96f498e21d86e3e79c12281f05b7cb00372d356` |
 | `lessons/07-api-gateway/policy.json` | 301 | `17932e56f37fe9c76fad4b1c93f54490e9b790af8c8fad8c13a4f42d24a3636a` |
 | `lessons/07-api-gateway/report-full.md` | 13953 | `ab9c9a979bec0c8a1d9c4127b7d298a645fda0daf6ae389911ce4ccc736e103c` |
 | `lessons/07-api-gateway/trust.json` | 194 | `337e225055e7f11b332ddbbf9b00d2e34b69ebcdceffaa7bffcb21297692dede` |
-| `lessons/08-dynamodb/README.md` | 14673 | `32698f39ad605652eb8ea7d9b1fee791c05d9eb869d53ee2de1f5604afba68b9` |
+| `lessons/08-dynamodb/README.md` | 15265 | `d0a9a5df618d404e28347596055d5d02ae441e5f1af21957668b3acc5e57a36e` |
 | `lessons/08-dynamodb/lambda_function.py` | 3152 | `7b2c8949dc7393dcb5593ddd495777743212f9bd16858c06ff510e15c5be9c34` |
 | `lessons/08-dynamodb/policy.json` | 659 | `a82a8651c2ed763319ecac933a81a97be4ac97f4bd3edfc0bafd7af13096354e` |
 | `lessons/08-dynamodb/report-full.md` | 24797 | `28a96724f832f7074c18b271a6631094b6dd3b4e7872e67184666c94c395b74b` |
@@ -91,9 +138,9 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/10-step-functions/payload.json` | 127 | `0da3bf50d92e811328dbd3ea5dbcd7220c461d2e762c87c6c08f25453797553b` |
 | `lessons/10-step-functions/report-full.md` | 27402 | `9e59f156376728fd71f53228b1e8b0ff7a054b81a30d2908119872629c836c35` |
 | `lessons/10-step-functions/state-machine.json` | 2635 | `a6a8f6ac5b1a62fcacdc73c759a2af21c00b8f6b4e36ed7ea31337b7e73c4503` |
-| `lessons/11-athena-glue/README.md` | 17261 | `f7f61af786ffcd5911905e2fb74a4f84fa9e5b49bf3157647c74c8458e4b78fd` |
+| `lessons/11-athena-glue/README.md` | 17279 | `3e86b6bc15825a821b90100c437644ffda349e4fa8bc9476f9015167af5970ea` |
 | `lessons/11-athena-glue/lesson-calls.csv` | 517 | `82b043e679820c167efb9fda61b21e900c190b3b616d6bb60d405798e83a33aa` |
-| `lessons/11-athena-glue/report-full.md` | 17540 | `61813e16698e219edbbe2f9810e96ab025c414005ff9f68a1d471bb5a8afa62f` |
+| `lessons/11-athena-glue/report-full.md` | 18148 | `7dae715db57f9f78a49208afcedab0779a21fa6d4976461fe8da14b3c9af9243` |
 | `lessons/12-bedrock/README.md` | 10470 | `42853eecb5af52634af42fd3e9100901c9e8632a48ccc6e82609d1ccb909e7ea` |
 | `lessons/12-bedrock/report-full.md` | 20653 | `7394764a56ab7798b03d9b489b4f0ff52f8c92b3223939357a34d8d11db9d1ff` |
 | `lessons/13-polly-transcribe/README.md` | 10421 | `520b2b35051d50d9f8c77a0196e7eb9eed3082df48d8a9028297c9c323545894` |
@@ -105,10 +152,10 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/14-rekognition-textract/report-full.md` | 24268 | `614828c23978d1c52873296fc5740c10d547004a9c4c4fd5b5dbab398f5d3e66` |
 | `lessons/14-rekognition-textract/shapes.png` | 4373 | `cb282ca10843168a6f888550d329bde49e5b6feecc5d04ecb589d79f0e877a98` |
 | `lessons/14-rekognition-textract/textract-raw.json` | 29579 | `2bb0aaa7f6dd878bb58b75a5ded4cd692a53269d7e6d7397ff3c365eb755de70` |
-| `lessons/15-ses-sns/README.md` | 14444 | `03db1d1f560b505666eda310b968831140e96196e40edc0b422475e5ce0eec72` |
-| `lessons/15-ses-sns/report-full.md` | 24627 | `6526d1387d99cd473b1e52de6f510b241be36a70e8e4882cddff3e364638d673` |
+| `lessons/15-ses-sns/README.md` | 14458 | `6035ed531244bb0fe838ac9328a089b04a4cbf948ac0ae811dd98755ceb876ec` |
+| `lessons/15-ses-sns/report-full.md` | 24911 | `158830ca3121fb05b1ba74b2039c754018e8d91198f47043b5429b45824919fb` |
 | `lessons/15-ses-sns/ses15-send.json` | 487 | `bdb54ee616404c45cdb35eefff0a9dd864173b6a4e78edcaa478ae17d4d67565` |
-| `lessons/16-cloudfront/README.md` | 14274 | `542497ca9b0f02e961e924fa2a975fcdd28ea178e627cc2a89066fcf60a370f5` |
+| `lessons/16-cloudfront/README.md` | 17605 | `543dd84db5e3def7bfd096fa87ddc32e3679eb0052c992dc2f7f8b1aa0d43d2d` |
 | `lessons/16-cloudfront/cf-dist.json` | 2558 | `7f88dfe4719c22a54d677f9628f9e3bcf83294538fb1eb220347a047d705f1ed` |
 | `lessons/16-cloudfront/report-full.md` | 19334 | `67b8f94e7f8e95daacb0afd10e5c698feafedf8fcf8407f4bee31f11d8cc7e89` |
 | `lessons/17-cognito/README.md` | 13076 | `1c7740c3cc82131b996ee1ac50c8f4ade84af53038eb0d1d1926f50dd412edeb` |
@@ -126,8 +173,8 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/19-amplify-apprunner/report-full.md` | 18599 | `74c3b2c4c87a76faf8d975467ec6c0dce95ee5840d9b342cf0305b1868d43ba4` |
 | `lessons/20-capstone/README.md` | 12566 | `fb973354570c7a4ecad03d49b44a5ca71534897012984af92faf1bf86e050760` |
 | `lessons/20-capstone/report-full.md` | 12178 | `f3673b6bcec4ec72aa9f0ac49c1cc716ceda1fba8645db09baca9014fb41f5bb` |
-| `lessons/20-capstone/template.yaml` | 9606 | `f9bb185a4c5b9c3a889f2eb7ea7d00bed754b9262f9f5cb842c71d4c704c468c` |
-| `lessons/INDEX.md` | 39658 | `570f3817c4dbdcbbea4cba2d04900e8aac8134b271787570ca26fee15a8b9a12` |
+| `lessons/20-capstone/template.yaml` | 9639 | `46dd626649991c242516f4716e9f36740fd904aedda9067446009215bebc0ac7` |
+| `lessons/INDEX.md` | 40189 | `7af3a2d966ccbe50694932a5ccae68e9b3f1c66cbe204ebda1b7c484bc45aabd` |
 | `skills/README.md` | 1018 | `55e57ff6c45e479601a46634c8cca29384445f51c3d085ebe6e6ce5d8b15126c` |
 | `skills/amazon-bedrock.md` | 47963 | `2ee266f52998c378e5ee08c6dd09772512c7ecfbf5d02cc52837a12db5851a95` |
 | `skills/aws-ai-ml.md` | 106009 | `4ef6d3b201f1c33ca5cdcd911b8ecc410d05e13544f09e28b69f55e6987364b5` |
@@ -163,5 +210,10 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 - `graph/knowledge-graph.json` парсится, нет дублей id, нет висячих рёбер, нет пустых summary.
 - Каждый скилл содержится ровно в одном домене (28/28).
 - 2–3 страницы скиллов сверены с исходниками выборочно.
-- Скан на секреты и персональные данные: секретов, ключей, телефонов, адресов, номеров карт в файлах репо нет.
+- Скан на секреты и персональные данные: личных адресов электронной
+  почты, телефонов, домашних адресов и номеров карт в файлах репо
+  нет; настоящих ключей и токенов нет. Остались только идентификаторы
+  из раздела «Персональные данные и идентификаторы» выше:
+  имена исходного прогона, служебные адреса AWS, тестовые адреса
+  на example.com и пример пароля для читателя в занятии 17.
 
