@@ -88,8 +88,8 @@
 
 ```bash
 aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
-aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://./lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
-aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch --dashboard-body file:///tmp/lesson4-dashboard.json --profile hack-temple
+aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://lessons/04-cloudwatch/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
+aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch --dashboard-body file://lessons/04-cloudwatch/lesson4-dashboard.json --profile hack-temple
 aws cloudwatch put-metric-alarm --alarm-name lesson4-cpu-high --metric-name CPUUtilization --namespace AWS/EC2 --statistic Average --period 300 --evaluation-periods 1 --threshold 80 --comparison-operator GreaterThanThreshold --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --alarm-description "Lesson 4: CPU > 80% for 5 min" --profile hack-temple
 aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --start-time 2026-12-06T05:31:34Z --end-time 2026-12-06T06:11:34Z --period 300 --statistics Average Maximum --profile hack-temple
 aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-alarm --profile hack-temple --region us-east-1

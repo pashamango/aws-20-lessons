@@ -65,16 +65,19 @@ S3 по нашему индексу (`skills/aws-storage.md` в этом реп�
 ```bash
 aws s3api create-bucket --bucket hack-temple-lesson2-s3-20261205 --region us-east-2 --create-bucket-configuration LocationConstraint=us-east-2 --profile hack-temple
 aws s3api put-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --versioning-configuration Status=Enabled --profile hack-temple
-aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body /tmp/lesson2-index-v1.html --content-type text/html --profile hack-temple
+aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body lessons/02-s3/index-v1.html --content-type text/html --profile hack-temple
 aws s3api put-bucket-website --bucket hack-temple-lesson2-s3-20261205 --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' --profile hack-temple
 aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file://lessons/02-s3/lifecycle.json --profile hack-temple
 aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
 ```
 
-Отличие от отчёта в одной строке выше: в report-full.md §4 команда
-put-lifecycle указывает `file:///tmp/lesson2-lifecycle.json` — временный
-файл исходного прогона, его больше нет; здесь путь заменён на файл
-в репо (`lessons/02-s3/lifecycle.json`, путь от корня репо).
+В исходном прогоне те же файлы лежали во временном каталоге
+(`/tmp/lesson2-index-v1.html`, `/tmp/lesson2-index-v2.html`,
+`/tmp/lesson2-lifecycle.json`) — его больше нет; и здесь, и в
+report-full.md (§3–§5) команды приведены к файлам в репо
+(`lessons/02-s3/index-v1.html`, `index-v2.html`, `lifecycle.json`;
+пути от корня репо; `--body` принимает обычный путь к файлу,
+поэтому без префикса `file://`).
 
 Имя бакета должно быть глобально уникальным — читатель придумывает
 своё (у нас — `hack-temple-lesson2-s3-20261205`). Артефакты занятия —

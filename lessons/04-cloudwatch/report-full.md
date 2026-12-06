@@ -71,7 +71,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-04f1044c7c398f597 \
 
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro \
   --security-group-ids sg-04f1044c7c398f597 \
-  --user-data file://./lesson4-userdata.sh \
+  --user-data file://lessons/04-cloudwatch/lesson4-userdata.sh \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' \
   --profile hack-temple
   -> INSTANCE=i-0a68895aba04e02a5
@@ -145,13 +145,21 @@ curl http://3.145.178.192/   # первая попытка
 
 ```bash
 aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch \
-  --dashboard-body file:///tmp/lesson4-dashboard.json --profile hack-temple
+  --dashboard-body file://lessons/04-cloudwatch/lesson4-dashboard.json --profile hack-temple
   -> { "DashboardValidationMessages": [] }
 
 aws cloudwatch get-dashboard --dashboard-name lesson4-cloudwatch \
   --query DashboardName --output text --profile hack-temple
   -> lesson4-cloudwatch
 ```
+
+Примечание к путям: в исходном прогоне JSON дашборда лежал во
+временном файле `/tmp/lesson4-dashboard.json`; команда выше приведена
+к файлу в репо (`lessons/04-cloudwatch/lesson4-dashboard.json`,
+содержимое — дословно JSON ниже). Путь user-data тоже приведён к
+форме от корня репо (`file://lessons/04-cloudwatch/lesson4-userdata.sh`
+вместо `file://./lesson4-userdata.sh` в исходном прогоне) — файл тот
+же, `lesson4-userdata.sh` рядом с отчётом.
 
 JSON дашборда:
 

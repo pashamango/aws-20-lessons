@@ -77,7 +77,7 @@ report-full.md нет (там только QID `9ccec2df-49ed-4371-95a3-00d6d4bf
 из report-full.md §3.
 
 ```bash
-aws s3 cp /tmp/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
+aws s3 cp lessons/11-athena-glue/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
 aws glue create-database --database-input '{"Name":"lesson11","Description":"Lesson 11 Athena + Glue: lesson call log"}'
 aws glue get-table --database-name lesson11 --name lesson_calls
 aws s3 cp s3://hack-temple-lesson2-s3-20261205/athena-results/670daa51-5235-4aa3-9232-287b05093fa4.csv -

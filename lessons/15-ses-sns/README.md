@@ -112,7 +112,7 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 aws sesv2 get-account --profile hack-temple --region us-east-2
 aws ses verify-email-identity --email-address owner@example.com --profile hack-temple --region us-east-2
 aws ses get-identity-verification-attributes --identities owner@example.com --profile hack-temple --region us-east-2
-aws ses send-email --cli-input-json file:///tmp/ses15-send.json --profile hack-temple --region us-east-2
+aws ses send-email --cli-input-json file://lessons/15-ses-sns/ses15-send.json --profile hack-temple --region us-east-2
 aws sns create-topic --name lesson15-alerts --profile hack-temple --region us-east-2
 aws sns subscribe --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --protocol email --notification-endpoint owner@example.com --profile hack-temple --region us-east-2
 aws sns confirm-subscription --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --token "$TOKEN" --profile hack-temple --region us-east-2

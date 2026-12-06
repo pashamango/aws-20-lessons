@@ -47,7 +47,7 @@ index.html v1 (одна страница, без PII):
 
 ```
 aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html \
-  --body /tmp/lesson2-index-v1.html --content-type text/html --profile hack-temple
+  --body lessons/02-s3/index-v1.html --content-type text/html --profile hack-temple
 → {"ETag": "\"01d1343da1c44250287b1f63eb69eaba\"", "ChecksumCRC64NVME": "8oYgjNZGq08=",
    "ChecksumType": "FULL_OBJECT", "ServerSideEncryption": "AES256",
    "VersionId": "PcfkAcFQ8AaxGgBvbSG_WeUYBqeYhLX3"}
@@ -111,7 +111,7 @@ curl -s -o /tmp/lesson2-curl-body.html -w "HTTP %{http_code}, %{size_download} b
 
 ```
 aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 \
-  --lifecycle-configuration file:///tmp/lesson2-lifecycle.json --profile hack-temple
+  --lifecycle-configuration file://lessons/02-s3/lifecycle.json --profile hack-temple
 aws s3api get-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
 → {"TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
    "Rules": [{"ID": "to-glacier-after-30-days", "Filter": {}, "Status": "Enabled",
@@ -124,7 +124,7 @@ v2 — та же страница, текст «Version 2 — updated in lesson 
 
 ```
 aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html \
-  --body /tmp/lesson2-index-v2.html --content-type text/html --profile hack-temple
+  --body lessons/02-s3/index-v2.html --content-type text/html --profile hack-temple
 → {"ETag": "\"421cec20cf94f6b8b039ada506a7807f\"", "ChecksumCRC64NVME": "PJ0j6kR06hA=",
    "ChecksumType": "FULL_OBJECT", "ServerSideEncryption": "AES256",
    "VersionId": "rfBS4m9qzPvpHKl6K.XiMGPdT4CnJA5R"}
@@ -141,6 +141,13 @@ curl -s "http://hack-temple-lesson2-s3-20261205.s3-website.us-east-2.amazonaws.c
 Возврат к первой версии не выполнялся — достаточно показать две версии
 (по заданию). Первая версия жива, возврат — одна команда
 (`get-object --version-id PcfkAcFQ8AaxGgBvbSG_WeUYBqeYhLX3`).
+
+Примечание к путям в §3–§5: в исходном прогоне файлы лежали во
+временном каталоге (`/tmp/lesson2-index-v1.html`,
+`/tmp/lesson2-index-v2.html`, `/tmp/lesson2-lifecycle.json`); команды
+выше приведены к файлам в репо (`lessons/02-s3/index-v1.html`,
+`index-v2.html`, `lifecycle.json`). Выводы команд — дословно из
+исходного прогона.
 
 ## 6. Бюджет
 

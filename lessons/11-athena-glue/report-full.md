@@ -75,10 +75,17 @@ sha256 (локальный файл = загруженный в S3 побайт�
 Загрузка:
 
 ```
-$ aws s3 cp /tmp/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
+$ aws s3 cp lessons/11-athena-glue/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
 upload: ../../tmp/lesson-calls.csv to s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
 2026-12-05 23:44:18        517 lesson-calls.csv
 ```
+
+Примечание к пути: команда выше приведена к файлу в репо
+(`lessons/11-athena-glue/lesson-calls.csv`); строка `upload: ...`
+— дословный вывод исходного прогона, где источником был
+временный файл (`/tmp/lesson-calls.csv`). При повторении команды
+с путём из репо в выводе будет путь репо. SQL-файлов в занятии
+нет: DDL и запросы — inline (см. §3 и далее), исправлять нечего.
 
 ## §2. База Glue lesson11
 
