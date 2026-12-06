@@ -65,16 +65,20 @@ AMI `ami-081aabab07ca5f9f3` — последний AL2023 по SSM-параме�
 `$VPC` — ID default VPC аккаунта в регионе `us-east-2`: в исходном
 прогоне использовался именно default VPC, но его literal ID в записи
 не зафиксирован (report-full.md §1: «VPC (default): <default VPC
-аккаунта>»). Свой default VPC узнаётся так — этой команды в отчёте
-нет, это способ получить значение, а не запись прогона:
+аккаунта>»). В отчёте нет и команды получения VPC — литеральная форма
+ниже «невоспроизводимо дословно» как запись прогона: это стандартный
+способ получить значение, а не зафиксированная строка из прогона.
+Выполняется первой, до `create-security-group`:
 
 ```bash
-aws ec2 describe-vpcs --filters Name=isDefault,Values=true
-VPC=<VpcId из вывода команды>
+VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text)
 ```
 
 Первая команда занятия без `$VPC` не запускается — определите
-переменную до `create-security-group`.
+переменную до `create-security-group`. Других неопределённых переменных
+перед первой выполняемой командой в занятии нет: дальше используются
+только literal ID прогона (`sg-…`, `i-…`, `ami-…`) и файл
+`lesson3-userdata.sh` рядом.
 
 ```bash
 aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC

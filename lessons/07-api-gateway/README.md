@@ -75,6 +75,12 @@ trust/policy JSON и квитанции (ARN роли
 ```bash
 aws iam create-role --role-name lesson7-lambda-role --assume-role-policy-document file://trust.json
 aws iam put-role-policy --role-name lesson7-lambda-role --policy-name lesson7-lambda-policy --policy-document file://policy.json
+# zip-архив для Lambda-деплоя: в отчёте зафиксирован только факт («тот же
+# файл, что задеплоен в zip», report-full.md §2); дословная строка команды
+# zip в отчёте не зафиксирована — «невоспроизводимо дословно». Стандартная
+# форма по образцу занятия 06 (имя архива — <имя-функции>.zip),
+# выполняется из каталога с lambda_function.py:
+zip lesson7-hello.zip lambda_function.py
 aws lambda create-function --function-name lesson7-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson7-lambda-role --handler lambda_function.handler --zip-file fileb://lesson7-hello.zip --memory-size 128 --timeout 30
 ```
 

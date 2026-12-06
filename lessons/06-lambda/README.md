@@ -60,13 +60,18 @@ Codex/agy недоступны: модельные вызовы Codex откло
 Дословно из [report-full.md](report-full.md) того же занятия.
 Trust policy и inline-политика роли — в report-full.md §1
 (файлы `trust.json`, `policy.json`); zip собирается из
-`lambda_function.py` рядом.
+`lambda_function.py` рядом — команда сборки архива и пауза `sleep 15`
+перед `create-function` дословно из report-full.md §2 (`sleep 15` —
+пауза на распространение роли: без неё `create-function` падает
+с «role cannot be assumed»).
 
 Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson6-lambda-role` дословно из report-full.md §1.
 
 ```bash
 aws iam create-role --role-name lesson6-lambda-role --assume-role-policy-document file://trust.json
 aws iam put-role-policy --role-name lesson6-lambda-role --policy-name lesson6-lambda-policy --policy-document file://policy.json
+python3 -m zipfile -c lesson6-hello.zip lambda_function.py
+sleep 15
 aws lambda create-function --function-name lesson6-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson6-lambda-role --handler lambda_function.handler --zip-file fileb://lesson6-hello.zip --memory-size 128 --timeout 30
 aws lambda invoke --function-name lesson6-hello --payload "{}" /tmp/lesson6/invoke-out.json
 aws events put-rule --name lesson6-hourly --schedule-expression "rate(5 minutes)" --state ENABLED --description "Lesson 6: hourly hello (test at 5 min first)"
