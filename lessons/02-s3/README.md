@@ -70,12 +70,15 @@ aws s3api put-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --versi
 aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body lessons/02-s3/index-v1.html --content-type text/html --profile hack-temple
 aws s3api put-bucket-website --bucket hack-temple-lesson2-s3-20261205 --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' --profile hack-temple
 aws s3api put-public-access-block --bucket hack-temple-lesson2-s3-20261205 --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=false,RestrictPublicBuckets=false --profile hack-temple
-# put-bucket-policy: без этой команды публичный лендинг не работает
-# (политика PublicReadGetObject — только s3:GetObject, Principal *,
-# см. report-full.md §3, JSON политики — там же). Дословной строки
-# команды put-bucket-policy в report-full.md нет — «невоспроизводимо
-# дословно»: в отчёте зафиксированы только JSON политики и проверка
-# get-bucket-policy.
+aws s3api put-bucket-policy --bucket <имя-вашего-бакета> --policy '{"Version":"2012-10-17","Statement":[{"Sid":"PublicReadGetObject","Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::<имя-вашего-бакета>/*"}]}' --profile hack-temple
+# Без этой команды публичный лендинг не работает (политика
+# PublicReadGetObject — только s3:GetObject, Principal *).
+# Помета: дословная строка команды исходного прогона в отчётах не
+# зафиксирована — «невоспроизводимо дословно»: в report-full.md §3
+# зафиксированы только JSON политики (значения выше — дословно
+# оттуда, имя бакета заменено плейсхолдером) и проверка
+# get-bucket-policy. После выполнения проверьте чтением:
+# get-bucket-policy должен вернуть ту же политику.
 aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file://lessons/02-s3/lifecycle.json --profile hack-temple
 aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
 ```

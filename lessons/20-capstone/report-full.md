@@ -110,6 +110,15 @@
 `out.json` — файл вывода для читателя, чтобы тело ответа
 сохранялось, а не уходило в stdout.
 
+Живой прогон формы `--payload '{}'` (раунд 8, 06.12.2026 ~15:03 PT):
+`aws lambda invoke --function-name lesson20-collector --payload '{}' /tmp/lesson20-payload-out.json`
+→ `StatusCode: 200`, `ExecutedVersion: $LATEST`, exit 0; тело ответа:
+`{"statusCode": 200, "body": "{\"lead_id\": \"lead-20261206T230358-44a8ef\", \"created_at\": \"2026-12-06T23:03:58.696369+00:00\"}"}`;
+запись подтверждена `get-item` (`lead-20261206T230358-44a8ef` в таблице),
+счёт таблицы после вызова — 9. Форма, падавшая в занятии 10 с
+`Invalid base64` при большем JSON, с минимальным `'{}'` здесь
+сработала. Временный файл вывода удалён после проверки.
+
 ## 5. Цена — математика $0
 
 Бюджет `zero-spend-alarm` ($0.01/мес, регион us-east-1): **ActualSpend $0.0**,

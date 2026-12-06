@@ -101,7 +101,7 @@ lesson20-collector` / `lesson20-digest`). `--payload '{}'` —
 вызова с `--payload` в отчёте не зафиксирована — **«невоспроизводимо
 дословно»**.
 
-⚠️ **Форма `--payload '{}'` живым прогоном не проверялась** (в исходном прогоне invoke были без `--payload`, в этом раунде живого прогона занятия 20 не было). В занятии 10 inline `--payload '{...}'` падал с `Invalid base64`, а рабочей оказалась только форма `fileb://`. Если `--payload '{}'` у вас упадёт так же — используйте файл: `printf '{}' > /tmp/payload.json` и `--payload fileb:///tmp/payload.json`.
+✅ **Форма `--payload '{}'` проверена живым прогоном (раунд 8, 06.12.2026 ~15:03 PT):** `aws lambda invoke --function-name lesson20-collector --payload '{}' out.json` → `StatusCode: 200`, `ExecutedVersion: $LATEST`, exit 0; создан лид `lead-20261206T230358-44a8ef` (подтверждено `get-item`), счёт таблицы после вызова — 9. В исходном прогоне invoke были без `--payload`; в занятии 10 inline `--payload '{...}'` падал с `Invalid base64`, а рабочей оказалась только форма `fileb://` — здесь минимальная форма `'{}'` сработала. Если у вас упадёт так же — используйте файл: `printf '{}' > /tmp/payload.json` и `--payload fileb:///tmp/payload.json`.
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
