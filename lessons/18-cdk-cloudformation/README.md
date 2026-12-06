@@ -28,7 +28,7 @@
 
 ## Что сделано
 
-**Исполнитель — прямой CLI** (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована; бинарь codex в этом занятии не запускался).
+**Исполнитель — прямой CLI** (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md); бинарь codex в этом занятии не запускался).
 
 **Выбор CDK против CloudFormation.** CDK CLI встал чисто и быстро:
 `npm install -g aws-cdk` — 1 пакет за ~2 с, версия 2.1149.0
@@ -38,6 +38,16 @@
 CloudFormation-шаблон приложен рядом как `template.yaml`
 (17 677 байт, побайтово эквивалентен синтезированному JSON
 20 707 байт — проверено roundtrip `json == yaml`).
+
+⚠️ **`template.yaml` — синтезированный архив, не предназначен для прямого
+`create-stack`.** Шаблон привязан к ассетам исходного аккаунта в
+staging-бакете `cdk-hnb659fds-assets-719388800987-us-east-2` (код функции
+`lesson18-hello` — S3Key `95116872d2ab46770f7c661a5e0aba01415c25026faab62ba7e457483100d399.zip`)
+и к bootstrap-окружению (параметр `/cdk-bootstrap/hnb659fds/version`):
+прямой `create-stack` с этим файлом в другом аккаунте или окружении не
+сработает — ассетов там нет. Для развёртывания используйте CDK
+(`cdk deploy`) из каталога `cdk-app/` рядом; помета — также в шапке
+самого `template.yaml`.
 
 **Стек `lesson18-stack`** — уроки 6–8 в коде (CDK-приложение —
 в `cdk-app/`: `bin/lesson18-cdk.ts`, `lib/lesson18-cdk-stack.ts`,
@@ -69,12 +79,24 @@ CREATE_COMPLETE 06:54:52. Stack ARN:
 
 ```bash
 npm install -g aws-cdk
+# cdk init — только для создания НОВОГО пустого приложения: команда
+# создаёт приложение в текущем (пустом) каталоге. Готовое приложение
+# этого занятия — в cdk-app/ рядом (report-full.md §9), запускать
+# init поверх него не надо. Все команды ниже (synth, bootstrap,
+# deploy, destroy) выполняются изнутри каталога cdk-app/.
 cdk init app --language typescript
 cdk synth --strict
 cdk bootstrap aws://719388800987/us-east-2
-npx cdk deploy --require-approval never
+npx cdk deploy --require-approval never --profile hack-temple
 npx cdk destroy --force
 ```
+
+Помета редактора (раунд 6): `--profile hack-temple` в `cdk deploy` —
+уточнение редактора по образцу других занятий (профиль курса);
+в исходном прогоне deploy шёл без `--profile` (report-full.md §4.1:
+`npx cdk deploy --require-approval never`), сессия AWS была
+свежей. Тот же `--profile` при необходимости добавляется
+и к остальным командам `cdk`.
 
 Уборка bootstrap (чтобы аккаунт остался чистым):
 

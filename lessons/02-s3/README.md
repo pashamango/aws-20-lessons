@@ -43,7 +43,8 @@ S3 по нашему индексу (`skills/aws-storage.md` в этом реп�
 
 План требовал Codex (через MCP `aws-mcp`) или agy. Исполнители недоступны:
 модель Codex недоступна для ChatGPT-аккаунта (`gpt-6.2-sol` не поддерживается
-с ChatGPT-аккаунтом), а причина недоступности agy в записях не зафиксирована.
+с ChatGPT-аккаунтом), а про agy — см.
+[дисклеймер плана](../aws-study-plan-20-lessons.md).
 **Отклонение: все шаги выполнены напрямую AWS CLI, профиль
 `hack-temple`, регион us-east-2.** Честно зафиксировано, как в занятии 1.
 
@@ -68,6 +69,13 @@ aws s3api create-bucket --bucket hack-temple-lesson2-s3-20261205 --region us-eas
 aws s3api put-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --versioning-configuration Status=Enabled --profile hack-temple
 aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body lessons/02-s3/index-v1.html --content-type text/html --profile hack-temple
 aws s3api put-bucket-website --bucket hack-temple-lesson2-s3-20261205 --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' --profile hack-temple
+aws s3api put-public-access-block --bucket hack-temple-lesson2-s3-20261205 --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=false,RestrictPublicBuckets=false --profile hack-temple
+# put-bucket-policy: без этой команды публичный лендинг не работает
+# (политика PublicReadGetObject — только s3:GetObject, Principal *,
+# см. report-full.md §3, JSON политики — там же). Дословной строки
+# команды put-bucket-policy в report-full.md нет — «невоспроизводимо
+# дословно»: в отчёте зафиксированы только JSON политики и проверка
+# get-bucket-policy.
 aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file://lessons/02-s3/lifecycle.json --profile hack-temple
 aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
 ```

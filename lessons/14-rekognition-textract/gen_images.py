@@ -10,6 +10,12 @@ d.polygon([(400, 500), (250, 350), (550, 350)], fill="green")  # green triangle
 img.save(os.path.expanduser("~/lesson14/shapes.png"))
 
 # --- document.png: 4 lines of printed synthetic text ---
+# NOTE (round 6): the reference document.png is rendered with the macOS-only
+# font /System/Library/Fonts/Supplemental/Arial.ttf (Arial 48). On any other
+# OS the try/except below falls back to the default font, so the generated
+# document.png differs and its sha256 will NOT match the reference
+# c3a390ac6298468dcce43f3df97f218d5385bae7c7b9cb9bc330f55add83a4fb.
+# Generation logic is intentionally untouched; only this note was added.
 doc = Image.new("RGB", (1000, 600), "white")
 dd = ImageDraw.Draw(doc)
 try:

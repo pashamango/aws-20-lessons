@@ -1,3 +1,13 @@
+# Синтезированный архив, не предназначен для прямого create-stack.
+# Это вывод `cdk synth` занятия 18 (CDK CLI 2.1149.0) — запись исходного
+# прогона. Шаблон привязан к bootstrap-окружению и к ассетам исходного
+# аккаунта в staging-бакете cdk-hnb659fds-assets-719388800987-us-east-2
+# (код функции lesson18-hello — S3Key
+# 95116872d2ab46770f7c661a5e0aba01415c25026faab62ba7e457483100d399.zip;
+# плюс параметр /cdk-bootstrap/hnb659fds/version, см. Parameters ниже):
+# прямой `create-stack` с этим файлом в другом аккаунте или окружении
+# не сработает — ассетов там нет. Для развёртывания используйте CDK
+# (`cdk deploy`) из каталога `cdk-app/` рядом.
 Resources:
   Lesson18BucketFEC1E650:
     Type: AWS::S3::Bucket

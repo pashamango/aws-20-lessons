@@ -2,7 +2,7 @@
 
 Дата: 05.12.2026 ~23:56 PT — 06.12.2026 00:00 PT (06.12.2026 07:56–08:00 UTC).
 Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 
 ## Предусловия
 
@@ -84,6 +84,13 @@
 
 Дословно из [report-full.md](report-full.md) того же занятия.
 
+Текст для озвучки — в переменной `$TEXT` (значение дословно
+из report-full.md §1, 122 символа):
+
+```bash
+TEXT="Serverless computing lets developers run code without managing servers. You pay only for the time your code actually runs."
+```
+
 ```bash
 aws polly describe-voices --language-code en-US --query "length(Voices)"
 aws polly synthesize-speech --text "$TEXT" --voice-id Joanna --engine standard --output-format mp3 /tmp/lesson13-hello.mp3
@@ -92,7 +99,6 @@ aws transcribe start-transcription-job --transcription-job-name lesson13-hello-2
 aws transcribe get-transcription-job --transcription-job-name lesson13-hello-20261206
 ```
 
-Текст для озвучки (`$TEXT`, 122 символа) — в report-full.md §1.
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## Проверка
@@ -146,7 +152,7 @@ aws transcribe get-transcription-job --transcription-job-name lesson13-hello-202
 
 ## Отклонения от плана
 
-- Исполнитель — прямой CLI, а не agy (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+- Исполнитель — прямой CLI, а не agy (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 - Текст для озвучки — синтетика про бессерверные вычисления,
   а не цитата из книги: цитаты из произведений в тестовых
   данных не используются (правило занятий: только нейтральный

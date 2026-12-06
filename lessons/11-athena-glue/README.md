@@ -77,11 +77,20 @@ report-full.md нет (там только QID `9ccec2df-49ed-4371-95a3-00d6d4bf
 из report-full.md §3.
 
 ```bash
-aws s3 cp lessons/11-athena-glue/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
-aws glue create-database --database-input '{"Name":"lesson11","Description":"Lesson 11 Athena + Glue: lesson call log"}'
-aws glue get-table --database-name lesson11 --name lesson_calls
-aws s3 cp s3://hack-temple-lesson2-s3-20261205/athena-results/670daa51-5235-4aa3-9232-287b05093fa4.csv -
+aws s3 cp lessons/11-athena-glue/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv --profile hack-temple --region us-east-2
+aws glue create-database --database-input '{"Name":"lesson11","Description":"Lesson 11 Athena + Glue: lesson call log"}' --profile hack-temple --region us-east-2
+aws glue get-table --database-name lesson11 --name lesson_calls --profile hack-temple --region us-east-2
+aws s3 cp s3://hack-temple-lesson2-s3-20261205/athena-results/<QID>.csv - --profile hack-temple --region us-east-2
 ```
+
+Помета редактора (раунд 6): `<QID>` — плейсхолдер. Свой QID
+читатель берёт из вывода своего `start-query-execution`
+(поле `QueryExecutionId`); файл результата лежит в
+`athena-results/<QID>.csv`. В исходном прогоне здесь стоял
+QID запроса Q4 `670daa51-5235-4aa3-9232-287b05093fa4` — у
+постороннего читателя такого файла нет, поэтому дословный
+QID из команды убран (как историческая квитанция он
+остался в report-full.md §4 и в подписях запросов ниже).
 
 ```sql
 CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls (
@@ -106,9 +115,12 @@ SQL — дословно из report-full.md §3 (проверено: строк
 `9ccec2df-49ed-4371-95a3-00d6d4bf419d`. Экранирование: двойные кавычки
 внутри SQL — `\"`, обратные слэши в `'escapeChar'` — `\\\\`
 в команде, что даёт `\\` в SQL.
+**Помета (раунд 6): собранная команда запуска DDL не проверена
+живым прогоном — живого прогона Athena в этом раунде нет;
+до живого прогона она считается непроверенной.**
 
 ```bash
-aws athena start-query-execution --query-string "CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls ( date string, lesson int, service string, duration_ms int ) ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.OpenCSVSerde' WITH SERDEPROPERTIES ( 'separatorChar' = ',', 'quoteChar' = '\"', 'escapeChar' = '\\\\' ) STORED AS TEXTFILE LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/' TBLPROPERTIES ('skip.header.line.count'='1')" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
+aws athena start-query-execution --query-string "CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls ( date string, lesson int, service string, duration_ms int ) ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.OpenCSVSerde' WITH SERDEPROPERTIES ( 'separatorChar' = ',', 'quoteChar' = '\"', 'escapeChar' = '\\\\' ) STORED AS TEXTFILE LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/' TBLPROPERTIES ('skip.header.line.count'='1')" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple --region us-east-2
 ```
 
 ### Три SQL-запроса (Q2–Q4): тексты и команды запуска
@@ -125,11 +137,15 @@ report-full.md нет (там только QID и опрос статуса), п
 `70a350c0-e316-45b1-a44e-f8f666f1892f`, Q4 —
 `670daa51-5235-4aa3-9232-287b05093fa4`. Всего выполнений в занятии —
 4: DDL выше + 3 SQL-запроса.
+**Помета (раунд 6): собранные команды запуска Q2–Q4 тоже не
+проверены живым прогоном — живого прогона Athena в этом раунде
+нет; до живого прогона они считаются непроверенными.**
+Сами QID выше — из исходного прогона; у читателя будут свои.
 
 ```bash
-aws athena start-query-execution --query-string "SELECT COUNT(*) AS total, COUNT(DISTINCT lesson) AS lessons, COUNT(DISTINCT service) AS services FROM lesson11.lesson_calls" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
-aws athena start-query-execution --query-string "SELECT service, COUNT(*) AS calls, AVG(duration_ms) AS avg_ms, MAX(duration_ms) AS max_ms FROM lesson11.lesson_calls GROUP BY service ORDER BY calls DESC" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
-aws athena start-query-execution --query-string "SELECT date, lesson, service, duration_ms FROM lesson11.lesson_calls ORDER BY duration_ms DESC LIMIT 10" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple
+aws athena start-query-execution --query-string "SELECT COUNT(*) AS total, COUNT(DISTINCT lesson) AS lessons, COUNT(DISTINCT service) AS services FROM lesson11.lesson_calls" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple --region us-east-2
+aws athena start-query-execution --query-string "SELECT service, COUNT(*) AS calls, AVG(duration_ms) AS avg_ms, MAX(duration_ms) AS max_ms FROM lesson11.lesson_calls GROUP BY service ORDER BY calls DESC" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple --region us-east-2
+aws athena start-query-execution --query-string "SELECT date, lesson, service, duration_ms FROM lesson11.lesson_calls ORDER BY duration_ms DESC LIMIT 10" --result-configuration OutputLocation=s3://hack-temple-lesson2-s3-20261205/athena-results/ --profile hack-temple --region us-east-2
 ```
 
 Тот же текст запросов — построчно (как хранится в Athena):
@@ -260,4 +276,4 @@ $0.00 — следствие минимума 10 МБ и килобайтных 
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.
+Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.

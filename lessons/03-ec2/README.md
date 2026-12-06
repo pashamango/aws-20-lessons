@@ -25,8 +25,8 @@
 ## Отклонение исполнителя (честно)
 
 По плану исполнитель — agy, но исполнители недоступны: модель Codex
-недоступна для ChatGPT-аккаунта, а причина недоступности agy в записях
-не зафиксирована. Занятие выполнено напрямую AWS CLI — как занятия 1–2.
+недоступна для ChatGPT-аккаунта, а про agy — см.
+[дисклеймер плана](../aws-study-plan-20-lessons.md). Занятие выполнено напрямую AWS CLI — как занятия 1–2.
 
 ## Что сделано
 
@@ -72,7 +72,7 @@ AMI `ami-081aabab07ca5f9f3` — последний AL2023 по SSM-параме�
 Выполняется первой, до `create-security-group`:
 
 ```bash
-VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text)
+VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text --profile hack-temple --region us-east-2)
 ```
 
 Первая команда занятия без `$VPC` не запускается — определите
@@ -82,12 +82,12 @@ VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0
 `lesson3-userdata.sh` рядом.
 
 ```bash
-aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC
-aws ec2 authorize-security-group-ingress --group-id sg-051333e4654b26d83 --protocol tcp --port 80 --cidr 0.0.0.0/0
-aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-051333e4654b26d83 --user-data file://./lesson3-userdata.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=lesson3-ec2}]"
-aws ec2 wait instance-status-ok --instance-ids i-09e96ae58fcc372e0
-aws ec2 create-image --instance-id i-09e96ae58fcc372e0 --name lesson3-ec2-snapshot-20261205 --description "Lesson 3 EC2 snapshot: nginx hello-world on AL2023" --no-reboot
-aws ec2 terminate-instances --instance-ids i-09e96ae58fcc372e0
+aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC --profile hack-temple --region us-east-2
+aws ec2 authorize-security-group-ingress --group-id sg-051333e4654b26d83 --protocol tcp --port 80 --cidr 0.0.0.0/0 --profile hack-temple --region us-east-2
+aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-051333e4654b26d83 --user-data file://./lesson3-userdata.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=lesson3-ec2}]" --profile hack-temple --region us-east-2
+aws ec2 wait instance-status-ok --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
+aws ec2 create-image --instance-id i-09e96ae58fcc372e0 --name lesson3-ec2-snapshot-20261205 --description "Lesson 3 EC2 snapshot: nginx hello-world on AL2023" --no-reboot --profile hack-temple --region us-east-2
+aws ec2 terminate-instances --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
