@@ -99,6 +99,17 @@
 6. `aws events describe-rule --name lesson20-collector-hourly` →
    `ENABLED  rate(1 hour)`.
 
+Помета редактора (раунд 6) о расхождении invoke, историческая
+запись выше не переписывается: в исходном прогоне вызовы даны
+без `--payload` и без файла вывода (`aws lambda invoke
+--function-name lesson20-collector` / `lesson20-digest`, пп. 1
+и 4 выше). Каноническая форма для читателя — в README того же
+занятия: `aws lambda invoke --function-name lesson20-collector
+--payload '{}' out.json` (и аналогично для digest). `--payload
+'{}'` — минимальный пустой JSON (обе функции вход не читают),
+`out.json` — файл вывода для читателя, чтобы тело ответа
+сохранялось, а не уходило в stdout.
+
 ## 5. Цена — математика $0
 
 Бюджет `zero-spend-alarm` ($0.01/мес, регион us-east-1): **ActualSpend $0.0**,

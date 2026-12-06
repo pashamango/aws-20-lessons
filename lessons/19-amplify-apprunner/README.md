@@ -2,6 +2,7 @@
 
 Дата: 06.12.2026 (~07:00–07:10 PT). Аккаунт: 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
+**Статус: завершено с отступлением** — Amplify задеплоен и жив (job 1 SUCCEED, URL отвечает 200), но App Runner не запускался (см. «Проверка hello-world»).
 
 ## Предусловия
 
@@ -27,7 +28,7 @@
 
 ## Что сделано
 
-**Исполнитель — прямой CLI** (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована; бинарь codex в этом занятии не запускался).
+**Исполнитель — прямой CLI** (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md); бинарь codex в этом занятии не запускался).
 
 **Выбор пути — классический Amplify Hosting, ручной деплой из zip.**
 Скилл `aws-amplify` v3 ведёт в Gen 3 (`aws amplifygen3 create` +
@@ -66,6 +67,11 @@ aws amplify create-branch --app-id d1f1f9tftdbhda --branch-name main --region us
 # с index.html):
 zip /tmp/lesson19-site.zip index.html
 aws amplify create-deployment --app-id d1f1f9tftdbhda --branch-name main --region us-east-2
+# Извлечение zipUploadUrl: URL читается из вывода create-deployment
+# выше — поле zipUploadUrl (и jobId 1), см. report-full.md §3.
+# Дословной команды извлечения в report-full.md нет: в прогоне URL
+# читался напрямую из вывода команды — «невоспроизводимо дословно».
+# Параметры подписи URL в выводе не печатаются.
 curl -X PUT -H "Content-Type: application/zip" --data-binary @/tmp/lesson19-site.zip "<zipUploadUrl>"
 aws amplify start-deployment --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2
 aws amplify get-job --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2

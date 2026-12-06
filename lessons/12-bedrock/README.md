@@ -1,7 +1,8 @@
 # Занятие 12. Bedrock: большие модели
 
 Дата: 05.12.2026 (~23:52 PT, 06.12.2026 07:52 UTC). Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
+**Статус: завершено с отступлением** — единственный вызов Converse API выполнен, но дал фактически неверный ответ, зафиксированный как ожидаемый (см. «Что сделано», п. 4).
 
 ## Предусловия
 
@@ -75,10 +76,10 @@ guardrails. ИИ внутри наших сервисов без своего GP
 Дословно из [report-full.md](report-full.md) того же занятия.
 
 ```bash
-aws bedrock list-foundation-models --query "modelSummaries[].[modelId,modelName,providerName]"
-aws bedrock get-foundation-model --model-identifier amazon.nova-micro-v1:0
+aws bedrock list-foundation-models --query "modelSummaries[].[modelId,modelName,providerName]" --profile hack-temple --region us-east-2
+aws bedrock get-foundation-model --model-identifier amazon.nova-micro-v1:0 --profile hack-temple --region us-east-2
 aws bedrock-runtime converse --profile hack-temple --region us-east-2 --model-id us.amazon.nova-micro-v1:0 --messages '[{"role":"user","content":[{"text":"Ответь одним предложением: что такое бессерверные вычисления?"}]}]' --inference-config '{"maxTokens":100,"temperature":0}' --output json
-aws bedrock list-guardrails
+aws bedrock list-guardrails --profile hack-temple --region us-east-2
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
@@ -136,7 +137,7 @@ Nova Micro — «lowest cost / fast + cheap». Расхождения: скил�
 
 ## Отклонения от плана
 
-- Исполнитель — прямой CLI, а не Codex (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+- Исполнитель — прямой CLI, а не Codex (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 - Промпт — не суммаризация абзаца, а одно предложение-определение:
   короче и дешевле, токены и цена считаются так же, а ошибка
   модели на определении оказалась ценнее суммаризации — она

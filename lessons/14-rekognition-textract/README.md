@@ -2,7 +2,8 @@
 
 Дата: 06.12.2026 00:03–00:08 PT (06.12.2026 08:03–08:08 UTC).
 Аккаунт: 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+Исполнитель — прямой CLI (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
+**Статус: завершено с отступлением** — вместо 10 фото по плану сделано 1 синтетическое изображение; Rekognition распознал верно 1 объект из 3 и дал 10 ложных лейблов (см. «Отклонения от плана»).
 
 ## Предусловия
 
@@ -38,6 +39,11 @@
    `document.png` — 1000×600, 4 строки печатного текста про
    бессерверные вычисления (33309 байт, sha256
    `c3a390ac6298468dcce43f3df97f218d5385bae7c7b9cb9bc330f55add83a4fb`).
+   Помета: `document.png` набран шрифтом Arial 48 с macOS
+   (`/System/Library/Fonts/Supplemental/Arial.ttf`, см.
+   `gen_images.py`); на других ОС скрипт падает в fallback
+   на шрифт по умолчанию — картинка получается другой, и
+   эталонный sha256 выше не сойдётся.
    Оба лежат в бакете занятия 2 под префиксом `vision/`.
 2. **Rekognition — `detect-labels`** (`--max-labels 20`,
    `--min-confidence 50`, `LabelModelVersion: 3.0`): 11 лейблов.
@@ -91,17 +97,35 @@
 Дословно из [report-full.md](report-full.md) того же занятия.
 
 ```bash
-aws s3 cp lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
-aws s3 cp lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
+aws s3 cp ~/lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
+aws s3 cp ~/lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
 aws rekognition detect-labels --image "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/shapes.png}" --max-labels 20 --min-confidence 50
 aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/document.png}"
 ```
+
+Помета редактора (раунд 6) к путям: в исходном прогоне команды
+загрузки даны с путём `lesson14/shapes.png` (относительно рабочего
+каталога прогона); каталога `lesson14/` в репо нет. Генератор
+`gen_images.py` сохраняет файлы в `~/lesson14/` (см. сам скрипт),
+поэтому выше — фактический путь `~/lesson14/shapes.png` и
+`~/lesson14/document.png`. В репо те же файлы лежат рядом с этой
+записью: `lessons/14-rekognition-textract/shapes.png` и
+`document.png` — их тоже можно загружать, путь подставить свой.
+Историческая запись в report-full.md §1 не переписывается.
 
 Независимая проверка парсером скилла (сырой ответ — `textract-raw.json` рядом):
 
 ```bash
 venv/bin/python <каталог скилла>/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
 ```
+
+Помета редактора (раунд 6): проверка парсером скилла требует venv
+и скриптов скилла, которых в репо нет. Venv создавался в папке
+занятия по пинам скилла, а сам скилл
+`ocr-document-processing-skill` (включая `scripts/parse.py`) —
+внешний, на локальной машине исполнителя (см. report-full.md §5);
+читатель ставит скилл и собирает venv сам, путь к каталогу скилла
+подставляет свой.
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
@@ -164,7 +188,7 @@ $0.0025 (Rekognition $0.001 + Textract $0.0015).
 
 ## Отклонения от плана
 
-- Исполнитель — прямой CLI, а не Codex (Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована).
+- Исполнитель — прямой CLI, а не Codex (Codex недоступен: модель недоступна для ChatGPT-аккаунта; agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md)).
 - Hello-world по плану — «проставить теги на 10 фото»:
   сделано 1 синтетическое изображение вместо 10 фото —
   фото людей и чужие изображения в тестовых данных
