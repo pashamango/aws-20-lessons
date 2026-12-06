@@ -12,6 +12,21 @@
   Полный отчёт: `lessons/06-lambda/report-full.md`. Код функции:
   `lessons/06-lambda/lambda_function.py`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` — след
+  функции пишется в префикс `lesson6/` этого бакета), 04 (бюджет)
+  и 05 (CLI/профиль). Код функции — `lambda_function.py` рядом.
+
 ## Что изучали
 
 Функции, триггеры, время жизни, лимиты, слои. Код, который живёт
@@ -41,6 +56,45 @@ Codex (см. занятие 1). **Отклонение: всё сделано н
 | 6. Сравнение со скиллом `aws-serverless` | ✅ письменно | См. раздел ниже. Главное расхождение: скилл рекомендует EventBridge **Scheduler** вместо rules с schedule expression; мы пошли по плану (rule) — зафиксировано как долг. |
 | 7. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, ActualSpend **0.0 USD**, HEALTHY. |
 | 8. Аккаунт не изменился | ✅ только занятие 6 | Единственная функция — `lesson6-hello`; единственное правило — `lesson6-hourly`; единственная lesson-роль — `lesson6-lambda-role`. Бакет занятия 2 на месте, других изменений нет. |
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+Trust policy и inline-политика роли — в report-full.md §1
+(файлы `trust.json`, `policy.json`); zip собирается из
+`lambda_function.py` рядом.
+
+```bash
+aws iam create-role --role-name lesson6-lambda-role --assume-role-policy-document file://trust.json
+aws iam put-role-policy --role-name lesson6-lambda-role --policy-name lesson6-lambda-policy --policy-document file://policy.json
+aws lambda create-function --function-name lesson6-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson6-lambda-role --handler lambda_function.handler --zip-file fileb://lesson6-hello.zip --memory-size 128 --timeout 30
+aws lambda invoke --function-name lesson6-hello --payload "{}" /tmp/lesson6/invoke-out.json
+aws events put-rule --name lesson6-hourly --schedule-expression "rate(5 minutes)" --state ENABLED --description "Lesson 6: hourly hello (test at 5 min first)"
+aws events put-targets --rule lesson6-hourly --targets "Id=1,Arn=arn:aws:lambda:us-east-2:719388800987:function:lesson6-hello"
+aws events put-rule --name lesson6-hourly --schedule-expression "rate(1 hour)" --state ENABLED
+aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --retention-in-days 7
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `lambda invoke` → `StatusCode: 200`, тело `{"statusCode": 200,
+  "body": "hello from lesson 6"}`.
+- В S3 `lesson6/` появляется объект-маркер (129 байт); в логах
+  `/aws/lambda/lesson6-hello` — `lesson6-hello invoked at
+  2026-12-06T06:35:32.965701+00:00 source=manual`.
+- После `rate(5 minutes)`: два срабатывания по расписанию —
+  06:35:57Z и 06:40:57Z, оба с `source=aws.events`,
+  `detail-type=Scheduled Event`, S3-объекты по 148 байт.
+  Ручной вызов отличается полем `source=manual`.
+- `describe-rule` после перевода → Schedule `rate(1 hour)`,
+  State ENABLED.
+- `describe-log-groups` → лог-группа `/aws/lambda/lesson6-hello`,
+  Retention 7.
+- Бюджет: ActualSpend **0.0 USD**, HEALTHY.
 
 ## Честная математика цены (всё сходится)
 

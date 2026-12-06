@@ -3,6 +3,21 @@
 Дата: 05.12.2026 (~23:00–23:10 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`, API
+`pwjyhl76p0`) — пример пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 06 (Lambda: функция, роль, least privilege),
+  04 (бюджет) и 05 (CLI/профиль). Код функции — `lambda_function.py`
+  рядом.
+
 ## Что изучали
 
 REST API, маршруты, авторизация, троттлинг. Любой сервис начинается
@@ -28,6 +43,25 @@ REST API, маршруты, авторизация, троттлинг. Любо
    Разрешение на вызов функции — только от этого API и только метод
    `GET /hello` (`lesson7-apigw-invoke`, `source-arn .../pwjyhl76p0/*/GET/hello`).
 4. **Деплой в stage `prod`** (deployment `uks5h8`).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия. В отчёте
+команды даны в сокращённой форме (без `--rest-api-id` /
+`--resource-id`); полная форма с ID — в занятии 08,
+report-full.md §4. ID API (`pwjyhl76p0`) — из нашего прогона;
+у читателя будет свой.
+
+```bash
+aws apigateway create-rest-api --name lesson7-api
+aws apigateway create-resource --parent-id <root> --path-part hello
+aws apigateway put-method --http-method GET --authorization-type NONE
+aws apigateway put-integration --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:719388800987:function:lesson7-hello/invocations
+aws lambda add-permission --statement-id lesson7-apigw-invoke --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-2:719388800987:pwjyhl76p0/*/GET/hello
+aws apigateway create-deployment --stage-name prod
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

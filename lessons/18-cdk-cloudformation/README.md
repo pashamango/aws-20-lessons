@@ -3,6 +3,23 @@
 Дата: 06.12.2026 (~06:50–07:00 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 06–08 (стек воспроизводит их: S3 + Lambda + API +
+  DynamoDB), 04 (бюджет) и 05 (CLI/профиль).
+- Node.js + npm для CDK (у нас — Node v25.9.0, `aws-cdk` 2.1149.0).
+  CDK-приложение — в `cdk-app/` рядом, синтезированный шаблон —
+  `template.yaml` рядом.
+
 ## Что изучали
 
 Описание инфраструктуры кодом, стеки, удаление одной командой.
@@ -46,6 +63,28 @@ Bootstrap окружения: `cdk bootstrap aws://719388800987/us-east-2` —
 Деплой: `cdk deploy --require-approval never` — 67.13 с,
 CREATE_COMPLETE 06:54:52. Stack ARN:
 `arn:aws:cloudformation:us-east-2:719388800987:stack/lesson18-stack/d30715b0-f184-11f1-afd6-0affe74d2787`.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+Аккаунт в `bootstrap` — наш; читатель подставляет свой.
+
+```bash
+npm install -g aws-cdk
+cdk init app --language typescript
+cdk synth --strict
+cdk bootstrap aws://719388800987/us-east-2
+npx cdk deploy --require-approval never
+npx cdk destroy --force
+```
+
+Уборка bootstrap (чтобы аккаунт остался чистым):
+
+```bash
+aws cloudformation delete-stack --stack-name CDKToolkit
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

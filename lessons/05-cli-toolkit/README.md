@@ -11,6 +11,20 @@
   Новых ресурсов не создано, аккаунт не изменился. Полный отчёт:
   `lessons/05-cli-toolkit/report-full.md`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`; занятие —
+  проверка уже сделанной установки: CLI, профиль, MCP-конфиг, скиллы).
+- Регион: в курсе `us-east-2`; свой регион допустим.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 01–04 (профиль и CLI настроены при установке;
+  бюджет — занятие 04; новых ресурсов занятие не создаёт).
+
 ## Что изучали
 
 Профили, SSO/`aws login`, MCP-сервер `aws-mcp`, скиллы Agent Toolkit
@@ -53,6 +67,20 @@ S3-бакет, кладёт файл, читает обратно; вызват�
 | 9. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, ActualSpend **0.0 USD**. (Моя ошибка при проверке: первый вызов `describe-budget` был без `--profile` и упал с `NoCredentials` — дефолтный профиль пуст; повтор с `--profile hack-temple` прошёл.) |
 | 10. Аккаунт не изменился | ✅ чисто | 0 IAM-пользователей, только 2 service-linked роли, 0 дашбордов, 0 алермов, `AccountMFAEnabled: 1`, единственный бакет — `hack-temple-lesson2-s3-20261205` (занятие 2, `head-bucket` OK). |
 
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+
+```bash
+aws --version
+aws configure list --profile hack-temple
+aws sts get-caller-identity --profile hack-temple
+aws agent-toolkit list-available-skills --region us-east-1 --profile hack-temple
+aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-alarm --region us-east-1 --profile hack-temple --query "Budget.[BudgetLimit.Amount, CalculatedSpend.ActualSpend.Amount]"
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
 ## Сравнение: скилл `aws-storage` против прямого CLI (по факту)
 
 Скилл — `skills/aws-storage.md` в этом репо (181 строка, v2). Что он
@@ -78,6 +106,23 @@ reference-файлах сервисов. Hello-world занятия 5 по пл�
 MCP создаёт бакет») — выдумка плана, а не процедура скилла. Поэтому
 блокировка MCP-пути не лишает занятие содержания: содержание — сама
 проверка установки и это сравнение.
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `aws --version` → `aws-cli/2.43.3 Python/3.14.10 Darwin/25.6.0`;
+  `uv --version` → `uv 0.13.13` (совпали с установкой 05.12.2026).
+- `aws configure list --profile hack-temple` → region `us-east-2`,
+  тип учётных данных `login`.
+- `aws sts get-caller-identity` → `{"UserId": "719388800987",
+  "Account": "719388800987", "Arn": "arn:aws:iam::719388800987:root"}`.
+- `aws agent-toolkit list-available-skills` → JSON, exit 0; в каталоге
+  **136** скиллов, все 28 установленных входят в список.
+- `describe-budget` → `0.01  0.0` (лимит $0.01, траты $0.0).
+- Чистота аккаунта: 0 IAM-пользователей, только 2 service-linked роли,
+  0 дашбордов, 0 алертов, `AccountMFAEnabled: 1`, единственный бакет —
+  `hack-temple-lesson2-s3-20261205` (занятие 2, `head-bucket` OK).
 
 ## Открытия занятия
 

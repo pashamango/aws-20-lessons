@@ -6,6 +6,24 @@
 решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
 ни в каком виде).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`, адрес
+`minutta@gmail.com`) — пример пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Свой email-адрес для верификации (у нас — `minutta@gmail.com`) и
+  доступ к его почте: ссылки подтверждения верификации SES и подписки
+  SNS приходят письмом; в песочнице SES отправка — только
+  с верифицированных адресов и только на верифицированные адреса.
+- Предыдущих занятий по ресурсам не требуется; пройдены занятия 04
+  (бюджет) и 05 (CLI/профиль).
+
 ## Что изучали
 
 Отправка писем (SES), топики и подписки (SNS), песочница SES.
@@ -82,6 +100,52 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 алертов. Его правила про DLQ и confused-deputy к занятию
 не применимы (email-подписка, DLQ нет). Пробел каталога
 по SES/SNS зафиксирован как долг.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+Адрес `minutta@gmail.com` — наш; читатель подставляет свой.
+`$TOKEN` — токен подтверждения из письма (значение нигде
+не показывается и не записывается). JSON для `send-email`
+(поля `Source`/`Destination`/`Message`) — в report-full.md §3.
+
+```bash
+aws sesv2 get-account --profile hack-temple --region us-east-2
+aws ses verify-email-identity --email-address minutta@gmail.com --profile hack-temple --region us-east-2
+aws ses get-identity-verification-attributes --identities minutta@gmail.com --profile hack-temple --region us-east-2
+aws ses send-email --cli-input-json file:///tmp/ses15-send.json --profile hack-temple --region us-east-2
+aws sns create-topic --name lesson15-alerts --profile hack-temple --region us-east-2
+aws sns subscribe --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --protocol email --notification-endpoint minutta@gmail.com --profile hack-temple --region us-east-2
+aws sns confirm-subscription --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --token "$TOKEN" --profile hack-temple --region us-east-2
+aws sns publish --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --subject "Lesson 15 SNS hello-world" --message "Hello from Amazon SNS, lesson 15 (SES + SNS). Test notification from topic lesson15-alerts, Hack Temple account 719388800987, region us-east-2." --profile hack-temple --region us-east-2
+```
+
+Заминка CLI: `aws ses get-account` не существует (это SESv1) —
+используется `sesv2 get-account`. Полный протокол команд и выводов —
+в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `sesv2 get-account` → `ProductionAccessEnabled: false` (песочница),
+  `SendingEnabled: true`, квота `Max24HourSend: 200`, `MaxSendRate: 1.0`,
+  `SentLast24Hours: 0` (до занятия), план `ESSENTIALS`.
+- `get-identity-verification-attributes` → сначала `Pending`, после
+  подтверждения по ссылке из письма → `Success`; `list-identities` →
+  `["minutta@gmail.com"]`.
+- `send-email` → MessageId
+  `010f01a24a6acb3e-4967ac8b-f0da-40b2-87b0-957ce8029fb0-000000`;
+  `SentLast24Hours: 1.0`; статистика: `DeliveryAttempts: 2`,
+  `Bounces: 0`, `Complaints: 0`, `Rejects: 0`. Письмо найдено в Gmail,
+  тело совпало с отправленным дословно. Оговорка: Gmail положил его
+  в **спам** (новый отправитель из песочницы без репутации).
+- `list-subscriptions-by-topic` → сначала `PendingConfirmation`; после
+  `confirm-subscription` → SubscriptionArn
+  `arn:aws:sns:us-east-2:719388800987:lesson15-alerts:24ea15e9-b93d-4e80-a243-9c3dd0e0c242`.
+- `publish` → MessageId `41a6ab37-1457-5de3-ba8c-c8b808c326aa`;
+  письмо доставлено в Gmail, тело совпало дословно, с футером отписки SNS.
+- Бюджет: ActualSpend **$0.0** (по прайсу $0.00016: одно письмо SES).
 
 ## Цена
 

@@ -6,6 +6,22 @@
 решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
 ни в каком виде).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Предыдущих занятий по ресурсам не требуется; пройдены занятия 04
+  (бюджет) и 05 (CLI/профиль).
+- Пароль тестового пользователя читатель генерирует сам (значение
+  нигде не записывается; см. команды ниже).
+
 ## Что изучали
 
 User pools, регистрация, вход, токены, соцсети. Кабинет пользователя
@@ -64,6 +80,46 @@ User pools, регистрация, вход, токены, соцсети. Ка
    и капстоуна этот скилл — готовый справочник по auth.
 7. **Pool ОСТАВЛЕН жить** (по плану занятия). Пользователь один,
    математика цены: 1 MAU из 50 000 бесплатных — $0.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+`$PW` — переменная с паролем тестового пользователя: значение
+нигде не печатается и не записывается (у нас — только в vault-файле
+вне репо). Пароль генерируется читателем сам, например
+`openssl rand -base64 18` + символы по политике пула (мин. 8,
+верхний + нижний регистр, цифры, символы). ID пула
+(`us-east-2_uN9MTfh2C`) и client id — из нашего прогона; у читателя
+будут свои.
+
+```bash
+aws cognito-idp create-user-pool --pool-name lesson17-users --profile hack-temple --region us-east-2
+aws cognito-idp create-user-pool-client --user-pool-id us-east-2_uN9MTfh2C --client-name lesson17-client --explicit-auth-flows ADMIN_NO_SRP_AUTH --profile hack-temple --region us-east-2
+aws cognito-idp admin-create-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --user-attributes Name=email,Value=test-user@example.com --message-action SUPPRESS --profile hack-temple --region us-east-2
+aws cognito-idp admin-set-user-password --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com --password "$PW" --permanent --profile hack-temple --region us-east-2
+aws cognito-idp admin-get-user --user-pool-id us-east-2_uN9MTfh2C --username test-user@example.com
+aws cognito-idp admin-initiate-auth --user-pool-id us-east-2_uN9MTfh2C --client-id 5uu3sd4nvmlaso7nsldibd8o6h --auth-flow ADMIN_NO_SRP_AUTH --auth-parameters USERNAME=test-user@example.com,PASSWORD="$PW"
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `admin-get-user` → `Username test-user@example.com`,
+  `UserStatus CONFIRMED`, `Enabled true`; `list-users` → CONFIRMED.
+- `admin-initiate-auth` → все три токена: IdToken, AccessToken,
+  RefreshToken (длина refresh — 1824 символа), `ExpiresIn: 3600`,
+  `TokenType: Bearer`. IdToken: `token_use: id`,
+  `aud` = client id, `iss` =
+  `https://cognito-idp.us-east-2.amazonaws.com/us-east-2_uN9MTfh2C`,
+  `cognito:username` = `test-user@example.com`; `exp` ровно
+  `iat` + 3600 (06:47:02 PT → 07:47:02 PT).
+- Отрицательный контроль — вход с неверным паролем → дословно:
+  `An error occurred (NotAuthorizedException) when calling the
+  AdminInitiateAuth operation: Incorrect username or password.`
+- Бюджет: ActualSpend **$0.0** (1 MAU из 50 000 бесплатных).
 
 ## Что не делали
 

@@ -5,6 +5,24 @@
 Исполнитель — прямой CLI с Wolfram (отклонение от плана: Codex закрыт
 решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+  Жёсткий лимит занятия: один вызов, не более ~$0.10 суммарно.
+- Предыдущих занятий по ресурсам не требуется (постоянных ресурсов
+  занятие не создаёт); пройдены занятия 04 (бюджет) и 05 (CLI/профиль).
+- Доступ к моделям: для моделей Amazon (Nova/Titan) консольный грант
+  не нужен; сторонние модели (Anthropic и др.) требуют гранта
+  model access в консоли — через CLI он не открывается.
+
 ## Что изучали
 
 Foundation-модели (Nova, Titan, Claude через Bedrock), промпты,
@@ -53,6 +71,39 @@ guardrails. ИИ внутри наших сервисов без своего GP
    knowledge bases — пусто (проверено list-вызовами).
    Guardrails по заданию не создавались (платные ресурсы
    сверх лимита запрещены).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+
+```bash
+aws bedrock list-foundation-models --query "modelSummaries[].[modelId,modelName,providerName]"
+aws bedrock get-foundation-model --model-identifier amazon.nova-micro-v1:0
+aws bedrock-runtime converse --profile hack-temple --region us-east-2 --model-id us.amazon.nova-micro-v1:0 --messages '[{"role":"user","content":[{"text":"Ответь одним предложением: что такое бессерверные вычисления?"}]}]' --inference-config '{"maxTokens":100,"temperature":0}' --output json
+aws bedrock list-guardrails
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `list-foundation-models` → каталог работает, десятки моделей
+  (Nova, Claude, Titan, Llama, Qwen, DeepSeek и др.).
+- `get-foundation-model` → `amazon.nova-micro-v1:0`, статус ACTIVE,
+  текст in/out; inference profile `us.amazon.nova-micro-v1:0` — ACTIVE.
+- `converse` → exit 0; ответ дословно: «Бессерверные вычисления — это
+  подход к обработке данных, где вычисления происходят непосредственно
+  на устройствах пользователей без посредничества центральных
+  серверов.»; `usage: inputTokens 23, outputTokens 65, totalTokens 88`;
+  `metrics.latencyMs 417`; `stopReason: end_turn`.
+  **Честная помета: ответ фактически неверен** (см. «Что сделано», п. 4).
+- Цена вызова: $0.000009905 ≈ $0.00001 (23 × $0.000035/1000 +
+  65 × $0.00014/1000); бюджет `zero-spend-alarm` — ActualSpend $0.0
+  на момент проверки (списание $0.00001 ещё не дошло до бюджета).
+- `list-guardrails`, `list-agents`, `list-knowledge-bases` → пусто:
+  ничего постоянного не создано.
 
 ## Скилл
 

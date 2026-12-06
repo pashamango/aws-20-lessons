@@ -6,6 +6,20 @@
 решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
 ни в каком виде).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` и лендинг
+  `index.html` — origin для distribution), 04 (бюджет) и 05 (CLI/профиль).
+
 ## Что изучали
 
 Раздача контента по миру через CDN: кэш на edge-локациях, HTTPS,
@@ -51,6 +65,22 @@
    Трафик занятия — единицы запросов и килобайты: в пределах
    Always Free (1 ТБ/мес + 10 млн запросов/мес, см. поправку
    к плану в полном отчёте §5). Distribution ОСТАВЛЕН жить.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+Полная конфигурация distribution (origin, TTL, PriceClass и др.) —
+в report-full.md §3 (файл `/tmp/cf-dist.json` на машине исполнителя).
+
+```bash
+aws cloudfront list-distributions --profile hack-temple
+aws cloudfront create-origin-access-control --origin-access-control-config Name=lesson16-oac,SigningBehavior=always,SigningProtocol=sigv4,OriginAccessControlOriginType=s3 --profile hack-temple
+aws cloudfront create-distribution --distribution-config file:///tmp/cf-dist.json --profile hack-temple
+```
+
+Проверки — `curl` CloudFront-домена (см. «Что сделано», п. 4) и
+`get-bucket-policy` после дополнения политики. Полный протокол команд
+и выводов — в [report-full.md](report-full.md).
 
 ## Замеры скорости (curl с Wolfram, time_total)
 

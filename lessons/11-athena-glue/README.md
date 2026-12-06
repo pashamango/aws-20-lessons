@@ -3,6 +3,21 @@
 Дата: 05.12.2026 (~23:44–23:45 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
+  данные кладутся в префикс `athena/`, результаты — в `athena-results/`),
+  04 (бюджет) и 05 (CLI/профиль). Данные — `lesson-calls.csv` рядом.
+
 ## Что изучали
 
 Запросы SQL прямо по данным в S3, каталог Glue. Аналитика без
@@ -47,6 +62,37 @@ Presto/Trino-диалект).
      380 (cloudwatch), 320, 275 (lambda).
    Каждый запрос отсканировал ровно 517 байт — весь файл;
    CSV не режется по колонкам, это цена формата (см. «Долги»).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+DDL таблицы — SQL, выполняется через Athena (workgroup `primary`,
+результаты — `s3://hack-temple-lesson2-s3-20261205/athena-results/`).
+Дословной команды `aws athena start-query-execution` в report-full.md
+нет (там только QID и опрос статуса), поэтому здесь — сам SQL дословно.
+
+```bash
+aws s3 cp /tmp/lesson-calls.csv s3://hack-temple-lesson2-s3-20261205/athena/lesson-calls.csv
+aws glue create-database --database-input '{"Name":"lesson11","Description":"Lesson 11 Athena + Glue: lesson call log"}'
+aws glue get-table --database-name lesson11 --name lesson_calls
+aws s3 cp s3://hack-temple-lesson2-s3-20261205/athena-results/670daa51-5235-4aa3-9232-287b05093fa4.csv -
+```
+
+```sql
+CREATE EXTERNAL TABLE IF NOT EXISTS lesson11.lesson_calls (
+  date string, lesson int, service string, duration_ms int
+)
+ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.OpenCSVSerde'
+WITH SERDEPROPERTIES (
+  'separatorChar' = ',', 'quoteChar' = '"', 'escapeChar' = '\\'
+)
+STORED AS TEXTFILE
+LOCATION 's3://hack-temple-lesson2-s3-20261205/athena/'
+TBLPROPERTIES ('skip.header.line.count'='1')
+```
+
+Полный протокол команд и выводов (включая тексты трёх SQL-запросов
+и их QID) — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

@@ -3,6 +3,23 @@
 **Дата:** 05.12.2026 ~21:56–22:12 PT. **Аккаунт:** Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`. **Цена: $0.00.**
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена — подписка на EC2
+  (поднимается временный инстанс).
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — в этом занятии он
+  проверяется; по плану курса здесь он и ставится (в нашем проходе
+  он уже существовал до занятия 01).
+- Пройдены занятия 01–03 (IAM-база, S3, EC2: запуск инстанса
+  с user-data и Security Group).
+
 ## Что изучали
 
 Метрики, логи, алермы, дашборды, бюджеты. Плюс проверенный по факту
@@ -60,6 +77,42 @@
    инстансов — только записи terminated, SG — только default,
    дашбордов — 0, алертов — 0.
 9. **Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия. ID
+(`sg-…`, `i-…`) — из нашего прогона; у читателя будут свои. JSON
+дашборда — в report-full.md §4; user-data (nginx + CPU-нагрузка) —
+в report-full.md §2.
+
+```bash
+aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
+aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file:///Users/pavelcherkashin/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
+aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch --dashboard-body file:///tmp/lesson4-dashboard.json --profile hack-temple
+aws cloudwatch put-metric-alarm --alarm-name lesson4-cpu-high --metric-name CPUUtilization --namespace AWS/EC2 --statistic Average --period 300 --evaluation-periods 1 --threshold 80 --comparison-operator GreaterThanThreshold --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --alarm-description "Lesson 4: CPU > 80% for 5 min" --profile hack-temple
+aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --start-time 2026-12-06T05:31:34Z --end-time 2026-12-06T06:11:34Z --period 300 --statistics Average Maximum --profile hack-temple
+aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-alarm --profile hack-temple --region us-east-1
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `curl` временного инстанса с первой попытки → **HTTP 200**.
+- `get-dashboard` → имя `lesson4-cloudwatch`,
+  `DashboardValidationMessages` пусто.
+- `describe-alarms` сразу после создания → INSUFFICIENT_DATA;
+  первый опрос после прогона нагрузки (22:11:34 PT) → **ALARM**.
+- `get-metric-statistics` (период 300 с): 21:51 PT — Avg 16.98,
+  Max 27.40; 21:56 PT — Avg 99.72, Max 100.0; 22:01 PT — Avg 94.54,
+  Max 100.0; 22:06 PT — Avg 0.29, Max 0.29.
+- `describe-budget` → BudgetLimit 0.01 USD/мес, ActualSpend **0.0**,
+  HealthStatus HEALTHY; уведомления ACTUAL и FORECASTED 100%,
+  состояние OK, InAlarmCount 0.
+- После очистки: дашбордов — 0, алертов — 0, Security Groups —
+  только default, инстансов — только записи terminated.
 
 ## Честные оговорки
 

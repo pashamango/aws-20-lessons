@@ -3,6 +3,23 @@
 Дата: 05.12.2026 (~23:13–23:20 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`, API
+`pwjyhl76p0`) — пример пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 06 (Lambda) и 07 (REST API `lesson7-api`,
+  id `pwjyhl76p0`, stage `prod` — новые маршруты `/leads`,
+  `/leads/{id}`, `/leads/search` добавляются именно в него),
+  04 (бюджет) и 05 (CLI/профиль). Код функции — `lambda_function.py`
+  рядом.
+
 ## Что изучали
 
 Таблицы, ключи, on-demand режим, индексы. Хранилище состояний
@@ -49,6 +66,26 @@
    (`lesson8-apigw-post-leads`, `lesson8-apigw-get-lead`,
    `lesson8-apigw-search`). Передеплой stage `prod`
    (deployment `pcuuhy`).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия. ID
+ресурсов API (`iaic8njz70`, `d9m790`) — из нашего прогона; у читателя
+будут свои (возвращаются `create-resource`).
+
+```bash
+aws dynamodb create-table --table-name lesson8-leads --attribute-definitions AttributeName=lead_id,AttributeType=S AttributeName=email,AttributeType=S --key-schema AttributeName=lead_id,KeyType=HASH --billing-mode PAY_PER_REQUEST --global-secondary-indexes '[{"IndexName":"email-index","KeySchema":[{"AttributeName":"email","KeyType":"HASH"}],"Projection":{"ProjectionType":"ALL"}}]'
+aws apigateway create-resource --rest-api-id pwjyhl76p0 --parent-id iaic8njz70 --path-part leads
+aws apigateway put-method --rest-api-id pwjyhl76p0 --resource-id d9m790 --http-method POST --authorization-type NONE
+aws apigateway put-integration --rest-api-id pwjyhl76p0 --resource-id d9m790 --http-method POST --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:719388800987:function:lesson8-leads/invocations
+aws lambda add-permission --function-name lesson8-leads --statement-id lesson8-apigw-post-leads --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-2:719388800987:pwjyhl76p0/*/POST/leads
+aws apigateway create-deployment --rest-api-id pwjyhl76p0 --stage-name prod
+aws dynamodb scan --table-name lesson8-leads
+aws dynamodb query --table-name lesson8-leads --index-name email-index --key-condition-expression "email = :e" --expression-attribute-values '{":e":{"S":"test-lead-001@example.com"}}'
+```
+
+Полный протокол команд и выводов (включая маршруты `GET /leads/{id}`
+и `GET /leads/search`) — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

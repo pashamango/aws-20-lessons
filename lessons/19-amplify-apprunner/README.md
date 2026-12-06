@@ -3,6 +3,22 @@
 Дата: 06.12.2026 (~07:00–07:10 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (лендинг `index.html` из бакета занятия 2 —
+  артефакт деплоя), 04 (бюджет) и 05 (CLI/профиль).
+- Git-репо не нужен: деплой ручной, из zip. Git-деплой Amplify
+  принимает только github.com и gitlab.com (Forgejo не подключается).
+
 ## Что изучали
 
 Деплой веб-приложений из репозитория, превью-стенды. От кода до живой
@@ -30,6 +46,26 @@ defaultDomain `d1f1f9tftdbhda.amplifyapp.com`,
 создано 2026-12-06T07:02:26.081-08:00). Ветка `main`, деплой job 1:
 `SUCCEED` за ~1.7 с (07:02:40.540 → 07:02:42.202 -08:00).
 В zip — только `index.html` v2 из бакета урока 2 (405 байт zip).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+`<zipUploadUrl>` — presigned URL из вывода `create-deployment`
+(значение не печатается); app id `d1f1f9tftdbhda` — из нашего
+прогона, у читателя будет свой.
+
+```bash
+aws s3 cp s3://hack-temple-lesson2-s3-20261205/index.html /tmp/lesson19-index.html
+aws amplify list-apps --region us-east-2
+aws amplify create-app --name lesson19-amplify --region us-east-2
+aws amplify create-branch --app-id d1f1f9tftdbhda --branch-name main --region us-east-2
+aws amplify create-deployment --app-id d1f1f9tftdbhda --branch-name main --region us-east-2
+curl -X PUT -H "Content-Type: application/zip" --data-binary @/tmp/lesson19-site.zip "<zipUploadUrl>"
+aws amplify start-deployment --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2
+aws amplify get-job --app-id d1f1f9tftdbhda --branch-name main --job-id 1 --region us-east-2
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

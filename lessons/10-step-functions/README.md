@@ -3,6 +3,22 @@
 Дата: 05.12.2026 (~23:29–23:34 PT). Аккаунт: Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 06 (Lambda), 04 (бюджет) и 05 (CLI/профиль).
+  Код трёх функций — `lesson10-triage.py`, `lesson10-score.py`,
+  `lesson10-respond.py` рядом; определение state machine —
+  `state-machine.json` рядом.
+
 ## Что изучали
 
 State-машины, ветвления, повторы, параллельные шаги.
@@ -62,6 +78,25 @@ States Language), а выполнение, checkpoint'ы и история —
    затем `States.ALL` последним). `OutputPath: "$.Payload"`
    снимает обёртку `lambda:invoke`, дальше идёт чистый
    выход функции.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+У `lambda invoke` payload — только `fileb://` (или base64-строка):
+`--payload '{...}'` и `--payload file://...` падают с `Invalid base64`
+(см. report-full.md §2).
+
+```bash
+aws lambda create-function --function-name lesson10-triage --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson10-triage-role --handler lambda_function.lambda_handler --zip-file fileb:///tmp/lesson10-triage.zip --memory-size 128 --timeout 30 --description "Lesson 10 Step Functions pipeline: triage step"
+aws lambda invoke --function-name lesson10-triage --payload fileb:///tmp/lesson10-direct-payload.json /tmp/lesson10-direct.json
+aws stepfunctions create-state-machine --name lesson10-pipeline --definition file:///tmp/lesson10-src/state-machine.json --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role --type STANDARD
+aws stepfunctions describe-state-machine --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline
+aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline --name "exec-a-1796542322" --input '{"lead": {"name": "Anna High", "email": "anna@example.com", "company": "Acme Corp"}, "priority": "high"}'
+```
+
+Функции `lesson10-score` и `lesson10-respond` создаются аналогично
+(см. report-full.md §2). Полный протокол команд и выводов —
+в [report-full.md](report-full.md).
 
 ## Проверка hello-world
 

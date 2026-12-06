@@ -6,6 +6,23 @@ re-auth 06.12 ~06:37, живёт ~12 часов).
 **Дата:** 06.12.2026. **Цена:** $0. **Статус:** завершено — стек ОСТАВЛЕН жить,
 это первый боевой сервис офиса.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 06 (Lambda), 07–08 (API Gateway + DynamoDB),
+  15 (верифицированная SES-идентичность отправителя — дайджест
+  уходит с неё; у читателя — своя), 18 (CloudFormation: стеки,
+  деплой и удаление одной командой), 04 (бюджет) и 05 (CLI/профиль).
+  Шаблон стека — `template.yaml` рядом (258 строк).
+
 ## Что изучали
 
 Всё вместе — S3 + Lambda + EventBridge + DynamoDB + API Gateway + SES — как один
@@ -44,6 +61,24 @@ re-auth 06.12 ~06:37, живёт ~12 часов).
 **API — новый, не маршрут на lesson7-api.** Капстоун — отдельный сервис со своим
 жизненным циклом и своим стеком; API занятия 7 остаётся нетронутым hello-world.
 Endpoint: **https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads**
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+Деплой в отчёте дан как `create-stack --capabilities
+CAPABILITY_NAMED_IAM` (шаблон — `template.yaml` рядом,
+стек `lesson20-stack`, валидация `validate-template` — OK).
+
+```bash
+aws lambda invoke --function-name lesson20-collector
+aws dynamodb scan --table-name lesson20-leads
+curl https://pq569yu9gf.execute-api.us-east-2.amazonaws.com/prod/leads
+aws lambda invoke --function-name lesson20-digest
+aws events describe-rule --name lesson20-collector-hourly
+aws cloudformation delete-stack --stack-name lesson20-stack
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
 
 ## Проверки (квитанции)
 

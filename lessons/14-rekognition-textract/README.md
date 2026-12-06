@@ -6,6 +6,23 @@
 решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
 ни в каком виде).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
+  изображения в префикс `vision/`), 04 (бюджет) и 05 (CLI/профиль).
+- Python с PIL для генерации тестовых изображений (скрипт
+  `gen_images.py` рядом; у нас — Homebrew python3.12, PIL 12.3.0).
+  Тестовые данные — только синтетика, без людей и без PII.
+
 ## Что изучали
 
 Распознавание изображений (Rekognition: что на картинке) и извлечение
@@ -71,6 +88,43 @@
    «NOT for … Rekognition», монетизация — пример переменной
    цены). Маршрутизатор `aws-ai-ml` не упоминает ни Rekognition,
    ни Textract, ни OCR. Сравнение — в полном отчёте §4.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+
+```bash
+aws s3 cp ~/lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
+aws s3 cp ~/lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
+aws rekognition detect-labels --image "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/shapes.png}" --max-labels 20 --min-confidence 50
+aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/document.png}"
+```
+
+Независимая проверка парсером скилла (путь — с машины исполнителя;
+сырой ответ — `textract-raw.json` рядом):
+
+```bash
+~/lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `detect-labels` → 11 лейблов, `LabelModelVersion: 3.0`; верно
+  распознан только 1 объект из 3: `Triangle` — 99.57%; ни `Circle`,
+  ни `Square` в списке нет (порог 50%); у всех лейблов `Instances: []`
+  — ни одного bounding box. Остальные 10 — ложные срабатывания
+  52–58% на плоской синтетике (см. «Что сделано», п. 2).
+- `detect-document-text` → 1 страница, 24 блока (1 PAGE + 4 LINE +
+  19 WORD); уверенность LINE — 100.0 каждая, WORD — 100.0 минимум
+  и максимум; извлечённый текст совпал с исходником полностью,
+  построчно, дословно.
+- Парсер скилла → `PRINTED x19`, «No lines below 80.0% confidence».
+- Бюджет: ActualSpend **$0.0** (по прайсу $0.0025: Rekognition $0.001 +
+  Textract $0.0015).
 
 ## Скилл
 

@@ -3,6 +3,21 @@
 **Дата:** 05.12.2026 ~21:24–21:30 PT. **Аккаунт:** Hack Temple, 719388800987,
 регион us-east-2, CLI-профиль `hack-temple`. **Цена: $0.00.**
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена — подписка на EC2
+  (до завершения регистрации EC2 отвечал `OptInRequired`, см. занятие 01).
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 01–02 (IAM-база, S3; регистрация аккаунта завершена
+  в ходе занятия 02).
+
 ## Что изучали
 
 Инстансы, VPC, подсети, Security Groups, t3.micro (Free Tier).
@@ -36,6 +51,41 @@ Codex недоступен: модельные вызовы отклоняютс
    Security Groups — только default, инстансов — только запись
    terminated (AWS показывает terminated-записи ~1 ч — это норма).
 6. **Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия. ID
+(`sg-…`, `i-…`, `ami-…`) — из нашего прогона; у читателя будут свои.
+AMI `ami-081aabab07ca5f9f3` — последний AL2023 по SSM-параметру
+`/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64`.
+Путь к user-data — локальный путь исполнителя; читатель указывает свой
+файл (содержимое user-data — в report-full.md §2).
+
+```bash
+aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC
+aws ec2 authorize-security-group-ingress --group-id sg-051333e4654b26d83 --protocol tcp --port 80 --cidr 0.0.0.0/0
+aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-051333e4654b26d83 --user-data file:///Users/pavelcherkashin/lesson3-userdata.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=lesson3-ec2}]"
+aws ec2 wait instance-status-ok --instance-ids i-09e96ae58fcc372e0
+aws ec2 create-image --instance-id i-09e96ae58fcc372e0 --name lesson3-ec2-snapshot-20261205 --description "Lesson 3 EC2 snapshot: nginx hello-world on AL2023" --no-reboot
+aws ec2 terminate-instances --instance-ids i-09e96ae58fcc372e0
+```
+
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `describe-instances` → `running`, публичный IP; `wait
+  instance-status-ok` → STATUS_OK (~170 с вместе с curl).
+- `curl` с Wolfram и с VM → **HTTP 200**, 333 байта, текст страницы
+  дословно совпал («Hack Temple — AWS Lesson 3: EC2»).
+- `create-image` → AMI `ami-04d03f41090732af9`; `wait image-available`
+  → IMAGE_OK (~96 с); снэпшот `snap-048f6ebdb6d7c642f`, 8 GiB.
+- После очистки: своих AMI — 0, своих снэпшотов — 0, Security Groups —
+  только default, инстансов — только запись terminated (AWS показывает
+  terminated-записи ~1 ч — это норма).
+- Бюджет: ActualSpend **$0.00** (лимит $0.01).
 
 ## Честные оговорки
 

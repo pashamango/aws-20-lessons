@@ -11,6 +11,24 @@
   `lessons/01-iam/report-full.md`. Логи команд — на Wolfram
   (эфемерны, `/tmp` очищен после добора 2).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier) с **завершённой регистрацией** — подписка
+  на S3 и EC2. В нашем проходе регистрация не была завершена, и шаги 1,
+  3–4 упирались в `NotSignedUp` (S3) и `OptInRequired` (EC2), пока
+  регистрация не завершилась (см. «Добор 2» и занятие 02, «Предыстория»);
+  читателю стоит завершить регистрацию до начала.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04;
+  в нашем проходе он уже существовал до занятия 01.
+- Предыдущих занятий не требуется — это первое занятие курса.
+
 ## Что изучали
 
 IAM по нашему индексу (`skills/aws-iam.md`, `skills/aws-security.md` в этом репо):
@@ -47,6 +65,29 @@ cloud-лейн Codex ранее; лечится доступом Павла к C
 | 5. MFA (только чтение) | ✅ проверен | `AccountMFAEnabled: 0`, `MFADevices: 0`, `MFADevicesInUse: 0`. **Root без MFA.** Root не трогался. |
 | 6. Удаление тестовых сущностей | ✅ удалено, проверено | `get-role` → `NoSuchEntity: The role with name lesson1-iam-agent-role cannot be found.`; `head-bucket` → `404 Not Found`; `get-policy` → `NoSuchEntity`. Финальная сверка: только 2 штатные service-linked роли (`AWSServiceRoleForSupport`, `AWSServiceRoleForTrustedAdvisor`), 0 локальных политик, 0 пользователей. |
 | 7. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, CalculatedSpend.ActualSpend **0.0 USD**, HealthStatus HEALTHY. |
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия. Команды
+создания роли/политики, assume-role и Put/Get от имени роли в отчёте
+даны только описательно (они выполнялись скриптами на Wolfram,
+эфемерными `/tmp`) — дословных строк для них в report-full.md нет,
+поэтому здесь только те команды, что приведены в отчёте буквально.
+
+```bash
+aws sts get-caller-identity --profile hack-temple --region us-east-2
+aws iam get-account-summary --profile hack-temple
+aws s3 ls --profile hack-temple
+aws budgets describe-budget --profile hack-temple --account-id 719388800987 --budget-name zero-spend-alarm --region us-east-1
+```
+
+Проверки удаления (дословно из отчёта):
+
+```bash
+aws iam get-role --profile hack-temple --role-name lesson1-iam-agent-role
+aws s3api head-bucket --profile hack-temple --region us-east-2 --bucket hack-temple-lesson1-iam-20261205-a1
+aws iam get-policy --profile hack-temple --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy
+```
 
 ## Добор: assume-role от IAM-пользователя (05.12.2026 ~20:55–20:58 PT)
 
@@ -142,6 +183,32 @@ S3 заработал (регистрация завершена 05.12.2026 ~21:
   `NoSuchEntity`; `list-users` — пусто, `list-roles` — только 2 штатные
   service-linked роли, `list-policies --scope Local` — пусто.
   Траты: ActualSpend **$0.0 USD**. Временные файлы на Wolfram удалены.
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `get-caller-identity` → root: `{"UserId": "719388800987", "Account":
+  "719388800987", "Arn": "arn:aws:iam::719388800987:root"}`.
+- `get-account-summary` → `AccountMFAEnabled: 0`, `MFADevices: 0`,
+  `Users: 0` (root без MFA — главный риск, найденный занятием).
+- `s3 ls` / создание бакета до завершения регистрации → `NotSignedUp`
+  (`Your account is not signed up for the S3 service`); у читателя
+  с завершённой регистрацией — обычный список бакетов.
+- Assume-role от IAM-пользователя → `get-caller-identity` даёт
+  `arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test`.
+- Отрицательный контроль — `iam:ListUsers` от имени роли → дословный
+  AccessDenied: `User: arn:aws:sts::719388800987:assumed-role/lesson1-iam-agent-role/lesson1-test
+  is not authorized to perform: iam:ListUsers on resource:
+  arn:aws:iam::719388800987:user/ because no identity-based policy allows
+  the iam:ListUsers action.`
+- Put/Get объекта от имени роли → успех: VersionId
+  `YSX6.uwKfuZsaWdwy1BlXCrCwbWINVpC`, содержимое возвращено дословно:
+  `lesson1-tail test object`.
+- После удаления временных сущностей: `get-role` / `get-policy` →
+  `NoSuchEntity`, `head-bucket` → `404 Not Found`; `list-users` — пусто,
+  `list-roles` — только 2 штатные service-linked роли.
+- Бюджет: ActualSpend **0.0 USD** при лимите 0.01, HealthStatus HEALTHY.
 
 ## Открытия занятия
 

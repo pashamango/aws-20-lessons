@@ -9,6 +9,21 @@
   ОСТАВЛЕНЫ (hello-world занятия, $0). Полный отчёт исполнителя:
   `lessons/02-s3/report-full.md`.
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена — подписка на S3
+  (в занятии 01 S3 был недоступен с `NotSignedUp`; регистрация завершена
+  05.12.2026 ~21:08, после чего `list-buckets` — пусто, без ошибки).
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдено занятие 01 (IAM: роли, политики, least privilege).
+
 ## Что изучали
 
 S3 по нашему индексу (`skills/aws-storage.md` в этом репо): бакеты и объекты,
@@ -46,11 +61,46 @@ queue-4. **Отклонение: все шаги выполнены напрям
 | 6. Бюджет | ✅ $0.00 | `zero-spend-alarm`: BudgetLimit 0.01 USD/мес, CalculatedSpend.ActualSpend **0.0 USD**. |
 | 7. Сохранение результата | ✅ оставлено | Бакет и лендинг НЕ удалены — это hello-world занятия, $0. URL сайта — ниже. |
 
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+
+```bash
+aws s3api create-bucket --bucket hack-temple-lesson2-s3-20261205 --region us-east-2 --create-bucket-configuration LocationConstraint=us-east-2 --profile hack-temple
+aws s3api put-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --versioning-configuration Status=Enabled --profile hack-temple
+aws s3api put-object --bucket hack-temple-lesson2-s3-20261205 --key index.html --body /tmp/lesson2-index-v1.html --content-type text/html --profile hack-temple
+aws s3api put-bucket-website --bucket hack-temple-lesson2-s3-20261205 --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' --profile hack-temple
+aws s3api put-bucket-lifecycle-configuration --bucket hack-temple-lesson2-s3-20261205 --lifecycle-configuration file:///tmp/lesson2-lifecycle.json --profile hack-temple
+aws s3api get-bucket-versioning --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple
+```
+
+Имя бакета должно быть глобально уникальным — читатель придумывает
+своё (у нас — `hack-temple-lesson2-s3-20261205`). Файлы `index.html`
+(v1/v2) и JSON lifecycle-правила — см. report-full.md §3–4.
+
 ## Живой результат
 
 - **Сайт:** http://hack-temple-lesson2-s3-20261205.s3-website.us-east-2.amazonaws.com/
 - **Бакет:** `hack-temple-lesson2-s3-20261205` (us-east-2, версионирование Enabled,
   lifecycle в Glacier через 30 дней, публичное чтение только `GetObject` по политике)
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `get-bucket-location` → `{"LocationConstraint": "us-east-2"}`.
+- `get-bucket-versioning` → `{"Status": "Enabled"}`.
+- `curl` сайта → **HTTP 200, 303 байта** (v1); после загрузки v2 сайт
+  отдаёт «Version 2 — updated in lesson 2.».
+- `get-bucket-website` → `{"IndexDocument": {"Suffix": "index.html"}}`;
+  `get-bucket-policy` → политика `PublicReadGetObject` дословно
+  (только `s3:GetObject`, `Principal: *`).
+- `get-bucket-lifecycle-configuration` → правило
+  `to-glacier-after-30-days`, `Enabled`, `Transitions: [{Days: 30,
+  StorageClass: GLACIER}]`.
+- `list-object-versions` → две версии `index.html`: v2 `IsLatest: True`,
+  v1 `IsLatest: False`.
+- Бюджет: `describe-budget` → `0.01  0.0` (лимит $0.01, траты $0.0).
 
 ## Идея продукта (в бэклог)
 

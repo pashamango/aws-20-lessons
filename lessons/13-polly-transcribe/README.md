@@ -6,6 +6,21 @@
 очередью-5 ночной смены, Codex закрыт решением Павла 05.12.2026 ~21:10;
 бинарь `codex` не запускался).
 
+## Предусловия
+
+Что нужно читателю для повторения занятия. Наши значения ниже (профиль
+`hack-temple`, аккаунт `719388800987`, регион `us-east-2`) — пример
+пройденного пути; читатель подставляет свои.
+
+- Свой AWS-аккаунт (Free Tier), регистрация завершена.
+- AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
+- Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
+  в примерах даны для `us-east-2`.
+- Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
+- Пройдены занятия 02 (бакет `hack-temple-lesson2-s3-20261205` —
+  аудио в префикс `polly/`, транскрипт — в `transcribe/`), 04 (бюджет)
+  и 05 (CLI/профиль).
+
 ## Что изучали
 
 Синтез речи (Polly: текст → аудио) и распознавание речи (Transcribe:
@@ -66,6 +81,37 @@
    Маршрутизатор `aws-ai-ml` и карта `skills/aws-ai-ml.md`
    Polly/Transcribe не упоминают. Сравнение — в полном
    отчёте §4.
+
+## Ключевые команды
+
+Дословно из [report-full.md](report-full.md) того же занятия.
+
+```bash
+aws polly describe-voices --language-code en-US --query "length(Voices)"
+aws polly synthesize-speech --text "$TEXT" --voice-id Joanna --engine standard --output-format mp3 /tmp/lesson13-hello.mp3
+aws s3 cp /tmp/lesson13-hello.mp3 s3://hack-temple-lesson2-s3-20261205/polly/hello.mp3
+aws transcribe start-transcription-job --transcription-job-name lesson13-hello-20261206 --language-code en-US --media-format mp3 --media MediaFileUri=s3://hack-temple-lesson2-s3-20261205/polly/hello.mp3 --output-bucket-name hack-temple-lesson2-s3-20261205 --output-key transcribe/
+aws transcribe get-transcription-job --transcription-job-name lesson13-hello-20261206
+```
+
+Текст для озвучки (`$TEXT`, 122 символа) — в report-full.md §1.
+Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## Проверка
+
+Ожидаемые результаты — дословно из report-full.md.
+
+- `describe-voices` (`--language-code en-US`) → 8 стандартных голосов;
+  выбрана Joanna (женский, US English, engine `standard`).
+- `synthesize-speech` → `RequestCharacters: 122`; файл `hello.mp3` —
+  41 108 байт, длительность 6.844 с, MPEG layer III 48 kbps
+  22.05 kHz mono; в S3 `ContentLength 41108`, `audio/mpeg`.
+- `get-transcription-job` → **COMPLETED** (~10 секунд: старт 23:56:44 PT,
+  завершение 23:56:53 PT); файл результата — 3137 байт.
+- Транскрипт дословно совпал с исходником полностью, символ в символ;
+  уверенность по словам 0.971–0.998, сегмент 0.0–6.84 с.
+- Бюджет: ActualSpend **$0.0** (по прайсу ≈ $0.0012: Polly $0.000488 +
+  Transcribe ≈ $0.000684).
 
 ## Скилл
 
