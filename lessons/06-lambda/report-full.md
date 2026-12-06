@@ -2,8 +2,7 @@
 
 - **Дата:** 05.12.2026, ~22:34–22:50 PT (06:34–06:50 UTC 06.12.2026)
 - **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
-- **Исполнитель:** прямой CLI на Wolfram (отклонение от плана: Codex закрыт
-  решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался ни разу)
+- **Исполнитель:** прямой CLI (исполнители Codex/agy недоступны)
 - **Цена:** $0.00 (ActualSpend $0.0, бюджет `zero-spend-alarm` $0.01, HEALTHY)
 - **Статус: ЗАВЕРШЕНО (живой hello-world)** — функция, роль и правило
   оставлены включёнными; расписание тикает раз в час.
@@ -30,7 +29,7 @@ aws events describe-rule --name lesson6-hourly
 
 ## 1. IAM-роль и политика (least privilege)
 
-Trust policy (`/tmp/lesson6/trust.json` на Wolfram):
+Trust policy (`/tmp/lesson6/trust.json` на локальной машине):
 
 ```json
 {
@@ -283,7 +282,7 @@ hello-world; единственный «hello» — incidental `"hello, world"` 
    Мы взяли 128 МБ; Max Memory Used 92 МБ во всех трёх вызовах —
    работает, но впритык. При росте кода — поднять до 256 МБ.
 4. **Исполнение через AWS MCP server** (рекомендовано скиллом) —
-   недоступно: Codex закрыт решением Павла. Прямой CLI.
+   недоступно (исполнители Codex/agy недоступны). Прямой CLI.
 5. **Asset `powertools-handler.py`** (Logger/Tracer/Metrics/Idempotency)
    не использовался: хендлер простой, idempotency не нужна —
    маркеры по времени уникальны.

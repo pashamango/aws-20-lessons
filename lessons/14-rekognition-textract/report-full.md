@@ -2,9 +2,8 @@
 
 Дата: 06.12.2026 00:03–00:08 PT (06.12.2026 08:03–08:08 UTC).
 Аккаунт: Hack Temple, 719388800987, регион us-east-2,
-CLI-профиль `hack-temple`, исполнитель — прямой CLI с Wolfram
-(отклонение от плана: Codex закрыт решением Павла 05.12.2026
-~21:10; бинарь `codex` не запускался ни в каком виде).
+CLI-профиль `hack-temple`, исполнитель — прямой CLI
+(исполнители Codex/agy недоступны).
 
 Жёсткий лимит занятия: только бесплатные тиры, одно изображение
 Rekognition и одна страница Textract, никаких платных ресурсов
@@ -23,14 +22,13 @@ zero-spend-alarm  0.01  0.0
 ```
 
 Локальная копия репо `repo/` — плоская копия без `.git`
-(как в занятиях 1–13: git-истина живёт в `~/amazon-push`
-на Darwin, коммит занятия 13 — `2821fdd` по задаче);
+(как в занятиях 1–13: репозиторий курса — источник истины, коммит занятия 13 — `2821fdd`);
 сверка локального дерева с последним коммитом выполняется
-на Darwin перед пушем (см. §6). Уроки 01–13 на месте.
+перед пушем (см. §6). Уроки 01–13 на месте.
 
 ## §1. Тестовые файлы: генерация синтетики
 
-Системный python3 на Wolfram (3.9.6) PIL не имеет:
+Системный python3 на локальной машине (3.9.6) PIL не имеет:
 
 ```text
 $ python3 -c "import PIL"
@@ -38,7 +36,7 @@ ModuleNotFoundError: No module named 'PIL'
 ```
 
 PIL есть в Homebrew python3.12 (12.3.0); python3.13 — нет.
-Генерация — `/opt/homebrew/bin/python3.12 ~/lesson14/gen_images.py`
+Генерация — `/opt/homebrew/bin/python3.12 lesson14/gen_images.py`
 (скрипт сохранён в репо рядом с этой записью):
 
 ```python
@@ -59,7 +57,7 @@ lines = [
 ]
 ```
 
-Квитанции (Wolfram, `shasum -a 256` — macOS без sha256sum):
+Квитанции (локально, `shasum -a 256` — macOS без sha256sum):
 
 ```text
 shapes.png   (800, 600) RGB, 4373 байта
@@ -71,14 +69,14 @@ document.png (1000, 600) RGB, 33309 байт, шрифт Arial 48
 Текст документа — тот же синтетический текст, что озвучивался
 в занятии 13 (2 предложения, разбиты на 4 строки для OCR);
 цитат из произведений и PII в тестовых данных нет.
-Людей на изображениях нет — ни фото Павла, ни чужих фото.
+Людей на изображениях нет — только синтетические фигуры.
 
 Загрузка в бакет занятия 2:
 
 ```text
-$ aws s3 cp ~/lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
+$ aws s3 cp lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
 upload: lesson14/shapes.png to s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
-$ aws s3 cp ~/lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
+$ aws s3 cp lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
 upload: lesson14/document.png to s3://hack-temple-lesson2-s3-20261205/vision/document.png
 
 $ aws s3api head-object --bucket hack-temple-lesson2-s3-20261205 --key vision/shapes.png
@@ -187,7 +185,7 @@ Arial 48 без шума работает идеально.
 Независимая проверка парсером скилла (см. §4):
 
 ```text
-$ ~/lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py \
+$ lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py \
     --mode raw-text --flag-below 80 -i textract-raw.json
 --- TEXT TYPE: PRINTED x19 ---
 
@@ -253,7 +251,7 @@ $0.00 в записи опирается на бюджет (см. §5), а не 
 
 ## §5. Скилл: Textract — есть и совпал, Rekognition — нет
 
-Проверено живьём на Wolfram. Каталог `~/.agents/skills/` —
+Проверено живьём на локальной машине. Каталог `~/.agents/skills/` —
 29 записей (28 скиллов + симлинк `arc-studio-master`):
 
 ```text
@@ -281,9 +279,9 @@ ocr-document-processing-skill  signing-in-to-aws
   многостраничный PDF/TIFF → async `start-document-text-detection`
   + polling; S3 как источник допустим и предпочтителен.
 - Зависимости скилла (Step 0): `amazon-textract-textractor==1.10.0`
-  + `pandas==2.2.3` (точные пины). На Wolfram их не было ни
+  + `pandas==2.2.3` (точные пины). На локальной машине их не было ни
   в одном python (проверено `importlib.metadata` на 3.12).
-  Установка — в venv `~/lesson14/venv` (`python3.12 -m venv`,
+  Установка — в venv `lesson14/venv` (`python3.12 -m venv`,
   pip install по пинам скилла, обе версии подтверждены:
   textractor 1.10.0, pandas 2.2.3). Homebrew python3.12 —
   externally managed (PEP 668): прямой `pip install --user`
@@ -418,8 +416,7 @@ hello-world занятий 2, 6, 7, 8, 9, 10, 11, 12, 13. Новых
 
 ## §8. Отклонения от плана — сводка
 
-- Исполнитель — прямой CLI, а не Codex (Codex закрыт решением
-  Павла 05.12.2026 ~21:10: никакого `codex exec` от нас).
+- Исполнитель — прямой CLI, а не Codex (исполнители Codex/agy недоступны).
   Бинарь `codex` не запускался.
 - Hello-world по плану — «проставить теги на 10 фото»:
   сделано 1 синтетическое изображение вместо 10 фото.

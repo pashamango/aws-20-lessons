@@ -71,7 +71,7 @@ Endpoint:
 https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/hello
 ```
 
-curl из Wolfram:
+curl с локальной машины:
 
 ```
 $ curl https://pwjyhl76p0.execute-api.us-east-2.amazonaws.com/prod/hello
@@ -90,7 +90,7 @@ HTTP_CODE:403
 То же на корне `/` — 403 `Missing Authentication Token`. В логах
 функции (`/aws/lambda/lesson7-hello`) — `START`/`END` вызова через
 API Gateway: интеграция работает end-to-end, а не только curl.
-Проверка «из браузера» — за Павлом/координатором (прямой переход по
+Проверка «из браузера» — за сопровождающим курса (прямой переход по
 URL работает; см. долг про CORS ниже).
 
 ## Троттлинг (по факту, не по умолчанию из головы)
@@ -175,5 +175,4 @@ API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель — Codex,
-но он закрыт решением Павла 05.12.2026 ~21:10 (никакого
-`codex exec` от нас). Бинарь `codex` не запускался вообще.
+но исполнители Codex/agy недоступны. Бинарь `codex` не запускался вообще.

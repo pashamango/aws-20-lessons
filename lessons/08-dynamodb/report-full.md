@@ -3,7 +3,7 @@
 Дата: 05.12.2026 (~23:13–23:20 PT). Аккаунт: Hack Temple,
 ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
 Исполнитель: прямой CLI (отклонение от плана — Codex закрыт
-решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
+решением владельца аккаунта 05.12.2026 ~21:10; бинарь `codex` не запускался
 вообще).
 
 ## 1. Таблица и GSI
@@ -59,7 +59,7 @@ GSI наследует billing mode таблицы (отдельный billing m
 
 ## 2. Роль и политика
 
-Trust policy (`/tmp/lesson8/trust.json` на Wolfram):
+Trust policy (`/tmp/lesson8/trust.json` на локальной машине):
 
 ```json
 {
@@ -118,7 +118,7 @@ Query по индексу получил бы AccessDenied при разрешё
 
 `lesson8-leads`, Python 3.12, 128 МБ, timeout 30 с, handler
 `lambda_function.handler`. Код — в `lambda_function.py` рядом
-(тот же файл, что задеплоен в zip; sha256 совпал на Wolfram:
+(тот же файл, что задеплоен в zip; sha256 совпал на локальной машине:
 `7b2c8949dc7393dcb5593ddd495777743212f9bd16858c06ff510e15c5be9c34`).
 
 Логика (Lambda proxy integration):
@@ -189,7 +189,7 @@ API и только эти три метода.
 /leads/search jhltcd      GET
 ```
 
-## 5. Проверка hello-world (curl, Wolfram)
+## 5. Проверка hello-world (curl, с локальной машины)
 
 Тестовый лид — синтетика, не PII: `lead-001`, `Test Lead`,
 `test-lead-001@example.com`, `status new`.
@@ -447,7 +447,7 @@ DynamoDB в каталоге отсутствует — маршрутизато
 
 **«Каталог проектов и лидов Mindrock Capital с API»**: таблица
 лидов + таблица проектов, поиск по email и по статусу, API для
-лендинга и для агентов офиса; дальше — SES-дайджест (занятие 15)
+лендинга и для агентов курса; дальше — SES-дайджест (занятие 15)
 и капстоун 20 («Монитор лидов»: сборщик → DynamoDB → API →
 дайджест). Ядро уже живое: `POST /leads` пишет,
 `GET /leads/{id}` читает, `GET /leads/search?email=` находит.

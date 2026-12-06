@@ -27,9 +27,8 @@
 
 ## Отклонение исполнителя (честно)
 
-По плану исполнитель — Codex, но он недоступен: модельные вызовы
-отклоняются, а по решению Павла 05.12.2026 ~21:10 никакого `codex exec`
-от нас — только pull-воркер. Agy занят queue-4. Занятие выполнено
+По плану исполнитель — Codex, но исполнители Codex/agy недоступны:
+модельные вызовы Codex отклоняются. Занятие выполнено
 напрямую AWS CLI — как занятия 1–3.
 
 ## Что сделано
@@ -68,7 +67,7 @@
      создан 2026-12-06T03:56:10Z,
      ARN `arn:aws:ce::719388800987:anomalymonitor/4449f76e-2a90-44df-bea1-6c0498bbf4f6`;
    - подписка `Default-Services-Subscription`, DAILY, подписчик
-     abbot@hackt.com (EMAIL, CONFIRMED);
+     contact@example.com (EMAIL, CONFIRMED);
    - пороги по факту: ANOMALY_TOTAL_IMPACT_ABSOLUTE >= **100.0**
      И ANOMALY_TOTAL_IMPACT_PERCENTAGE >= **40.0** — совпало с письмом.
    Это вторая бесплатная страховка поверх бюджета $0.01.
@@ -87,7 +86,7 @@
 
 ```bash
 aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
-aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file:///Users/pavelcherkashin/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
+aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://./lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
 aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch --dashboard-body file:///tmp/lesson4-dashboard.json --profile hack-temple
 aws cloudwatch put-metric-alarm --alarm-name lesson4-cpu-high --metric-name CPUUtilization --namespace AWS/EC2 --statistic Average --period 300 --evaluation-periods 1 --threshold 80 --comparison-operator GreaterThanThreshold --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --alarm-description "Lesson 4: CPU > 80% for 5 min" --profile hack-temple
 aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=i-0a68895aba04e02a5 --start-time 2026-12-06T05:31:34Z --end-time 2026-12-06T06:11:34Z --period 300 --statistics Average Maximum --profile hack-temple
@@ -126,9 +125,9 @@ aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-a
   Детализированный мониторинг (1 мин) не включали — он платный.
 - Публичный IP после terminate освобождён; 3.145.178.192 может
   достаться другому аккаунту — в записи это только история.
-- Фоновый процесс `lesson4-run.sh` на Wolfram пережил один рестарт
+- Фоновый процесс `lesson4-run.sh` на локальной машине пережил один рестарт
   сервиса Muse (его sleep-опрос прервался), сам прогон не пострадал:
-  лог `~/lesson4-run.log` полный, от SG до DONE.
+  лог `lesson4-run.log` полный, от SG до DONE.
 
 ## Идея продукта (в бэклог)
 

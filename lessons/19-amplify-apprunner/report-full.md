@@ -1,9 +1,8 @@
 # Занятие 19 — Amplify / App Runner: полный отчёт исполнителя
 
-- **Дата:** 06.12.2026, ~07:00–07:10 PT (время Wolfram UTC 2026-12-06T15:00Z)
+- **Дата:** 06.12.2026, ~07:00–07:10 PT (время UTC 2026-12-06T15:00Z)
 - **Аккаунт:** Hack Temple, ID 719388800987, регион us-east-2, CLI-профиль `hack-temple`
-- **Исполнитель:** напрямую AWS CLI (по плану — agy, но agy занят очередью
-  флота; по решению Павла 05.12.2026 ~21:10 никакого `codex exec` от нас,
+- **Исполнитель:** напрямую AWS CLI (исполнители Codex/agy недоступны,
   бинарь codex не запускался вообще). Отклонение от плана зафиксировано честно.
 - **Цена:** $0.00 (ActualSpend 0.0 USD, бюджет `zero-spend-alarm` $0.01)
 
@@ -41,8 +40,7 @@ aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-a
   `create-branch` → `create-deployment` (zip) → `start-deployment`.
   Ручной деплой без git и без сборки — ровно под артефакт урока.
 - **Git-деплой** — невозможен для нашего репо: Amplify принимает
-  только github.com и gitlab.com (скилл `core-git.md`), Forgejo
-  `pasha/amazon` не подключается. Честно: превью-стенды из веток
+  только github.com и gitlab.com (скилл `core-git.md`); другие git-хостинги не подключаются. Честно: превью-стенды из веток
   в этом уроке не делались, механизм описан в §5 по скиллу.
 - **App Runner** — только как fallback по условию задачи; не
   понадобился (см. §6).
@@ -111,7 +109,7 @@ Lesson 2: S3», «Version 2 — updated in lesson 2.». Три способа р
 
 ## 5. Сравнение со скиллом Agent Toolkit
 
-Каталог Wolfram `~/.agents/skills/` — 29 записей (28 + посторонняя
+Локальный каталог `~/.agents/skills/` — 29 записей (28 + посторонняя
 `arc-studio-master`, как в уроке 5); в репо `skills/` — 28 скиллов.
 
 **Amplify — сервисный скилл ЕСТЬ: `aws-amplify` v3** (SKILL.md 125 строк
@@ -125,7 +123,7 @@ Lesson 2: S3», «Version 2 — updated in lesson 2.». Три способа р
 | Gen 3 — дефолт (`aws amplifygen3`, `amplify.jsonc`) | Отступление: классика `aws amplify` (§2, причина — статика без фреймворка и без git) |
 | Сначала проверить credentials: `aws amplifygen3 app list` | Выполнено: «No apps found in this account and region» (§1) |
 | URL брать из вывода CLI, никогда из шаблона | Выполнено: `defaultDomain` — из `create-app`, ветка `main` — префикс URL по правилу Amplify |
-| Git-деплои и PR-деплои — только github.com/gitlab.com | Подтверждено как ограничение: Forgejo не подключается, превью-стенды из веток не делались |
+| Git-деплои и PR-деплои — только github.com/gitlab.com | Подтверждено как ограничение: другие git-хостинги не подключаются, превью-стенды из веток не делались |
 | Классический хостинг (Gen 2) — reference `gen2-hosting.md` (86 строк) | В самом SKILL.md процедуры классического manual deploy нет; шаги `create-app/create-branch/create-deployment/start-deployment` взяты из AWS CLI, а не из скилла — пробел скилла для этого сценария |
 | Build-сервис сам запускает install/build | Не применялось: ручной zip-деплой, сборки нет, 0 build-минут |
 | Firewall (WAF) включён по умолчанию, HTTPS из коробки | HTTPS — да (URL только https); WAF-правила отдельно не проверялись — долг, как в уроке 16 |

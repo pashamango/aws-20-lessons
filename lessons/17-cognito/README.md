@@ -2,9 +2,7 @@
 
 Дата: 06.12.2026 06:46–06:52 PT (06.12.2026 14:46–14:52 UTC).
 Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI с Wolfram (отклонение от плана: Codex закрыт
-решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
-ни в каком виде).
+Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
 
@@ -61,13 +59,13 @@ User pools, регистрация, вход, токены, соцсети. Ка
      `scope` = `aws.cognito.signin.user.admin`,
      `iat`/`exp` — те же, что у IdToken.
 5. **Отрицательный контроль — по факту.** Вход с неверным паролем
-   (`WrongPassword123!`) → дословно:
+ → дословно:
    `An error occurred (NotAuthorizedException) when calling the
    AdminInitiateAuth operation: Incorrect username or password.`
 6. **Сравнение со скиллом Agent Toolkit — письменно.**
    В отличие от занятий 8–11, 13, 15, 16, где подходящего скилла
    не было, здесь скилл ЕСТЬ: `aws-auth` в каталоге Agent Toolkit
-   (`~/.agents/skills/aws-auth/`, на Wolfram): `SKILL.md` —
+   (`~/.agents/skills/aws-auth/`, на локальной машине): `SKILL.md` —
    «AWS Auth (Amazon Cognito)», плюс references: `user-pools.md`,
    `tokens-and-sessions.md`, `managed-login-oauth.md`,
    `identity-pools.md`, `lambda-triggers.md`, `passkeys.md`,
@@ -85,7 +83,7 @@ User pools, регистрация, вход, токены, соцсети. Ка
 
 Дословно из [report-full.md](report-full.md) того же занятия.
 `$PW` — переменная с паролем тестового пользователя: значение
-нигде не печатается и не записывается (у нас — только в vault-файле
+нигде не печатается и не записывается (у нас — только в локальном защищённом хранилище (вне репозитория)
 вне репо). Пароль генерируется читателем сам, например
 `openssl rand -base64 18` + символы по политике пула (мин. 8,
 верхний + нижний регистр, цифры, символы). ID пула
@@ -152,7 +150,7 @@ ActualSpend **$0.00** — бюджет `zero-spend-alarm` (лимит $0.01/ме
   по требованию), перепроверять нечего.
 - Занятие 14: постоянных ресурсов нет (Rekognition/Textract — вызовы
   по требованию), перепроверять нечего.
-- Занятие 15: SES-identity `minutta@gmail.com`, SNS-топик
+- Занятие 15: SES-identity адреса владельца аккаунта, SNS-топик
   `lesson15-alerts`.
 - Занятие 16: distribution `ECTGZWAXOFSA8` (`Deployed`),
   `dmi05oyu9ntuc.cloudfront.net` — HTTP 200.
@@ -163,14 +161,14 @@ ActualSpend **$0.00** — бюджет `zero-spend-alarm` (лимит $0.01/ме
 Cognito user pool вместо своей системы паролей; дальше — hosted UI,
 вход через Google, MFA, и связка с API Gateway (JWT-авторизатор,
 занятие 7) и DynamoDB (профиль пользователя, занятие 8).
-В бэклог офиса: «личные кабинеты для сервисов hackt.com».
+В бэклог идей: «личные кабинеты для сервисов hackt.com».
 
 ## Безопасность
 
 - Значение постоянного пароля тестового пользователя — ТОЛЬКО в
-  vault-файле `~/workspace/amazon-publishing/vault/cognito-lesson17-2026-12-06.md`
+  локальном защищённом хранилище вне репозитория
   (пометка «никогда не коммитить», chmod 600). Ни в git, ни в этом
   отчёте пароля нет.
-- Временные файлы с паролем и токенами на Wolfram (`/tmp/cognito17.pw`,
+- Временные файлы с паролем и токенами на локальной машине (`/tmp/cognito17.pw`,
   `/tmp/cognito17.tokens.json`) удалены после использования.
 - PII нет: пользователь синтетический, адрес выдуман.

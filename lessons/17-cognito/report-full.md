@@ -2,10 +2,8 @@
 
 Дата: 06.12.2026 06:46–06:52 PT (06.12.2026 14:46–14:52 UTC).
 Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI с Wolfram (отклонение от плана: Codex закрыт
-решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
-ни в каком виде).
-Сессия Wolfram: re-auth 06.12 ~06:37, работа без пауз.
+Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
+Сессия AWS CLI: повторная аутентификация 06.12 ~06:37, работа без пауз.
 
 ## 1. Что изучали
 
@@ -72,7 +70,7 @@ aws cognito-idp admin-create-user --user-pool-id us-east-2_uN9MTfh2C \
 → Username test-user@example.com, UserStatus FORCE_CHANGE_PASSWORD
 ```
 
-Затем сразу постоянный пароль (значение — только в vault-файле,
+Затем сразу постоянный пароль (значение — только в локальном защищённом хранилище (вне репозитория),
 см. §5):
 
 ```
@@ -95,7 +93,7 @@ aws cognito-idp list-users --user-pool-id us-east-2_uN9MTfh2C
 
 Временный пароль не использовался: письмо подавлено
 (`--message-action SUPPRESS`), постоянный установлен сразу.
-Пароль сгенерирован на Wolfram (`openssl rand -base64 18` + `aA1!`,
+Пароль сгенерирован на локальной машине (`openssl rand -base64 18` + `aA1!`,
 28 символов; проверено: верхний/нижний регистр, цифра, символ — есть).
 
 ### 2.5. Вход и токены
@@ -162,7 +160,7 @@ aws cognito-idp admin-initiate-auth --user-pool-id us-east-2_uN9MTfh2C \
 
 ```
 aws cognito-idp admin-initiate-auth ... --auth-parameters \
-  USERNAME=test-user@example.com,PASSWORD="WrongPassword123!"
+  USERNAME=test-user@example.com,PASSWORD="неверный пароль"
 ```
 
 Дословный ответ:
@@ -174,7 +172,7 @@ AdminInitiateAuth operation: Incorrect username or password.
 
 ### 2.7. Сравнение со скиллом Agent Toolkit (письменно)
 
-Каталог скиллов на Wolfram: `~/.agents/skills/` — 28 записей
+Каталог скиллов на локальной машине: `~/.agents/skills/` — 28 записей
 (совпадает с «28/28 скиллов» из занятия 5).
 
 Скилл по теме ЕСТЬ — `aws-auth`:
@@ -224,7 +222,7 @@ AdminInitiateAuth operation: Incorrect username or password.
 | 11 | Glue-база `lesson11`, Athena workgroup `primary` | на месте |
 | 13 | постоянных ресурсов нет | нечего проверять |
 | 14 | постоянных ресурсов нет | нечего проверять |
-| 15 | SES `minutta@gmail.com`, SNS `lesson15-alerts` | на месте |
+| 15 | SES (адрес владельца аккаунта), SNS `lesson15-alerts` | на месте |
 | 16 | CloudFront `ECTGZWAXOFSA8` (`Deployed`), `dmi05oyu9ntuc.cloudfront.net` | HTTP 200 |
 | 17 | Cognito `lesson17-users` (`us-east-2_uN9MTfh2C`) | 1 пользователь CONFIRMED |
 
@@ -248,15 +246,15 @@ Cognito user pool вместо своей системы паролей. Сле�
 продукта: hosted UI, вход через Google, MFA; связка с API Gateway
 (JWT-авторизатор, занятие 7) и DynamoDB (профиль пользователя,
 занятие 8); уведомления через SES/SNS (занятие 15).
-В бэклог офиса: «личные кабинеты для сервисов hackt.com».
+В бэклог идей: «личные кабинеты для сервисов hackt.com».
 
 ## 5. Безопасность
 
 - Значение постоянного пароля тестового пользователя — ТОЛЬКО в
-  vault-файле `~/workspace/amazon-publishing/vault/cognito-lesson17-2026-12-06.md`
+  локальном защищённом хранилище вне репозитория
   (пометка «никогда не коммитить», chmod 600). Ни в git, ни в этом
   отчёте пароля нет.
-- Временные файлы на Wolfram (`/tmp/cognito17.pw` с паролем,
+- Временные файлы на локальной машине (`/tmp/cognito17.pw` с паролем,
   `/tmp/cognito17.tokens.json` с живыми токенами) удалены после
   использования; проверка `ls /tmp/cognito17.*` — файлов нет.
 - PII нет: пользователь синтетический, `test-user@example.com` —
@@ -267,16 +265,16 @@ Cognito user pool вместо своей системы паролей. Сле�
 
 - **AWS — DONE.** Все проверки из плана выполнены с квитанциями.
 - **Git — BLOCKED.** При чтении локального дерева репо
-  (`~/workspace/amazon-publishing/amazon-git-build/repo/`) вывод
+  (локальной копии репозитория курса) вывод
   получил execution-risk флаг системы. По правилу флага (прецедент
   занятий 7, 11–14): помеченное содержимое не обрабатывалось,
   git-команды внутри дерева не запускались, коммит и push
   НЕ выполнены. Запись занятия подготовлена локально в staging:
-  `~/workspace/amazon-publishing/lesson17-staging/lessons/17-cognito/`
+  в локальной staging-копии вне репозитория
   (`README.md` + `report-full.md`), плюс ниже — текст правки
   для `lessons/INDEX.md`. После снятия блокировки файлы переносятся
   в `lessons/17-cognito/` репо и коммитятся обычным порядком
-  (релей на Darwin, `~/amazon-push`, автор Muse <minutta@gmail.com>).
+  (в репозиторий курса обычным порядком).
 - Локальная копия репо дополнительно не сверялась с HEAD
   (`b56c16d`, занятие 16, 82 файла) — та же блокировка: `git log`
   в дереве не запускался. В дереве нет каталога `.git`

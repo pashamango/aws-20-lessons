@@ -2,22 +2,20 @@
 
 Дата: 06.12.2026 00:10–00:21 PT (06.12.2026 08:10–08:21 UTC).
 Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI с Wolfram (отклонение от плана: Codex закрыт
-решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
-ни в каком виде).
+Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
 
 Что нужно читателю для повторения занятия. Наши значения ниже (профиль
 `hack-temple`, аккаунт `719388800987`, регион `us-east-2`, адрес
-`minutta@gmail.com`) — пример пройденного пути; читатель подставляет свои.
+владельца аккаунта) — пример пройденного пути; читатель подставляет свои.
 
 - Свой AWS-аккаунт (Free Tier), регистрация завершена.
 - AWS CLI v2 с настроенным профилем (у нас — `hack-temple`).
 - Регион: в курсе `us-east-2`; свой регион допустим, но ID и команды
   в примерах даны для `us-east-2`.
 - Бюджет-сторож $0.01 (`zero-spend-alarm`) — ставится в занятии 04.
-- Свой email-адрес для верификации (у нас — `minutta@gmail.com`) и
+- Свой email-адрес для верификации (адрес владельца аккаунта — пример) и
   доступ к его почте: ссылки подтверждения верификации SES и подписки
   SNS приходят письмом; в песочнице SES отправка — только
   с верифицированных адресов и только на верифицированные адреса.
@@ -39,16 +37,15 @@
    Заминка: `aws ses get-account` в этом CLI нет (это SESv1) —
    использован `sesv2 get-account`. Идентичностей до занятия
    не было (`list-identities` — пусто), топиков SNS — ноль.
-2. **Верификация `minutta@gmail.com` — Success.** Команда
+2. **Верификация адреса владельца аккаунта — Success.** Команда
    `ses verify-email-identity` → статус `Pending`; письмо
    верификации пришло в Gmail (id `1a24a680875c724f`,
    08:11:01 UTC, от `no-reply-aws@amazon.com`).
-   Подтверждение — кликом в Wolfram Chrome, профиль minutta,
-   окно 8445 (подробности и честная заминка — ниже и в полном
+   Подтверждение — кликом по ссылке в браузере (подробности и честная заминка — ниже и в полном
    отчёте §2). Проверка CLI: `VerificationStatus: Success`,
-   `list-identities` — `["minutta@gmail.com"]`.
+   `list-identities` — `["owner@example.com"]`.
 3. **Тестовое письмо SES — отправлено и доставлено.**
-   `send-email` (от `minutta@gmail.com` — себе же, песочница
+   `send-email` (от адреса владельца аккаунта — себе же, песочница
    разрешает только верифицированные адреса), тема
    «Lesson 15 SES hello-world», MessageId
    `010f01a24a6acb3e-4967ac8b-f0da-40b2-87b0-957ce8029fb0-000000`.
@@ -60,7 +57,7 @@
 4. **SNS — топик + подтверждённая подписка + доставка.**
    Топик `lesson15-alerts`
    (`arn:aws:sns:us-east-2:719388800987:lesson15-alerts`),
-   email-подписка на `minutta@gmail.com` — сначала
+   email-подписка на адрес владельца аккаунта — сначала
    `PendingConfirmation` (письмо id `1a24a6c8a15b68d0`).
    Клик по ссылке подтверждения в Chrome страницу
    «Subscription confirm» открыл, но подписка осталась
@@ -81,7 +78,7 @@
    + 0 + 0 = **$0.00016 по прайсу**. Бюджет `zero-spend-alarm`
    ($0.01): ActualSpend **$0.0**.
 6. **Скиллы: сервисных скиллов SES/SNS в каталоге нет.**
-   В `~/.openclaw/skills/` на Wolfram — 28 записей, ни
+   В `~/.openclaw/skills/` на локальной машине — 28 записей, ни
    `amazon-ses`, ни `amazon-sns`; в `~/.agents/skills/` — 10
    записей, их тоже нет. Есть только маршрутизатор
    `aws-messaging-and-streaming` (139 строк): таблица ведёт
@@ -104,18 +101,18 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия.
-Адрес `minutta@gmail.com` — наш; читатель подставляет свой.
+Адрес владельца аккаунта — пример; читатель подставляет свой.
 `$TOKEN` — токен подтверждения из письма (значение нигде
 не показывается и не записывается). JSON для `send-email`
 (поля `Source`/`Destination`/`Message`) — в report-full.md §3.
 
 ```bash
 aws sesv2 get-account --profile hack-temple --region us-east-2
-aws ses verify-email-identity --email-address minutta@gmail.com --profile hack-temple --region us-east-2
-aws ses get-identity-verification-attributes --identities minutta@gmail.com --profile hack-temple --region us-east-2
+aws ses verify-email-identity --email-address owner@example.com --profile hack-temple --region us-east-2
+aws ses get-identity-verification-attributes --identities owner@example.com --profile hack-temple --region us-east-2
 aws ses send-email --cli-input-json file:///tmp/ses15-send.json --profile hack-temple --region us-east-2
 aws sns create-topic --name lesson15-alerts --profile hack-temple --region us-east-2
-aws sns subscribe --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --protocol email --notification-endpoint minutta@gmail.com --profile hack-temple --region us-east-2
+aws sns subscribe --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --protocol email --notification-endpoint owner@example.com --profile hack-temple --region us-east-2
 aws sns confirm-subscription --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --token "$TOKEN" --profile hack-temple --region us-east-2
 aws sns publish --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts --subject "Lesson 15 SNS hello-world" --message "Hello from Amazon SNS, lesson 15 (SES + SNS). Test notification from topic lesson15-alerts, Hack Temple account 719388800987, region us-east-2." --profile hack-temple --region us-east-2
 ```
@@ -133,7 +130,7 @@ aws sns publish --topic-arn arn:aws:sns:us-east-2:719388800987:lesson15-alerts -
   `SentLast24Hours: 0` (до занятия), план `ESSENTIALS`.
 - `get-identity-verification-attributes` → сначала `Pending`, после
   подтверждения по ссылке из письма → `Success`; `list-identities` →
-  `["minutta@gmail.com"]`.
+  `["owner@example.com"]`.
 - `send-email` → MessageId
   `010f01a24a6acb3e-4967ac8b-f0da-40b2-87b0-957ce8029fb0-000000`;
   `SentLast24Hours: 1.0`; статистика: `DeliveryAttempts: 2`,
@@ -157,13 +154,13 @@ email-доставка — внутри бесплатных лимитов).
 ## Что осталось
 
 - ОСТАВЛЕНО: верифицированная идентичность SES
-  `minutta@gmail.com`; топик SNS `lesson15-alerts` с
-  подтверждённой email-подпиской на `minutta@gmail.com`.
+  адрес владельца аккаунта; топик SNS `lesson15-alerts` с
+  подтверждённой email-подпиской на адрес владельца аккаунта.
   Живые hello-world занятий 2, 6, 7, 8, 9, 10, 11, 12, 13, 14
   на месте и не тронуты (проверено списком ресурсов,
   см. полный отчёт §5).
 - Идея продукта в бэклог: **«Транзакционные письма и алерты
-  для сервисов офиса»** — письмо-дайджест (капстоун 20),
+  для сервисов курса»** — письмо-дайджест (капстоун 20),
   алерты об ошибках и событиях из Lambda/Step Functions
   (занятия 6, 10), уведомления о новых лидах (занятия 8, 9).
   Ядро уже живое: SES отправляет, SNS доставляет.
@@ -178,15 +175,14 @@ email-доставка — внутри бесплатных лимитов).
 
 ## Отклонения от плана
 
-- Исполнитель — прямой CLI, а не Codex (Codex закрыт решением
-  Павла 05.12.2026 ~21:10: никакого `codex exec` от нас).
+- Исполнитель — прямой CLI, а не Codex (исполнители Codex/agy недоступны).
 - Подтверждение SES-верификации: первая попытка клика
   провалилась по моей ошибке — я вставил в ссылку
   поддельное значение ключа, потому что вывод Gmail скрыл
   настоящую часть `X-Amz-Credential` как `<redacted>`
   (страница `ses/verifyfail/`). Повтор — по настоящей ссылке,
   извлечённой скриптом из сохранённого письма без показа
-  значения, через файл-редирект на Wolfram: страница
+  значения, через файл-редирект в браузере: страница
   `ses/verifysuccess/`, статус `Success` подтверждён CLI.
   Файлы-редиректы и токены удалены с обеих сторон сразу
   после использования.

@@ -1,6 +1,6 @@
-# Отчёт: hello-world занятие 1 (IAM), офис Amazon — 05.12.2026
+# Отчёт: hello-world занятие 1 (IAM), курс — 05.12.2026
 
-Исполнитель: subagent (Muse) по SSH на Wolfram. Дата/время работ: 2026-12-05 ~20:44–20:52 PT (лог UTC 2026-12-06 04:47–04:48).
+Исполнитель: напрямую AWS CLI. Дата/время работ: 2026-12-05 ~20:44–20:52 PT (лог UTC 2026-12-06 04:47–04:48).
 
 ## Путь выполнения: MCP — НЕ УДАЛОСЬ, CLI — fallback (отклонение)
 
@@ -12,7 +12,7 @@ ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","mes
 
 Дополнительно в логе: `warning: Model metadata for 'gpt-6.2-sol' not found`, и ошибки авторизации сторонних MCP-серверов (Cloudflare, Canva, Notion — `AuthRequired`, invalid_token). MCP-сервер `aws-mcp` в `codex mcp list` показан как `enabled`, но проверить его работу не удалось — Codex не дошёл до вызова инструментов. Перезапуск Codex не пробовался, т.к. причина — модель недоступна для ChatGPT-аккаунта, а не зависший MCP-сервер; перезапуск эту ошибку не исправил бы.
 
-**Отклонение: все 7 шагов выполнены напрямую AWS CLI, профиль `hack-temple`, регион us-east-2.** Скрипт: `/tmp/lesson1-run.sh` на Wolfram, полный лог: `/tmp/lesson1-cli.log` на Wolfram.
+**Отклонение: все 7 шагов выполнены напрямую AWS CLI, профиль `hack-temple`, регион us-east-2.** Скрипт: `/tmp/lesson1-run.sh` на локальной машине, полный лог: `/tmp/lesson1-cli.log` на локальной машине.
 
 ## Ключевое открытие №1: профиль работает от ROOT
 
@@ -114,7 +114,7 @@ aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetPolicy operat
 
 ## Добор: assume-role от IAM-пользователя — 05.12.2026 ~20:55–20:58 PT
 
-Решение Павла «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
+Решение владельца аккаунта «Разбираем все четыре», вопрос №2. Исполнитель — напрямую AWS CLI,
 профиль `hack-temple`. Скрипт: `/tmp/lesson1-dobor2.sh` (фактически — второй запуск),
 логи: `/tmp/lesson1-dobor.log` (провальная первая попытка), `/tmp/lesson1-dobor2.log`.
 
@@ -138,7 +138,7 @@ aws: [ERROR]: An error occurred (MalformedPolicyDocument) when calling the Creat
 - Пользователь `lesson1-iam-tester` создан ПЕРВЫМ: UserId `AIDA2O7XJ67NZI2E2ATN7`,
   ARN `arn:aws:iam::719388800987:user/lesson1-iam-tester`, 2026-12-06T04:57:23Z.
   Inline-политика `lesson1-iam-assume`: только `sts:AssumeRole` на роль.
-  Программный ключ `AKIA...M4H4` (секрет не покидал Wolfram).
+  Программный ключ `AKIA...M4H4` (секрет не покидал локальную машину).
 - Роль `lesson1-iam-agent-role` (RoleId `AROA2O7XJ67N4JA6GZGS5`, 2026-12-06T04:57:35Z),
   trust — только этот пользователь; политика `lesson1-iam-agent-policy`
   (PolicyId `ANPA2O7XJ67NTKYDK6XJ6`) — те же least-privilege права, прикреплена.
@@ -188,7 +188,7 @@ S3 заработал (регистрация завершена 05.12.2026 ~21:
   (`arn:aws:iam::719388800987:user/lesson1-iam-tester-2`, UserId
   `AIDA2O7XJ67N6VBUOIOFO`). Inline-политика `lesson1-iam-tester-2-assume-only`:
   только `sts:AssumeRole` на роль. Программный ключ создан (ID не записывается,
-  секрет не покидал Wolfram), удалён вместе с пользователем.
+  секрет не покидал локальную машину), удалён вместе с пользователем.
 - Роль `lesson1-iam-agent-role` пересоздана (RoleId `AROA2O7XJ67NRKMADZZYQ`),
   trust — только этот пользователь; политика `lesson1-iam-agent-policy`
   пересоздана (PolicyId `ANPA2O7XJ67NRUW6Z4LPG`), scope — бакет занятия 2:
@@ -216,10 +216,9 @@ S3 заработал (регистрация завершена 05.12.2026 ~21:
    S3 и EC2 работают; Put/Get добраны добором 2).
 2. **IAM-пользователь для assume-role** — ✅ ЗАКРЫТО добором 05.12.2026.
 3. **MFA на root** — ✅ ЗАКРЫТО 05.12.2026 ~21:03: MFA включён агентом
-   (устройство `muse-vault-totp`, Virtual TOTP, `AccountMFAEnabled: 1`,
-   секрет — только во внутреннем vault).
-4. **Codex lane** — путь через CLI ЗАКРЫТ решением Павла 05.12.2026 ~21:10
-   (никакого `codex exec` от нас, только pull-воркер по fleetd-бирже);
+   (устройство виртуальное TOTP-устройство, Virtual TOTP, `AccountMFAEnabled: 1`,
+   секрет — только во внутреннем защищённом хранилище).
+4. **Codex lane** — путь через CLI закрыт (исполнители Codex/agy недоступны);
    занятия идут напрямую CLI.
 
 Ничего не выдумано: шаги 1, 3, 4 не удались по указанным причинам; дословные тексты ошибок приведены выше.

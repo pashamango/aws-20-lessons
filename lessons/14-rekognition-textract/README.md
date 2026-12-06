@@ -2,9 +2,7 @@
 
 Дата: 06.12.2026 00:03–00:08 PT (06.12.2026 08:03–08:08 UTC).
 Аккаунт: Hack Temple, 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой CLI с Wolfram (отклонение от плана: Codex закрыт
-решением Павла 05.12.2026 ~21:10; бинарь `codex` не запускался
-ни в каком виде).
+Исполнитель — прямой CLI (исполнители Codex/agy недоступны).
 
 ## Предусловия
 
@@ -32,7 +30,7 @@
 ## Что сделано
 
 1. **Тестовые файлы — синтетика, без людей и без PII.** Сгенерированы
-   на Wolfram скриптом `gen_images.py` (PIL 12.3.0 под Homebrew
+   на локальной машине скриптом `gen_images.py` (PIL 12.3.0 под Homebrew
    python3.12; системный python3 3.9.6 PIL не имеет; шрифт Arial 48):
    `shapes.png` — 800×600, белый фон, красный круг, синий квадрат,
    зелёный треугольник (4373 байта, sha256
@@ -74,14 +72,14 @@
    опирается на бюджет, а не на предположение о тире. Даже
    в худшем случае (без тира) $0.0025 в 4 раза ниже порога $0.01.
 5. **Скилл: по Textract сервисный скилл ЕСТЬ, по Rekognition —
-   нет.** В каталоге 29 записей (`~/.agents/skills/` на Wolfram)
+   нет.** В каталоге 29 записей (`~/.agents/skills/` на локальной машине)
    есть `ocr-document-processing-skill` v1 — полный скилл по
    Textract (SKILL.md 335 строк + 3 references + `parse.py`
    910 строк); его таблица маршрутизации предписывает ровно
    то, что сделано: `detect-document-text` + `--mode raw-text
    --flag-below 80`. Зависимости скилла (`textractor 1.10.0`,
    `pandas 2.2.3`, точные пины) установлены в venv
-   `~/lesson14/venv` — Homebrew python3.12 externally managed
+   `lesson14/venv` — Homebrew python3.12 externally managed
    (PEP 668), `--break-system-packages` не применялся.
    Сервисного скилла по Rekognition нет: только упоминания
    вскользь (Amplify Face Liveness — IAM-грант, Bedrock —
@@ -94,8 +92,8 @@
 Дословно из [report-full.md](report-full.md) того же занятия.
 
 ```bash
-aws s3 cp ~/lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
-aws s3 cp ~/lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
+aws s3 cp lesson14/shapes.png s3://hack-temple-lesson2-s3-20261205/vision/shapes.png
+aws s3 cp lesson14/document.png s3://hack-temple-lesson2-s3-20261205/vision/document.png
 aws rekognition detect-labels --image "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/shapes.png}" --max-labels 20 --min-confidence 50
 aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesson2-s3-20261205,Name=vision/document.png}"
 ```
@@ -104,7 +102,7 @@ aws textract detect-document-text --document "S3Object={Bucket=hack-temple-lesso
 сырой ответ — `textract-raw.json` рядом):
 
 ```bash
-~/lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
+lesson14/venv/bin/python ~/.agents/skills/ocr-document-processing-skill/scripts/parse.py --mode raw-text --flag-below 80 -i textract-raw.json
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
@@ -168,8 +166,7 @@ $0.0025 (Rekognition $0.001 + Textract $0.0015).
 
 ## Отклонения от плана
 
-- Исполнитель — прямой CLI, а не Codex (Codex закрыт решением
-  Павла 05.12.2026 ~21:10: никакого `codex exec` от нас).
+- Исполнитель — прямой CLI, а не Codex (исполнители Codex/agy недоступны).
 - Hello-world по плану — «проставить теги на 10 фото»:
   сделано 1 синтетическое изображение вместо 10 фото —
   фото людей и чужие изображения в тестовых данных

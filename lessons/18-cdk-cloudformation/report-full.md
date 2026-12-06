@@ -6,10 +6,9 @@
 
 ## 1. Отклонение исполнителя (зафиксировано честно)
 
-По плану исполнитель — agy, но agy занят очередью флота ночной смены.
-Codex закрыт решением Павла 05.12.2026 ~21:10 — никакого `codex exec`
-ни в каком виде; бинарь codex не запускался вообще. Работа — напрямую
-через AWS CLI на Wolfram (SSH-туннель), как в занятиях 2–17.
+По плану исполнитель — agy, но исполнители Codex/agy недоступны;
+бинарь codex не запускался вообще. Работа — напрямую через AWS CLI
+на локальной машине, как в занятиях 2–17.
 
 ## 2. Выбор инструмента: CDK, а не голый CloudFormation
 
@@ -92,7 +91,7 @@ Stack ARN: arn:aws:cloudformation:us-east-2:719388800987:stack/lesson18-stack/d3
 `describe-stacks` → `CREATE_COMPLETE`. `describe-stack-resources` →
 26 ресурсов, все `CREATE_COMPLETE`.
 
-### 4.2 Живые проверки API (curl с Wolfram)
+### 4.2 Живые проверки API (curl с локальной машины)
 
 ```text
 GET  /hello          → 200 {"message": "hello from lesson 18", "lesson": 18}
@@ -158,7 +157,7 @@ lesson18-stack | 26 | 6:55:49 AM | DELETE_COMPLETE | AWS::CloudFormation::Stack 
 
 ## 5. Сравнение со скиллами Agent Toolkit (письменно)
 
-Каталог на Wolfram: `~/.openclaw/skills/` — **28 записей**,
+Локальный каталог `~/.openclaw/skills/` — **28 записей**,
 `~/.agents/skills/` — 28 записей (включая посторонний
 `arc-studio-master` вне AWS-набора). Впервые в программе
 релевантные сервисные скиллы **ЕСТЬ** (в занятиях 8–11, 13, 15, 16
@@ -213,7 +212,7 @@ lesson18-stack | 26 | 6:55:49 AM | DELETE_COMPLETE | AWS::CloudFormation::Stack 
 
 - `cfn-lint` / `cfn-guard` / `cloudformation validate-template`:
   локальной валидации шаблона, кроме `synth --strict`, не было —
-  cfn-lint в окружении Wolfram не установлен; деплой прошёл с
+  cfn-lint в локальном окружении не установлен; деплой прошёл с
   первой попытки, ошибок шаблона не было. Долг: поставить cfn-lint
   и прогнать `template.yaml` до капстоуна.
 - `cdk-nag` (AwsSolutionsChecks), drift-check (`cdk drift`),
@@ -270,7 +269,7 @@ DynamoDB) разворачивается за ~1 минуту одной ком�
 Связь с капстоуном (урок 20): «Монитор лидов» — тот же стек
 плюс EventBridge и SES, деплой одной командой.
 
-В бэклог офиса (`lessons/INDEX.md`).
+В бэклог идей (`lessons/INDEX.md`).
 
 ## 9. Файлы записи
 

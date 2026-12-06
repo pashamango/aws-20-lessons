@@ -1,10 +1,9 @@
 # Занятие 03 — EC2: полный протокол
 
 **Дата:** 05.12.2026 ~21:24–21:30 PT. **Аккаунт:** Hack Temple, 719388800987,
-регион us-east-2, CLI-профиль `hack-temple` (Wolfram, SSO-сессия).
+регион us-east-2, CLI-профиль `hack-temple` (локально, SSO-сессия).
 **Исполнитель:** прямой AWS CLI (отклонение — см. README.md).
-Все команды выполнялись с Wolfram через SSH; проверки HTTP — и с Wolfram,
-и с VM.
+Все команды выполнялись с локальной машины; проверки HTTP — с двух машин.
 
 ## 0. Исходное состояние (до занятия)
 
@@ -37,7 +36,7 @@ describe-security-groups --group-names lesson3-ec2-sg:
 
 ## 2. Запуск инстанса
 
-user-data (`~/lesson3-userdata.sh` на Wolfram, удалён после занятия):
+user-data (`lesson3-userdata.sh`, удалён после занятия):
 
 ```bash
 #!/bin/bash
@@ -60,7 +59,7 @@ systemctl start nginx
 ```
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro \
   --security-group-ids sg-051333e4654b26d83 \
-  --user-data file:///Users/pavelcherkashin/lesson3-userdata.sh \
+  --user-data file://./lesson3-userdata.sh \
   --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=lesson3-ec2}]"
   -> INSTANCE=i-09e96ae58fcc372e0
 
@@ -76,7 +75,7 @@ Key pair не создавался намеренно: SSH закрыт, упр�
 aws ec2 wait instance-status-ok --instance-ids i-09e96ae58fcc372e0
   -> STATUS_OK (ожидание заняло ~170 с вместе с curl)
 
-curl с Wolfram: HTTP 200
+curl с локальной машины: HTTP 200
 curl с VM:      HTTP 200, 333 bytes
 Тело дословно:
   <!DOCTYPE html>
@@ -112,7 +111,7 @@ aws ec2 wait instance-terminated  -> TERMINATED_OK
 aws ec2 deregister-image --image-id ami-04d03f41090732af9  -> AMI_DEREGISTERED
 aws ec2 delete-snapshot --snapshot-id snap-048f6ebdb6d7c642f  -> SNAP_DELETED
 aws ec2 delete-security-group --group-id sg-051333e4654b26d83  -> SG_DELETED
-rm -f ~/lesson3-userdata.sh /tmp/lesson3-page.html  (на Wolfram)
+rm -f lesson3-userdata.sh /tmp/lesson3-page.html (локально)
 ```
 
 Проверка чистоты:

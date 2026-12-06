@@ -2,11 +2,10 @@
 
 **Дата:** 05.12.2026 ~21:56–22:12 PT. **Аккаунт:** Hack Temple,
 719388800987, регион us-east-2, CLI-профиль `hack-temple`.
-Исполнитель — прямой AWS CLI (отклонение: Codex закрыт решением Павла
-05.12.2026 ~21:10, agy занят queue-4). **Цена: $0.00.**
+Исполнитель — прямой AWS CLI (исполнители Codex/agy недоступны). **Цена: $0.00.**
 
-Прогон выполнялся одним скриптом `~/lesson4-run.sh` на Wolfram
-(фон, pid 99467), лог — `~/lesson4-run.log`. Ниже — существенные
+Прогон выполнялся одним скриптом `lesson4-run.sh` на локальной машине
+(фон, pid 99467), лог — `lesson4-run.log`. Ниже — существенные
 команды и их выводы.
 
 ## 0. Исходное состояние (проверено до занятия)
@@ -52,7 +51,7 @@ Cost Anomaly Detection (`ce get-anomaly-monitors`,
 {
   "SubscriptionName": "Default-Services-Subscription",
   "Frequency": "DAILY",
-  "Subscribers": [{ "Address": "abbot@hackt.com", "Type": "EMAIL", "Status": "CONFIRMED" }],
+  "Subscribers": [{ "Address": "contact@example.com", "Type": "EMAIL", "Status": "CONFIRMED" }],
   "ThresholdExpression": { "And": [
     { "Dimensions": { "Key": "ANOMALY_TOTAL_IMPACT_ABSOLUTE", "Values": ["100.0"], "MatchOptions": ["GREATER_THAN_OR_EQUAL"] } },
     { "Dimensions": { "Key": "ANOMALY_TOTAL_IMPACT_PERCENTAGE", "Values": ["40.0"], "MatchOptions": ["GREATER_THAN_OR_EQUAL"] } }
@@ -73,7 +72,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-04f1044c7c398f597 \
 
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro \
   --security-group-ids sg-04f1044c7c398f597 \
-  --user-data file:///Users/pavelcherkashin/lesson4-userdata.sh \
+  --user-data file://./lesson4-userdata.sh \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' \
   --profile hack-temple
   -> INSTANCE=i-0a68895aba04e02a5
@@ -86,7 +85,7 @@ aws ec2 wait instance-status-ok --instance-ids i-0a68895aba04e02a5
 
 Key pair не создавался намеренно: SSH закрыт, управление — user-data + CLI.
 
-## 2. User-data (`~/lesson4-userdata.sh` на Wolfram)
+## 2. User-data (`lesson4-userdata.sh`, локально)
 
 ```bash
 #!/bin/bash
