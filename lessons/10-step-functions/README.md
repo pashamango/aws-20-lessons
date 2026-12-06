@@ -67,9 +67,12 @@ States Language), а выполнение, checkpoint'ы и история —
 3. **State machine `lesson10-pipeline`** (тип STANDARD,
    статус ACTIVE, создана 2026-12-05T23:32:01-08:00),
    ARN: `arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline`.
-   Определение — в `state-machine.json` рядом (оно же
-   дословно в `report-full.md` §3); сверено с хранимым
-   в AWS: `DEFINITION_MATCH` (семантическое сравнение JSON).
+   Определение — в `state-machine.json` рядом; дословный текст с
+   account ID исходного прогона — в `report-full.md` §3, а в файле
+   рядом account ID заменён плейсхолдером `<YOUR_ACCOUNT_ID>`
+   (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже). Сверка с хранимым в AWS
+   (`DEFINITION_MATCH`, семантическое сравнение JSON) делалась
+   по исходному определению из отчёта.
    Схема: `Triage` → `RouteByBranch` (Choice по `$.branch`:
    `A` → `Score`, `Default` → `Respond`) → `Score` →
    `Respond` (финал). У каждого Task — `TimeoutSeconds: 35`
@@ -82,6 +85,10 @@ States Language), а выполнение, checkpoint'ы и история —
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия.
+⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
+занятия с `--profile hack-temple --region us-east-2`, подставляя свои
+значения.
 У `lambda invoke` payload — только `fileb://` (или base64-строка):
 `--payload '{...}'` и `--payload file://...` падают с `Invalid base64`
 (см. report-full.md §2).
@@ -93,6 +100,16 @@ States Language), а выполнение, checkpoint'ы и история —
 cp lesson10-triage.py lambda_function.py && zip lesson10-triage.zip lambda_function.py && rm lambda_function.py
 cp lesson10-score.py lambda_function.py && zip lesson10-score.zip lambda_function.py && rm lambda_function.py
 cp lesson10-respond.py lambda_function.py && zip lesson10-respond.zip lambda_function.py && rm lambda_function.py
+# Роли трёх функций — lesson10-triage-role, lesson10-score-role,
+# lesson10-respond-role — создаются ДО create-function (между
+# созданием ролей и функций в прогоне была пауза 15 с на
+# распространение IAM, report-full.md §2). Дословных строк
+# create-role / put-role-policy в report-full.md нет: в отчёте §2 —
+# только общий trust JSON (только lambda.amazonaws.com) и JSON
+# inline-политики каждой роли (только логи на свою лог-группу) плюс
+# квитанции get-role-policy — «невоспроизводимо дословно».
+# Отдельных файлов trust/policy.json для занятия 10 в репо нет,
+# JSON — только в report-full.md §2.
 aws lambda create-function --function-name lesson10-triage --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson10-triage-role --handler lambda_function.lambda_handler --zip-file fileb://lesson10-triage.zip --memory-size 128 --timeout 30 --description "Lesson 10 Step Functions pipeline: triage step"
 # Payload прямого invoke (файл в прогоне назывался /tmp/lesson10-direct-payload.json
 # и в репо не сохранился; содержимое восстановлено по выводу invoke — «невоспроизводимо дословно»):
@@ -100,6 +117,11 @@ cat > lesson10-direct-payload.json <<'EOF'
 {"lead": {"name": "Test High", "email": "high@example.com", "company": "Acme"}, "priority": "high"}
 EOF
 aws lambda invoke --function-name lesson10-triage --payload fileb://lesson10-direct-payload.json lesson10-direct.json
+# Роль исполнения lesson10-pipeline-role (только lambda:InvokeFunction
+# на три функции) создаётся ДО create-state-machine; её trust JSON
+# (только states.amazonaws.com) и JSON политики — в report-full.md §3.
+# Дословных строк create-role / put-role-policy для неё в отчёте тоже
+# нет — «невоспроизводимо дословно».
 aws stepfunctions create-state-machine --name lesson10-pipeline --definition file://state-machine.json --role-arn arn:aws:iam::719388800987:role/lesson10-pipeline-role --type STANDARD
 aws stepfunctions describe-state-machine --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline
 aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:719388800987:stateMachine:lesson10-pipeline --name "exec-a-1796542322" --input '{"lead": {"name": "Anna High", "email": "anna@example.com", "company": "Acme Corp"}, "priority": "high"}'
@@ -120,6 +142,29 @@ aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-2:7
 `Anna High`).
 
 Файл-артефакт: [payload.json](payload.json) — входной payload запуска ветки A (`exec-a-1796542322`) дословно из report-full.md §4.
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+В занятии нет файла `policy.json` — политики ролей файлами не
+сохранены (проверялись чтением `get-role-policy`, см.
+`report-full.md` §2). Account ID исходного прогона захардкожен
+в определении state machine:
+
+- **`state-machine.json` — свой account ID.** В трёх `FunctionName`
+  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`:
+  `arn:aws:lambda:us-east-2:<YOUR_ACCOUNT_ID>:function:lesson10-triage`,
+  `...:function:lesson10-score`,
+  `...:function:lesson10-respond` (в исходном прогоне — `719388800987`).
+  Имена функций менять не нужно — это функции этого занятия, они
+  создаются командами из «Ключевых команд».
+- **Что сломается без замены.** Без замены state machine будет
+  вызывать Lambda-функции чужого аккаунта — шаги `Triage`,
+  `Score` и `Respond` упадут с ошибкой доступа, и оба запуска
+  (`exec-a`, `exec-b`) завершатся FAILED.
+- ARN ролей в командах «Ключевых команд»
+  (`--role-arn arn:aws:iam::719388800987:role/...`) — тоже из
+  исходного прогона: подставляйте ARN своих ролей, созданных
+  в этом занятии.
 
 ## Проверка hello-world
 
@@ -259,4 +304,4 @@ SDK-интеграции и JSONata вместо Lambda-посредников �
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.
+Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.

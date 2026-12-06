@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-BUCKET = "hack-temple-lesson2-s3-20261205"
+BUCKET = "<YOUR_BUCKET_NAME>"
 PREFIX = "lesson6/"
 
 s3 = boto3.client("s3")

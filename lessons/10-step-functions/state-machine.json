@@ -6,7 +6,7 @@
       "End": true,
       "OutputPath": "$.Payload",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-respond",
+        "FunctionName": "arn:aws:lambda:us-east-2:<YOUR_ACCOUNT_ID>:function:lesson10-respond",
         "Payload.$": "$"
       },
       "Resource": "arn:aws:states:::lambda:invoke",
@@ -47,7 +47,7 @@
       "Next": "Respond",
       "OutputPath": "$.Payload",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-score",
+        "FunctionName": "arn:aws:lambda:us-east-2:<YOUR_ACCOUNT_ID>:function:lesson10-score",
         "Payload.$": "$"
       },
       "Resource": "arn:aws:states:::lambda:invoke",
@@ -77,7 +77,7 @@
       "Next": "RouteByBranch",
       "OutputPath": "$.Payload",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-2:719388800987:function:lesson10-triage",
+        "FunctionName": "arn:aws:lambda:us-east-2:<YOUR_ACCOUNT_ID>:function:lesson10-triage",
         "Payload.$": "$"
       },
       "Resource": "arn:aws:states:::lambda:invoke",

@@ -47,6 +47,10 @@ REST API, маршруты, авторизация, троттлинг. Любо
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия.
+⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
+занятия с `--profile hack-temple --region us-east-2`, подставляя свои
+значения.
 Ниже — полные команды с ID нашего прогона: API `pwjyhl76p0`,
 корневой ресурс `iaic8njz70` (из отчёта занятия 08, §4 — тот же API),
 ресурс `/hello` — `zsuksa` (прочитан из живого API 06.12.2026,
@@ -57,6 +61,21 @@ REST API, маршруты, авторизация, троттлинг. Любо
 функция `lesson7-hello`, действие `lambda:InvokeFunction`
 (подтверждено resource policy функции в report-full.md §3).
 У читателя будут свои ID.
+
+Корневой ресурс своего API читатель получает сам — командой
+`get-resources` (корень — ресурс с `path: "/"`); его `id` и
+подставляется в `--parent-id` при создании первого ресурса.
+В нашем прогоне корневой ID `iaic8njz70` прочитан из живого API,
+а ID ресурса `/hello` `zsuksa` — из живого API 06.12.2026
+(`get-resources`); в отчёте занятия 7 ни один из этих ID
+не зафиксирован — значение `iaic8njz70` впервые появляется
+в отчёте занятия 8 (§4) как `--parent-id`, а команда, которой
+его прочитали в прогоне, ни в одном из отчётов не записана —
+«невоспроизводимо дословно».
+
+```bash
+aws apigateway get-resources --rest-api-id pwjyhl76p0
+```
 
 ### Создание роли и функции (как в занятии 06)
 
@@ -84,7 +103,7 @@ zip lesson7-hello.zip lambda_function.py
 aws lambda create-function --function-name lesson7-hello --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson7-lambda-role --handler lambda_function.handler --zip-file fileb://lesson7-hello.zip --memory-size 128 --timeout 30
 ```
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson7-lambda-role` дословно из report-full.md §1.
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson7-lambda-role` дословно из report-full.md §1, кроме плейсхолдера в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходное значение — в отчёте).
 
 ```bash
 aws apigateway create-rest-api --name lesson7-api
@@ -96,6 +115,22 @@ aws apigateway create-deployment --rest-api-id pwjyhl76p0 --stage-name prod
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+Файл `policy.json` рядом с этим README содержит account ID
+исходного прогона. Перед запуском команд замените плейсхолдер
+на свой account ID:
+
+- **`policy.json` — свой account ID.** В ресурсе лог-группы
+  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson7-hello:*`;
+  в исходном прогоне — `719388800987`). Без замены политика
+  разрешает запись логов только в лог-группу чужого аккаунта
+  и не совпадёт с лог-группой функции читателя
+  (`/aws/lambda/lesson7-hello`) — функция не сможет писать логи
+  в своём аккаунте. Имя лог-группы менять не нужно — это имя
+  функции этого занятия.
 
 ## Проверка hello-world
 
@@ -209,4 +244,4 @@ API Gateway → Lambda → DynamoDB (занятие 8) → SES-дайджест
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель — Codex,
-но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.
+но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.

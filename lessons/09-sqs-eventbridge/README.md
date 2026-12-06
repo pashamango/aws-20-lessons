@@ -70,6 +70,10 @@
 
 Дословно из [report-full.md](report-full.md) того же занятия
 (команды отправки и чтения сообщений — уже в разделе «Проверка» ниже).
+⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
+занятия, включая команды раздела «Проверка», с `--profile hack-temple
+--region us-east-2`, подставляя свои значения.
 Политика очереди (JSON) — в report-full.md §6; выставляется только
 через `--cli-input-json` (прямой `--attributes Policy={...}` падает
 с `ParamValidation`).
@@ -79,7 +83,15 @@
 # zip собирается здесь же, из lambda_function.py рядом.
 zip lesson9.zip lambda_function.py
 aws sqs create-queue --queue-name lesson9-queue-dlq
+# <DLQ_ARN> в следующей команде — литеральный плейсхолдер: значение
+# подставляется из вывода предыдущей команды (report-full.md §1:
+# DLQ_ARN=arn:aws:sqs:us-east-2:719388800987:lesson9-queue-dlq).
 aws sqs create-queue --queue-name lesson9-queue --attributes '{"RedrivePolicy": "{\"deadLetterTargetArn\": \"<DLQ_ARN>\", \"maxReceiveCount\": 3}", "VisibilityTimeout": "60"}'
+# Роль lesson9-lambda-role (report-full.md §2; файлы trust.json /
+# policy.json — рядом с этим README; в прогоне файлы назывались
+# lesson9-trust.json / lesson9-policy.json, в репо они переименованы):
+aws iam create-role --role-name lesson9-lambda-role --assume-role-policy-document file://trust.json
+aws iam put-role-policy --role-name lesson9-lambda-role --policy-name lesson9-lambda-policy --policy-document file://policy.json
 aws lambda create-function --function-name lesson9-processor --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson9-lambda-role --handler lambda_function.lambda_handler --zip-file fileb://lesson9.zip --memory-size 128 --timeout 30 --description "Lesson 9 SQS consumer with poison-message DLQ tripwire"
 aws lambda create-event-source-mapping --function-name lesson9-processor --event-source-arn arn:aws:sqs:us-east-2:719388800987:lesson9-queue --batch-size 1
 aws events put-rule --name lesson9-test-rule --event-pattern '{"source": ["lesson9.test"], "detail-type": ["lesson9-test"]}' --description "Lesson 9: route lesson9.test events to lesson9-queue"
@@ -97,7 +109,31 @@ aws events put-targets --rule lesson9-test-rule --targets "Id=1,Arn=arn:aws:sqs:
 (см. «Что сделано», п. 4); пересборка из того же исходника даст тот
 же состав, но другой sha (в zip пишется время изменения файла).
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика `lesson9-lambda-policy` роли `lesson9-lambda-role` дословно из report-full.md §2.
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика `lesson9-lambda-policy` роли `lesson9-lambda-role` дословно из report-full.md §2, кроме плейсхолдеров в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходные значения — в отчёте).
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+Файл `policy.json` рядом с этим README содержит account ID
+исходного прогона. Перед запуском команд замените плейсхолдеры
+на свой account ID:
+
+- **`policy.json` — свой account ID.** В ресурсе лог-группы
+  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson9-processor:*`),
+  и то же — в обоих ресурсах очередей
+  (`arn:aws:sqs:us-east-2:<YOUR_ACCOUNT_ID>:lesson9-queue` и
+  `arn:aws:sqs:us-east-2:<YOUR_ACCOUNT_ID>:lesson9-queue-dlq`;
+  в исходном прогоне — `719388800987`). Имена очередей
+  (`lesson9-queue`, `lesson9-queue-dlq`) менять не нужно — это
+  ресурсы этого занятия, они создаются командами `create-queue`
+  из «Ключевых команд».
+- **Что сломается без замены.** Без замены политика разрешает
+  SQS-операции только на очереди чужого аккаунта — функция не
+  сможет читать сообщения из своей очереди (`ReceiveMessage` /
+  `DeleteMessage` будут отклонены), и обработка встанет.
+  Политика логов без замены тоже не совпадёт с лог-группой
+  функции (`/aws/lambda/lesson9-processor`) — функция не сможет
+  писать логи в своём аккаунте.
 
 ## Проверка hello-world
 
@@ -279,4 +315,4 @@ DynamoDB в занятии 8.
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-agy, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.
+agy, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.

@@ -70,8 +70,14 @@
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия. ID
-ресурсов API (`iaic8njz70`, `d9m790`) — из нашего прогона; у читателя
-будут свои (возвращаются `create-resource`).
+ресурсов API из нашего прогона; у читателя будут свои.
+Уточнение (раунд 6): ID дочерних ресурсов (`d9m790`, `5jmz29`,
+`jhltcd`) возвращаются их же `create-resource`, а корневой ID
+`iaic8njz70` так не получается — это корень API, его читают
+`get-resources` (ресурс с `path: "/"`, см. занятие 7). В отчёте
+занятия 8 (§4) `iaic8njz70` появляется только как значение
+`--parent-id`; команда, которой его прочитали в прогоне,
+в отчёте не записана — «невоспроизводимо дословно».
 
 ### Создание роли и функции (как в занятии 06)
 
@@ -99,7 +105,7 @@ zip lesson8-leads.zip lambda_function.py
 aws lambda create-function --function-name lesson8-leads --runtime python3.12 --role arn:aws:iam::719388800987:role/lesson8-lambda-role --handler lambda_function.handler --zip-file fileb://lesson8-leads.zip --memory-size 128 --timeout 30
 ```
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли занятия 08 дословно из report-full.md §2.
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли занятия 08 дословно из report-full.md §2, кроме плейсхолдеров в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходные значения — в отчёте).
 
 ```bash
 aws dynamodb create-table --table-name lesson8-leads --attribute-definitions AttributeName=lead_id,AttributeType=S AttributeName=email,AttributeType=S --key-schema AttributeName=lead_id,KeyType=HASH --billing-mode PAY_PER_REQUEST --global-secondary-indexes '[{"IndexName":"email-index","KeySchema":[{"AttributeName":"email","KeyType":"HASH"}],"Projection":{"ProjectionType":"ALL"}}]'
@@ -114,6 +120,30 @@ aws dynamodb query --table-name lesson8-leads --index-name email-index --key-con
 
 Полный протокол команд и выводов (включая маршруты `GET /leads/{id}`
 и `GET /leads/search`) — в [report-full.md](report-full.md).
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+Файл `policy.json` рядом с этим README содержит account ID
+исходного прогона. Перед запуском команд замените плейсхолдеры
+на свой account ID:
+
+- **`policy.json` — свой account ID.** В ресурсе лог-группы
+  подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson8-leads:*`),
+  и то же — в обоих ресурсах таблицы
+  (`arn:aws:dynamodb:us-east-2:<YOUR_ACCOUNT_ID>:table/lesson8-leads`
+  и `arn:aws:dynamodb:us-east-2:<YOUR_ACCOUNT_ID>:table/lesson8-leads/index/email-index`;
+  в исходном прогоне — `719388800987`). Имя таблицы
+  (`lesson8-leads`) и имя индекса (`email-index`) менять не нужно —
+  это ресурсы этого занятия, они создаются командой
+  `create-table` из «Ключевых команд».
+- **Что сломается без замены.** Без замены политика разрешает
+  DynamoDB-операции только на таблицу чужого аккаунта — функция
+  получит **AccessDenied на PutItem/GetItem** (а также на
+  Query/Scan) при обращении к своей таблице, и POST/GET /leads
+  не заработают. Политика логов без замены тоже не совпадёт
+  с лог-группой функции (`/aws/lambda/lesson8-leads`) —
+  функция не сможет писать логи в своём аккаунте.
 
 ## Проверка hello-world
 
@@ -230,4 +260,4 @@ SES-дайджест (занятие 15) и капстоун 20. Ядро уже
 ## Исполнитель
 
 Прямой CLI. **Отклонение от плана:** по плану исполнитель —
-Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; причина недоступности agy в записях не зафиксирована. Бинарь `codex` в этом занятии не запускался.
+Codex, но Codex недоступен: модель недоступна для ChatGPT-аккаунта; про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md). Бинарь `codex` в этом занятии не запускался.

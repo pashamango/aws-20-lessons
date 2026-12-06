@@ -39,7 +39,7 @@
 
 План требовал исполнителя Codex (через MCP `aws-mcp`). Исполнители
 недоступны: модель Codex недоступна для ChatGPT-аккаунта (см. занятие 1),
-а причина недоступности agy в записях не зафиксирована.
+а про agy — см. [дисклеймер плана](../aws-study-plan-20-lessons.md).
 **Отклонение: всё сделано напрямую AWS CLI, профиль `hack-temple`.**
 Честно зафиксировано, как в занятиях 1–5.
 
@@ -59,6 +59,10 @@
 ## Ключевые команды
 
 Дословно из [report-full.md](report-full.md) того же занятия.
+⚠️ **Профиль и регион.** Команды ниже приведены дословно из отчёта —
+без `--profile`/`--region`. Выполняйте все команды AWS CLI этого
+занятия с `--profile hack-temple --region us-east-2`, подставляя свои
+значения.
 Trust policy и inline-политика роли — в report-full.md §1
 (файлы `trust.json`, `policy.json`); zip собирается из
 `lambda_function.py` рядом — команда сборки архива и пауза `sleep 15`
@@ -66,7 +70,7 @@ Trust policy и inline-политика роли — в report-full.md §1
 пауза на распространение роли: без неё `create-function` падает
 с «role cannot be assumed»).
 
-Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson6-lambda-role` дословно из report-full.md §1.
+Файлы-артефакты: [trust.json](trust.json) и [policy.json](policy.json) — trust policy и inline-политика роли `lesson6-lambda-role` дословно из report-full.md §1, кроме плейсхолдеров в `policy.json` (см. «ОБЯЗАТЕЛЬНЫЕ замены» ниже: исходные значения — в отчёте).
 
 ```bash
 aws iam create-role --role-name lesson6-lambda-role --assume-role-policy-document file://trust.json
@@ -82,6 +86,28 @@ aws logs put-retention-policy --log-group-name /aws/lambda/lesson6-hello --reten
 ```
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
+
+## ОБЯЗАТЕЛЬНЫЕ замены перед запуском
+
+Файлы-артефакты рядом с этим README содержат значения исходного
+прогона. Перед запуском команд замените плейсхолдеры на свои
+значения — как есть файлы не работают: бакета и account ID
+плейсхолдеров в AWS не существует.
+
+- **`lambda_function.py` — свой бакет.** Строка
+  `BUCKET = "<YOUR_BUCKET_NAME>"`: подставьте имя своего бакета
+  из занятия 02 (в исходном прогоне — `hack-temple-lesson2-s3-20261205`).
+  Замена делается ДО сборки zip (`python3 -m zipfile ...` в «Ключевых
+  командах»): иначе функция будет писать маркеры в несуществующий
+  бакет и `PutObject` упадёт.
+- **`policy.json` — свой account ID и свой бакет.** В ресурсах
+  лог-группы подставьте свой account ID вместо `<YOUR_ACCOUNT_ID>`
+  (`arn:aws:logs:us-east-2:<YOUR_ACCOUNT_ID>:log-group:/aws/lambda/lesson6-hello`),
+  а в ресурсе S3 — свой бакет вместо `<YOUR_BUCKET_NAME>`
+  (`arn:aws:s3:::<YOUR_BUCKET_NAME>/lesson6/*`, тот же бакет, что
+  в `lambda_function.py`). Без замены политика разрешает логи и
+  запись только в чужие ресурсы — функция не сможет ни писать
+  логи в свою лог-группу, ни писать маркеры в S3.
 
 ## Проверка
 
