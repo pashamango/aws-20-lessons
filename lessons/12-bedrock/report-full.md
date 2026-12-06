@@ -118,7 +118,7 @@ Amazon в us-east-2 по прайсу (Lite дороже в ~1.7 раза
 SKILL.md  assets  references  scripts
 
 Каталог скиллов (28 скиллов, среди них:)
-amazon-bedrock  arc-studio-master  aws-ai-ml  ...  signing-in-to-aws
+amazon-bedrock  [посторонняя запись]  aws-ai-ml  ...  signing-in-to-aws
 ```
 
 Скилл `amazon-bedrock`, версия 9: SKILL.md + 29 файлов

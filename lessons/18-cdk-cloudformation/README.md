@@ -76,6 +76,10 @@ CREATE_COMPLETE 06:54:52. Stack ARN:
 
 Дословно из [report-full.md](report-full.md) того же занятия.
 Аккаунт в `bootstrap` — наш; читатель подставляет свой.
+То же — в `bin/lesson18-cdk.ts` (строка 8): там стоит плейсхолдер
+`<YOUR_ACCOUNT_ID>` — подставьте свой ID до `cdk deploy`, иначе
+деплой упадёт (стек привязан к аккаунту, а имя бакета
+`lesson18-stack-bucket-<account>` производится от него).
 
 ```bash
 npm install -g aws-cdk

@@ -209,7 +209,7 @@ $0.01; для Polly оговорка о дате создания в найде�
 
 ```text
 Каталог скиллов (28 скиллов):
-amazon-bedrock  arc-studio-master  aws-ai-ml  aws-amplify
+amazon-bedrock  [посторонняя запись]  aws-ai-ml  aws-amplify
 aws-app-monetization  aws-auth  aws-billing-and-cost-management
 aws-cdk  aws-cdk-blocks  aws-cloudformation  aws-compute
 aws-containers  aws-database  aws-deployment  aws-iam

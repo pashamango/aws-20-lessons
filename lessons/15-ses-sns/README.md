@@ -102,11 +102,16 @@ SQS/Lambda/HTTP, email/SMS-подписки — для операционных
 
 Дословно из [report-full.md](report-full.md) того же занятия.
 Верифицированный адрес — пример; читатель подставляет свой.
+То же — ID аккаунта в ARN топика
+(`arn:aws:sns:us-east-2:719388800987:lesson15-alerts`): это наш ID;
+перед `subscribe` / `confirm-subscription` / `publish` замените
+его на свой — чужой ARN дословно не копировать, команды с ним
+упадут с ошибкой доступа.
 `$TOKEN` — токен подтверждения из письма (значение нигде
 не показывается и не записывается). JSON для `send-email`
 (поля `Source`/`Destination`/`Message`) — в report-full.md §3.
 
-Файл-артефакт: [ses15-send.json](ses15-send.json) — JSON отправки тестового письма дословно из report-full.md §3.
+Файл-артефакт: [ses15-send.json](ses15-send.json) — JSON отправки тестового письма дословно из report-full.md §3, кроме ID аккаунта в тексте письма: там плейсхолдер `<YOUR_ACCOUNT_ID>` (раунд 8; в исходном прогоне — наш ID).
 
 ```bash
 aws sesv2 get-account --profile hack-temple --region us-east-2

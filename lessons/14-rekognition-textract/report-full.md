@@ -261,10 +261,10 @@ $0.00 в записи опирается на бюджет (см. §5), а не 
 ## §5. Скилл: Textract — есть и совпал, Rekognition — нет
 
 Проверено живьём на локальной машине. Каталог скиллов агента —
-29 записей (28 скиллов + симлинк `arc-studio-master`):
+29 записей (28 скиллов + одна посторонняя запись вне набора Agent Toolkit):
 
 ```text
-amazon-bedrock  arc-studio-master  aws-ai-ml  aws-amplify
+amazon-bedrock  [посторонняя запись]  aws-ai-ml  aws-amplify
 aws-app-monetization  aws-auth  aws-billing-and-cost-management
 aws-cdk  aws-cdk-blocks  aws-cloudformation  aws-compute
 aws-containers  aws-database  aws-deployment  aws-iam
