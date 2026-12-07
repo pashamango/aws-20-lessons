@@ -350,20 +350,41 @@ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 # Объект удаляется только если шаг 11 выполнялся (бакет был). Если шаг 11
 # пропущен guard (бакета нет) — команда rm не выполняется, но удаление
 # IAM-сущностей ниже идёт ВСЕГДА, независимо от SKIP_STEP11.
+# Падение внутри этого блока НЕ роняет скрипт до конца очистки:
+# каждая команда — с || STEP12_OK=0, иначе set -e выйдет до удаления остальных сущностей.
+# STEP12_FAILED накапливает имена того, что не удалилось, — для явного сообщения ниже.
+STEP12_OK=1
+STEP12_FAILED=""
 if [ "$SKIP_STEP11" = "0" ]; then
-  aws s3 rm s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt --profile hack-temple --region us-east-2
+  aws s3 rm s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt --profile hack-temple --region us-east-2 || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}тестовый объект s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt; "; }
 fi
-aws iam detach-role-policy --role-name lesson1-iam-agent-role --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple
-aws iam delete-policy --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple
-aws iam delete-role --role-name lesson1-iam-agent-role --profile hack-temple
-aws iam delete-access-key --user-name lesson1-iam-tester --access-key-id "$(python3 -c "import json; print(json.load(open('/tmp/lesson1-access-key.json'))['AccessKey']['AccessKeyId'])")" --profile hack-temple
-aws iam delete-user-policy --user-name lesson1-iam-tester --policy-name lesson1-iam-assume --profile hack-temple
-aws iam delete-user --user-name lesson1-iam-tester --profile hack-temple
+aws iam detach-role-policy --role-name lesson1-iam-agent-role --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}detach политики lesson1-iam-agent-policy от роли lesson1-iam-agent-role; "; }
+aws iam delete-policy --policy-arn arn:aws:iam::719388800987:policy/lesson1-iam-agent-policy --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}политика lesson1-iam-agent-policy; "; }
+aws iam delete-role --role-name lesson1-iam-agent-role --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}роль lesson1-iam-agent-role; "; }
+aws iam delete-access-key --user-name lesson1-iam-tester --access-key-id "$(python3 -c "import json; print(json.load(open('/tmp/lesson1-access-key.json'))['AccessKey']['AccessKeyId'])")" --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}ключ доступа пользователя lesson1-iam-tester; "; }
+aws iam delete-user-policy --user-name lesson1-iam-tester --policy-name lesson1-iam-assume --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}inline-политика lesson1-iam-assume пользователя lesson1-iam-tester; "; }
+aws iam delete-user --user-name lesson1-iam-tester --profile hack-temple || { STEP12_OK=0; STEP12_FAILED="${STEP12_FAILED}пользователь lesson1-iam-tester; "; }
+if [ "$STEP12_OK" = "0" ]; then
+  echo "ОШИБКА: шаг 12 выполнен частично — не удалилось: ${STEP12_FAILED}Проверьте и удалите вручную (профиль hack-temple): тестовый объект — aws s3 rm s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt; политику и роль — detach-role-policy / delete-policy / delete-role; ключ, inline-политику и пользователя — delete-access-key / delete-user-policy / delete-user." >&2
+fi
 
-if [ "$SKIP_STEP11" = "0" ] && [ "$STEP11_OK" = "1" ]; then
-  echo "Готово: assume-role выполнен (сессия lesson1-test), Put/Get от имени роли — в бакете занятия 2, временные сущности удалены (см. вывод выше)."
-elif [ "$SKIP_STEP11" = "0" ]; then
-  echo "Готово частично: assume-role выполнен (сессия lesson1-test), шаг 11 выполнен с ошибкой (см. выше), временные сущности удалены (см. вывод выше)."
+# Итог честен и при частичном сбое шага 12: «временные сущности удалены»
+# печатается только при STEP12_OK=1; иначе — «Готово частично» и ссылка на ОШИБКУ выше.
+# При полном успехе вывод побайтово тот же, что до правки.
+if [ "$STEP11_OK" = "0" ] || [ "$STEP12_OK" = "0" ]; then
+  FINAL_STATUS="Готово частично"
 else
-  echo "Готово: assume-role выполнен (сессия lesson1-test), шаг 11 пропущен (бакета занятия 2 нет — выполните Put/Get после занятия 02), временные сущности удалены (см. вывод выше)."
+  FINAL_STATUS="Готово"
+fi
+if [ "$STEP12_OK" = "1" ]; then
+  CLEANUP_MSG="временные сущности удалены (см. вывод выше)."
+else
+  CLEANUP_MSG="очистка (шаг 12) выполнена частично — не всё удалено (см. ОШИБКА выше); удалите перечисленное вручную."
+fi
+if [ "$SKIP_STEP11" = "0" ] && [ "$STEP11_OK" = "1" ]; then
+  echo "$FINAL_STATUS: assume-role выполнен (сессия lesson1-test), Put/Get от имени роли — в бакете занятия 2, $CLEANUP_MSG"
+elif [ "$SKIP_STEP11" = "0" ]; then
+  echo "$FINAL_STATUS: assume-role выполнен (сессия lesson1-test), шаг 11 выполнен с ошибкой (см. выше), $CLEANUP_MSG"
+else
+  echo "$FINAL_STATUS: assume-role выполнен (сессия lesson1-test), шаг 11 пропущен (бакета занятия 2 нет — выполните Put/Get после занятия 02), $CLEANUP_MSG"
 fi

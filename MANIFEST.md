@@ -93,7 +93,7 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `graph/knowledge-graph.json` | 419770 | `3bc2a3d3bae9fb59bb3f1f0e168804bfe467b4a29cd4c7b7a0d4b66ba1d43d97` |
 | `lessons/00-budget-alarm/README.md` | 13480 | `b715e034b032af972195b3d068113985cff79b9e1b4b04b23a93bd98394fe98f` |
 | `lessons/01-iam/README.md` | 50801 | `625212d8109e1ab7721e68c1d40c1988438ff5bd8de1e5da8060cf575228ca22` |
-| `lessons/01-iam/lesson01.sh` | 34010 | `04d35e508db5d309d982ebb3f33c908de05bfa965a7da4becdbc77b4267bd3ab` |
+| `lessons/01-iam/lesson01.sh` | 36463 | `c270bafa13913669e02fea17ab489f874029bfd920c40f01b4adf9a4cdacb514` |
 | `lessons/01-iam/policy.json` | 366 | `db82b3f6723424ea9f6e1984e3ca9987b922be054d9657c242e7b48b393fb97a` |
 | `lessons/01-iam/report-full.md` | 19727 | `b0a0ac49df9d3a377a5307be953e2c5c9dbf67f863c683b9546e0036d93355a5` |
 | `lessons/01-iam/trust.json` | 219 | `9127f51a8372d15c133961d889b99500aa12427baba9f1cb8838290cdfd77986` |
@@ -105,7 +105,7 @@ AWS-аккаунт, на котором пройден курс: ID 719388800987
 | `lessons/03-ec2/README.md` | 15759 | `704a32ce3302763ea8e8164a995c213ee682e4a99259df7c0754d0d8dc48f099` |
 | `lessons/03-ec2/lesson3-userdata.sh` | 872 | `475dd65addba45cd76c03f732152d69de91c68a0dd112b29643ce900607819c5` |
 | `lessons/03-ec2/report-full.md` | 4874 | `159d753ee08bf602b3708573c9106e48055bc50ce79e6fc01b2607ca217e6d08` |
-| `lessons/04-cloudwatch/README.md` | 15921 | `3a746ee267d4fa6bea40e6153b0a6a364bbe24d71d29b589006ec3f2e08460b8` |
+| `lessons/04-cloudwatch/README.md` | 16734 | `ee3db776d057a8a3a016f907efb69801a9a597d36b4ad86d0474208d6901b677` |
 | `lessons/04-cloudwatch/lesson4-dashboard.json` | 447 | `df6ffc80b829879a65ddd56089f11b3a8684a88d3d83d8378a6b4da947c852c1` |
 | `lessons/04-cloudwatch/lesson4-userdata.sh` | 1128 | `c2afbb71236fd9b127777e0c20d13ac3c33e443e95574f935d6d4d6c93d7ba9a` |
 | `lessons/04-cloudwatch/report-full.md` | 10294 | `7607a6dc6e9f5d39b969107e7b030d157325503b6b0eb45247aeafee31fb6c37` |

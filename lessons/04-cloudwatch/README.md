@@ -80,12 +80,16 @@ Amazon Linux 2023 (`ami-081aabab07ca5f9f3`), Security Group
 никакого SSH. Nginx через user-data, страница «Hack Temple —
 Lesson 4 (CloudWatch)». Running + status checks (~3 мин).
 Публичный IP: **3.145.178.192** (мёртв после terminate — история).
-Curl с первой попытки — **HTTP 200**.
+Curl с первой попытки — **HTTP 200**. GroupId и InstanceId
+захватываются в переменные `$SG` и `$IID` — они используются
+в `run-instances` и в очистке (шаг 8).
 
 ```bash
-aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
-aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://lessons/04-cloudwatch/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
+SG=$(aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --query 'GroupId' --output text --profile hack-temple --region us-east-2)
+IID=$(aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids $SG --user-data file://lessons/04-cloudwatch/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --query 'Instances[0].InstanceId' --output text --profile hack-temple --region us-east-2)
 ```
+
+[додумка модели: строки `SG=$(...)` и `IID=$(...)` — реконструкция: в report-full.md §1 зафиксированы только команды `create-security-group` и `run-instances` без `--query`/`--output`; `--query 'GroupId'` и `--query 'Instances[0].InstanceId'` с `--output text` собраны по образцу занятия 03.]
 
 **2. Нагрузка на CPU.** В user-data поставлен systemd-сервис
 `lesson4-burn.service` — через 90 с после загрузки два процесса
@@ -147,11 +151,11 @@ Security Group удалён, алерт и дашборд удалены. Про
 дашбордов — 0, алертов — 0.
 
 ```bash
-aws ec2 terminate-instances --instance-ids i-0a68895aba04e02a5 --profile hack-temple
-aws ec2 wait instance-terminated --instance-ids i-0a68895aba04e02a5
-aws ec2 delete-security-group --group-id sg-04f1044c7c398f597
-aws cloudwatch delete-alarms --alarm-names lesson4-cpu-high
-aws cloudwatch delete-dashboards --dashboard-names lesson4-cloudwatch
+aws ec2 terminate-instances --instance-ids $IID --profile hack-temple --region us-east-2
+aws ec2 wait instance-terminated --instance-ids $IID --profile hack-temple --region us-east-2
+aws ec2 delete-security-group --group-id $SG --profile hack-temple --region us-east-2
+aws cloudwatch delete-alarms --alarm-names lesson4-cpu-high --profile hack-temple --region us-east-2
+aws cloudwatch delete-dashboards --dashboard-names lesson4-cloudwatch --profile hack-temple --region us-east-2
 ```
 
 **9. Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
