@@ -1,4 +1,5 @@
 #!/bin/bash
+# [додумка модели: файл восстановлен по report-full.md §2 — дословный текст user-data из отчёта (установка nginx, порт 80, страница hello-world); в исходном прогоне файл был удалён после занятия (rm -f lesson3-userdata.sh), оригинал как файл не сохранился]
 dnf install -y nginx
 systemctl enable nginx
 cat > /usr/share/nginx/html/index.html <<'HTMLEOF'

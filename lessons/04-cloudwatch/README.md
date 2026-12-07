@@ -54,53 +54,7 @@ Cost Anomaly Detection — плюс JSON дашборда в репо.**
 [дисклеймер плана](../../aws-study-plan-20-lessons.md). Занятие выполнено
 напрямую AWS CLI — как занятия 1–3.
 
-## Что сделано
-
-1. **Временный инстанс `i-0a68895aba04e02a5`** (инстанс занятия 3 уже
-   terminated, дашборд по нему показал бы пустые метрики): t3.micro,
-   Amazon Linux 2023 (`ami-081aabab07ca5f9f3`), Security Group
-   `lesson4-cw-sg` (`sg-04f1044c7c398f597`) — inbound только TCP 80,
-   никакого SSH. Nginx через user-data, страница «Hack Temple —
-   Lesson 4 (CloudWatch)». Running + status checks (~3 мин).
-   Публичный IP: **3.145.178.192** (мёртв после terminate — история).
-   Curl с первой попытки — **HTTP 200**.
-2. **Нагрузка на CPU:** в user-data поставлен systemd-сервис
-   `lesson4-burn.service` — через 90 с после загрузки два процесса
-   Python жгут оба vCPU 600 секунд. Это не `stress` из пакета, а
-   чистый Python (multiprocessing) — без внешних зависимостей.
-3. **Дашборд `lesson4-cloudwatch`:** виджет CPUUtilization (Average,
-   период 300 с) по инстансу. Создан, проверен чтением
-   (`get-dashboard` вернул имя, `DashboardValidationMessages` пусто).
-4. **Алерт `lesson4-cpu-high`:** CPUUtilization, Average, период 300 с,
-   1 оценочный период, порог 80%, GreaterThanThreshold. Без действий
-   (без SNS — только состояние). Начальное состояние
-   INSUFFICIENT_DATA → **ALARM** (первый опрос после прогона нагрузки,
-   22:11:34 PT).
-5. **Реальные данные метрик** (`get-metric-statistics`, период 300 с):
-   - 21:51 PT — Avg 16.98, Max 27.40 (загрузка, установка nginx);
-   - 21:56 PT — Avg 99.72, Max 100.0 (нагрузка);
-   - 22:01 PT — Avg 94.54, Max 100.0 (нагрузка);
-   - 22:06 PT — Avg 0.29, Max 0.29 (нагрузка кончилась, инстанс idle).
-6. **Бюджет `zero-spend-alarm` — проверен:** лимит **$0.01**/мес,
-   тип COST, HealthStatus HEALTHY, ActualSpend **$0.0**; уведомления
-   ACTUAL 100% и FORECASTED 100%, состояние OK, InAlarmCount 0.
-7. **Cost Anomaly Detection — проверен по факту** (AWS сама включила
-   05.12 ~19:56 PT, письмо anomalydetection@costalerts.amazonaws.com):
-   - монитор `Default-Services-Monitor`, DIMENSIONAL/SERVICE,
-     создан 2026-12-06T03:56:10Z,
-     ARN `arn:aws:ce::719388800987:anomalymonitor/4449f76e-2a90-44df-bea1-6c0498bbf4f6`;
-   - подписка `Default-Services-Subscription`, DAILY, подписчик
-     contact@example.com (EMAIL, CONFIRMED);
-   - пороги по факту: ANOMALY_TOTAL_IMPACT_ABSOLUTE >= **100.0**
-     И ANOMALY_TOTAL_IMPACT_PERCENTAGE >= **40.0** — совпало с письмом.
-   Это вторая бесплатная страховка поверх бюджета $0.01.
-8. **Полная очистка:** инстанс terminated (дождались состояния),
-   Security Group удалён, алерт и дашборд удалены. Проверка чистоты:
-   инстансов — только записи terminated, SG — только default,
-   дашбордов — 0, алертов — 0.
-9. **Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
-
-## Ключевые команды
+## Шаги
 
 Дословно из [report-full.md](report-full.md) того же занятия, за одним
 исключением — см. ниже. ID (`sg-…`, `i-…`) — из нашего прогона;
@@ -108,7 +62,7 @@ Cost Anomaly Detection — плюс JSON дашборда в репо.**
 user-data (nginx + CPU-нагрузка) — в report-full.md §2.
 
 ⚠️ **Мёртвый InstanceId — заменить на свой.** Инстанс нашего прогона
-`i-0a68895aba04e02a5` terminated при очистке (§8 ниже) — дашборд и
+`i-0a68895aba04e02a5` terminated при очистке (шаг 8 ниже) — дашборд и
 алерт по нему показывали бы пустые метрики. Читатель подставляет ID
 своего живого инстанса (его возвращает `run-instances`) везде, где
 ниже стоит плейсхолдер `YOUR_INSTANCE_ID`: в
@@ -119,14 +73,88 @@ user-data (nginx + CPU-нагрузка) — в report-full.md §2.
 
 Файлы-артефакты: [lesson4-userdata.sh](lesson4-userdata.sh) — user-data дословно из report-full.md §2; [lesson4-dashboard.json](lesson4-dashboard.json) — JSON дашборда из report-full.md §4 с единственной заменой: мёртвый InstanceId исходного прогона заменён плейсхолдером `YOUR_INSTANCE_ID`.
 
+**1. Временный инстанс `i-0a68895aba04e02a5`.** Инстанс занятия 3 уже
+terminated, дашборд по нему показал бы пустые метрики. t3.micro,
+Amazon Linux 2023 (`ami-081aabab07ca5f9f3`), Security Group
+`lesson4-cw-sg` (`sg-04f1044c7c398f597`) — inbound только TCP 80,
+никакого SSH. Nginx через user-data, страница «Hack Temple —
+Lesson 4 (CloudWatch)». Running + status checks (~3 мин).
+Публичный IP: **3.145.178.192** (мёртв после terminate — история).
+Curl с первой попытки — **HTTP 200**.
+
 ```bash
 aws ec2 create-security-group --group-name lesson4-cw-sg --description "Lesson 4: HTTP 80 only" --profile hack-temple
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-04f1044c7c398f597 --user-data file://lessons/04-cloudwatch/lesson4-userdata.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=lesson4-cloudwatch}]' --profile hack-temple
+```
+
+**2. Нагрузка на CPU.** В user-data поставлен systemd-сервис
+`lesson4-burn.service` — через 90 с после загрузки два процесса
+Python жгут оба vCPU 600 секунд. Это не `stress` из пакета, а
+чистый Python (multiprocessing) — без внешних зависимостей.
+Отдельной команды нет: нагрузка ставится вместе с инстансом (шаг 1).
+
+**3. Дашборд `lesson4-cloudwatch`.** Виджет CPUUtilization (Average,
+период 300 с) по инстансу. Создан, проверен чтением
+(`get-dashboard` вернул имя, `DashboardValidationMessages` пусто).
+
+```bash
 aws cloudwatch put-dashboard --dashboard-name lesson4-cloudwatch --dashboard-body file://lessons/04-cloudwatch/lesson4-dashboard.json --profile hack-temple
+```
+
+**4. Алерт `lesson4-cpu-high`.** CPUUtilization, Average, период 300 с,
+1 оценочный период, порог 80%, GreaterThanThreshold. Без действий
+(без SNS — только состояние). Начальное состояние
+INSUFFICIENT_DATA → **ALARM** (первый опрос после прогона нагрузки,
+22:11:34 PT).
+
+```bash
 aws cloudwatch put-metric-alarm --alarm-name lesson4-cpu-high --metric-name CPUUtilization --namespace AWS/EC2 --statistic Average --period 300 --evaluation-periods 1 --threshold 80 --comparison-operator GreaterThanThreshold --dimensions Name=InstanceId,Value=YOUR_INSTANCE_ID --alarm-description "Lesson 4: CPU > 80% for 5 min" --profile hack-temple
+```
+
+**5. Реальные данные метрик** (`get-metric-statistics`, период 300 с):
+- 21:51 PT — Avg 16.98, Max 27.40 (загрузка, установка nginx);
+- 21:56 PT — Avg 99.72, Max 100.0 (нагрузка);
+- 22:01 PT — Avg 94.54, Max 100.0 (нагрузка);
+- 22:06 PT — Avg 0.29, Max 0.29 (нагрузка кончилась, инстанс idle).
+
+```bash
 aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=YOUR_INSTANCE_ID --start-time 2026-12-06T05:31:34Z --end-time 2026-12-06T06:11:34Z --period 300 --statistics Average Maximum --profile hack-temple
+```
+
+**6. Бюджет `zero-spend-alarm` — проверен.** Лимит **$0.01**/мес,
+тип COST, HealthStatus HEALTHY, ActualSpend **$0.0**; уведомления
+ACTUAL 100% и FORECASTED 100%, состояние OK, InAlarmCount 0.
+
+```bash
 aws budgets describe-budget --account-id 719388800987 --budget-name zero-spend-alarm --profile hack-temple --region us-east-1
 ```
+
+**7. Cost Anomaly Detection — проверен по факту** (AWS сама включила
+05.12 ~19:56 PT, письмо anomalydetection@costalerts.amazonaws.com):
+- монитор `Default-Services-Monitor`, DIMENSIONAL/SERVICE,
+  создан 2026-12-06T03:56:10Z,
+  ARN `arn:aws:ce::719388800987:anomalymonitor/4449f76e-2a90-44df-bea1-6c0498bbf4f6`;
+- подписка `Default-Services-Subscription`, DAILY, подписчик
+  contact@example.com (EMAIL, CONFIRMED);
+- пороги по факту: ANOMALY_TOTAL_IMPACT_ABSOLUTE >= **100.0**
+  И ANOMALY_TOTAL_IMPACT_PERCENTAGE >= **40.0** — совпало с письмом.
+Это вторая бесплатная страховка поверх бюджета $0.01.
+Отдельной команды нет: монитор включён самой AWS — см. report-full.md.
+
+**8. Полная очистка.** Инстанс terminated (дождались состояния),
+Security Group удалён, алерт и дашборд удалены. Проверка чистоты:
+инстансов — только записи terminated, SG — только default,
+дашбордов — 0, алертов — 0.
+
+```bash
+aws ec2 terminate-instances --instance-ids i-0a68895aba04e02a5 --profile hack-temple
+aws ec2 wait instance-terminated --instance-ids i-0a68895aba04e02a5
+aws ec2 delete-security-group --group-id sg-04f1044c7c398f597
+aws cloudwatch delete-alarms --alarm-names lesson4-cpu-high
+aws cloudwatch delete-dashboards --dashboard-names lesson4-cloudwatch
+```
+
+**9. Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 

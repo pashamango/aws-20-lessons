@@ -50,30 +50,7 @@
 недоступна для ChatGPT-аккаунта, а про agy — см.
 [дисклеймер плана](../../aws-study-plan-20-lessons.md). Занятие выполнено напрямую AWS CLI — как занятия 1–2.
 
-## Что сделано
-
-1. **Security Group `lesson3-ec2-sg`** (`sg-051333e4654b26d83`): inbound —
-   только TCP 80 из 0.0.0.0/0. Никакого SSH, никакого другого порта.
-   Outbound — по умолчанию.
-2. **Инстанс `i-09e96ae58fcc372e0`**: t3.micro, Amazon Linux 2023
-   (`ami-081aabab07ca5f9f3`, последний AL2023 по SSM-параметру),
-   без key pair. Nginx установлен через user-data при загрузке,
-   страница hello-world «Hack Temple — Lesson 3 (EC2)».
-   Состояние running + пройденные status checks (~3 мин).
-   Публичный IP: **18.116.63.19** (мёртв после terminate — история).
-3. **Проверка HTTP:** curl с двух машин — **HTTP 200**, 333 байта,
-   текст страницы дословно совпал.
-4. **Снэпшот:** AMI `ami-04d03f41090732af9`
-   (`lesson3-ec2-snapshot-20261205`, `--no-reboot`), состояние available,
-   снэпшот диска `snap-048f6ebdb6d7c642f`, 8 GiB.
-5. **Полная очистка (ради $0):** инстанс terminated (дождались состояния),
-   AMI дерегистрирован, снэпшот удалён, Security Group удалён.
-   Проверка чистоты: своих AMI — 0, своих снэпшотов — 0,
-   Security Groups — только default, инстансов — только запись
-   terminated (AWS показывает terminated-записи ~1 ч — это норма).
-6. **Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
-
-## Ключевые команды
+## Шаги
 
 Дословно из [report-full.md](report-full.md) того же занятия. ID
 (`sg-…`, `i-…`, `ami-…`) — из нашего прогона; у читателя будут свои.
@@ -85,23 +62,8 @@ AMI `ami-081aabab07ca5f9f3` — последний AL2023 по SSM-параме�
 занятия (`rm -f lesson3-userdata.sh`, report-full.md §5), в репо он
 восстановлен по записи.
 
-`$VPC` — ID default VPC аккаунта в регионе `us-east-2`: в исходном
-прогоне использовался именно default VPC, но его literal ID в записи
-не зафиксирован (report-full.md §1: «VPC (default): <default VPC
-аккаунта>»). В отчёте нет и команды получения VPC — литеральная форма
-ниже [додумка модели: стандартная команда получения значения; дословный оригинал
-не сохранился]: это стандартный способ получить значение, а не зафиксированная
-строка из прогона.
-Выполняется первой, до `create-security-group`:
-
-```bash
-VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text --profile hack-temple --region us-east-2)
-```
-
-Первая команда занятия без `$VPC` не запускается — определите
-переменную до `create-security-group`. Дальше в командах ниже стоят
-literal ID прогона (`sg-…`, `i-…`, `ami-…`) и файл
-`lesson3-userdata.sh` рядом; свои значения берутся механически
+Свои значения вместо литералов `sg-051333e4654b26d83`,
+`i-09e96ae58fcc372e0`, `ami-081aabab07ca5f9f3` берутся механически
 командами ниже (выполнять после соответствующего шага: `SG` — после
 `create-security-group`, `IID` — после `run-instances`, `AMI` — после
 `create-image`, `BASE_AMI` — до `run-instances`, вместо литерала
@@ -116,14 +78,65 @@ BASE_AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2
 
 [додумка модели: команда восстановлена по смыслу, дословный оригинал не сохранился] — в отчёте зафиксированы только короткие формы проверок (`describe-security-groups --group-names lesson3-ec2-sg`, `describe-instances`, `describe-images`, SSM-путь AMI — report-full.md §1–§3); полные строки с `--query`/`--output` собраны из зафиксированных параметров (имя группы `lesson3-ec2-sg`, тег `lesson3-ec2`, имя AMI `lesson3-ec2-snapshot-20261205`, SSM-путь, профиль `hack-temple`, регион `us-east-2`). Подставьте значения вместо литералов `sg-051333e4654b26d83`, `i-09e96ae58fcc372e0`, `ami-081aabab07ca5f9f3` в командах ниже (или используйте `$SG`, `$IID`, `$BASE_AMI` на их месте); `AMI` — для проверки, что `create-image` вернул именно этот ID.
 
+**1. Default VPC и Security Group.** `$VPC` — ID default VPC аккаунта
+в регионе `us-east-2`: в исходном прогоне использовался именно
+default VPC, но его literal ID в записи не зафиксирован (report-full.md
+§1: «VPC (default): <default VPC аккаунта>»). В отчёте нет и команды
+получения VPC — литеральная форма ниже [додумка модели: стандартная
+команда получения значения; дословный оригинал не сохранился]: это
+стандартный способ получить значение, а не зафиксированная строка
+из прогона. Выполняется первой, до `create-security-group`:
+
 ```bash
+VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text --profile hack-temple --region us-east-2)
 aws ec2 create-security-group --group-name lesson3-ec2-sg --description "Lesson 3 EC2: HTTP port 80 only" --vpc-id $VPC --profile hack-temple --region us-east-2
 aws ec2 authorize-security-group-ingress --group-id sg-051333e4654b26d83 --protocol tcp --port 80 --cidr 0.0.0.0/0 --profile hack-temple --region us-east-2
+```
+
+Security Group `lesson3-ec2-sg` (`sg-051333e4654b26d83`): inbound —
+только TCP 80 из 0.0.0.0/0. Никакого SSH, никакого другого порта.
+Outbound — по умолчанию.
+
+**2. Инстанс `i-09e96ae58fcc372e0`.** t3.micro, Amazon Linux 2023
+(`ami-081aabab07ca5f9f3`, последний AL2023 по SSM-параметру),
+без key pair. Nginx установлен через user-data при загрузке,
+страница hello-world «Hack Temple — Lesson 3 (EC2)».
+Состояние running + пройденные status checks (~3 мин).
+Публичный IP: **18.116.63.19** (мёртв после terminate — история).
+
+```bash
 aws ec2 run-instances --image-id ami-081aabab07ca5f9f3 --instance-type t3.micro --security-group-ids sg-051333e4654b26d83 --user-data file://./lesson3-userdata.sh --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=lesson3-ec2}]" --profile hack-temple --region us-east-2
 aws ec2 wait instance-status-ok --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
-aws ec2 create-image --instance-id i-09e96ae58fcc372e0 --name lesson3-ec2-snapshot-20261205 --description "Lesson 3 EC2 snapshot: nginx hello-world on AL2023" --no-reboot --profile hack-temple --region us-east-2
-aws ec2 terminate-instances --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
 ```
+
+**3. Проверка HTTP.** curl с двух машин — **HTTP 200**, 333 байта,
+текст страницы дословно совпал.
+
+**4. Снэпшот.** AMI `ami-04d03f41090732af9`
+(`lesson3-ec2-snapshot-20261205`, `--no-reboot`), состояние available,
+снэпшот диска `snap-048f6ebdb6d7c642f`, 8 GiB.
+
+```bash
+aws ec2 create-image --instance-id i-09e96ae58fcc372e0 --name lesson3-ec2-snapshot-20261205 --description "Lesson 3 EC2 snapshot: nginx hello-world on AL2023" --no-reboot --profile hack-temple --region us-east-2
+```
+
+**5. Полная очистка (ради $0).** Инстанс terminated (дождались состояния),
+AMI дерегистрирован, снэпшот удалён, Security Group удалён.
+Проверка чистоты: своих AMI — 0, своих снэпшотов — 0,
+Security Groups — только default, инстансов — только запись
+terminated (AWS показывает terminated-записи ~1 ч — это норма).
+
+```bash
+aws ec2 terminate-instances --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
+aws ec2 wait instance-terminated --instance-ids i-09e96ae58fcc372e0 --profile hack-temple --region us-east-2
+aws ec2 deregister-image --image-id ami-04d03f41090732af9 --profile hack-temple --region us-east-2
+aws ec2 delete-snapshot --snapshot-id snap-048f6ebdb6d7c642f --profile hack-temple --region us-east-2
+aws ec2 delete-security-group --group-id sg-051333e4654b26d83 --profile hack-temple --region us-east-2
+```
+
+[додумка модели: в строках очистки добавлены `--instance-ids` для `wait` и флаги `--profile`/`--region` по образцу остальных команд занятия; в report-full.md §5 строки даны без них (`terminate-instances`, `wait instance-terminated`, `deregister-image`, `delete-snapshot`, `delete-security-group`)]
+
+**6. Траты: $0.00** (ActualSpend 0.0, бюджет `zero-spend-alarm`).
 
 Полный протокол команд и выводов — в [report-full.md](report-full.md).
 

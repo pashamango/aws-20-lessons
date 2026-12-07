@@ -18,9 +18,12 @@
 # раздел «ОБЯЗАТЕЛЬНЫЕ замены»); замена только в trust.json даст падение
 # не позже шага 8 (NoSuchEntity). Имя бакета занятия 2
 # hack-temple-lesson2-s3-20261205 заменить на свой бакет из занятия 02 —
-# шаги 11–12 этого скрипта и policy.json (там же). Живой прогон выше
-# проверял именно литеральную форму скрипта; форма с подставленным
-# своим ID прогоняется читателем в своём аккаунте первым запуском.
+# шаги 11–12 этого скрипта и policy.json (там же). Имя CLI-профиля
+# hack-temple заменить на своё (то, что придумано в docs/setup.md) —
+# во всех флагах --profile этого скрипта, кроме профиля
+# lesson1-iam-tester: его создаёт сам скрипт (шаг 5), трогать не нужно.
+# Живой прогон выше проверял именно литеральную форму скрипта; форма с
+# подставленным своим ID прогоняется читателем в своём аккаунте первым запуском.
 #
 # КАКОЙ ПУТЬ ВОСПРОИЗВОДИТСЯ: добор 05.12.2026 ~20:55–20:58 PT (вторая,
 # успешная попытка): пользователь lesson1-iam-tester создан ПЕРВЫМ, затем
@@ -304,18 +307,26 @@ aws sts get-caller-identity
 # с профилем hack-temple: проверка идёт от имени администратора, а не
 # роли (у роли нет прав вне своего бакета); 2>/dev/null — чтобы
 # отсутствие бакета не печатало ошибку AWS CLI в вывод.
+# Падение внутри блока шага 11 — не фатально: каждая команда с
+# || STEP11_OK=0, очистка (шаг 12) выполняется всегда.
 if aws s3api head-bucket --bucket hack-temple-lesson2-s3-20261205 --profile hack-temple --region us-east-2 2>/dev/null; then
   SKIP_STEP11=0
 else
   SKIP_STEP11=1
   echo "ПРЕДУПРЕЖДЕНИЕ: бакета занятия 2 (hack-temple-lesson2-s3-20261205) нет — шаг 11 пропускается; выполните Put/Get после занятия 02. Очистка (шаг 12) выполняется обязательно." >&2
 fi
+STEP11_OK=1
 if [ "$SKIP_STEP11" = "0" ]; then
-printf '%s\n' 'lesson1-tail test object' > /tmp/lesson1-tail-test.txt
-aws s3 cp /tmp/lesson1-tail-test.txt s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt
-aws s3 cp s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt /tmp/lesson1-tail-test-got.txt
-diff /tmp/lesson1-tail-test.txt /tmp/lesson1-tail-test-got.txt
-cat /tmp/lesson1-tail-test-got.txt
+# Падение внутри этого блока НЕ роняет скрипт до шага 12 (очистки):
+# каждая команда — с || STEP11_OK=0, иначе set -e выйдет до удаления сущностей.
+printf '%s\n' 'lesson1-tail test object' > /tmp/lesson1-tail-test.txt || STEP11_OK=0
+aws s3 cp /tmp/lesson1-tail-test.txt s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt || STEP11_OK=0
+aws s3 cp s3://hack-temple-lesson2-s3-20261205/lesson1-tail-test.txt /tmp/lesson1-tail-test-got.txt || STEP11_OK=0
+diff /tmp/lesson1-tail-test.txt /tmp/lesson1-tail-test-got.txt || STEP11_OK=0
+cat /tmp/lesson1-tail-test-got.txt || STEP11_OK=0
+if [ "$STEP11_OK" = "0" ]; then
+  echo "ОШИБКА: шаг 11 выполнен частично (см. вывод выше); очистка (шаг 12) выполняется обязательно." >&2
+fi
 fi
 
 # Шаг 12. Удаление всех созданных сущностей.
@@ -349,8 +360,10 @@ aws iam delete-access-key --user-name lesson1-iam-tester --access-key-id "$(pyth
 aws iam delete-user-policy --user-name lesson1-iam-tester --policy-name lesson1-iam-assume --profile hack-temple
 aws iam delete-user --user-name lesson1-iam-tester --profile hack-temple
 
-if [ "$SKIP_STEP11" = "0" ]; then
+if [ "$SKIP_STEP11" = "0" ] && [ "$STEP11_OK" = "1" ]; then
   echo "Готово: assume-role выполнен (сессия lesson1-test), Put/Get от имени роли — в бакете занятия 2, временные сущности удалены (см. вывод выше)."
+elif [ "$SKIP_STEP11" = "0" ]; then
+  echo "Готово частично: assume-role выполнен (сессия lesson1-test), шаг 11 выполнен с ошибкой (см. выше), временные сущности удалены (см. вывод выше)."
 else
   echo "Готово: assume-role выполнен (сессия lesson1-test), шаг 11 пропущен (бакета занятия 2 нет — выполните Put/Get после занятия 02), временные сущности удалены (см. вывод выше)."
 fi
